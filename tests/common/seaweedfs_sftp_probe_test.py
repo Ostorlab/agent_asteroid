@@ -174,6 +174,37 @@ def testReadBanner_whenCalledTwice_shouldReuseTheSuccessfulRead(
     seaweedfs_sftp_probe._read_banner_uncached.cache_clear()
 
 
+def testReadBanner_whenBannerSplitAcrossReads_shouldReadToTheNewline(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A banner delivered in fragments is reassembled, not truncated."""
+    fragments = [b"SSH-2.0-Sea", b"weedFS-SFTP", b"\r\n"]
+
+    class _FakeSocket:
+        def __enter__(self) -> Self:
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+        def settimeout(self, _timeout: float) -> None:
+            return None
+
+        def recv(self, _size: int) -> bytes:
+            return fragments.pop(0) if fragments else b""
+
+    seaweedfs_sftp_probe._read_banner_uncached.cache_clear()
+    monkeypatch.setattr(
+        "socket.create_connection", lambda _address, timeout: _FakeSocket()
+    )
+
+    banner = seaweedfs_sftp_probe.read_banner("split.host", 2022)
+
+    assert banner == "SSH-2.0-SeaweedFS-SFTP"
+    assert fragments == []
+    seaweedfs_sftp_probe._read_banner_uncached.cache_clear()
+
+
 def testReadBanner_whenOneReadFails_shouldKeepTheOtherCachedBanner(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -87,7 +87,19 @@ def _read_banner_uncached(host: str, port: int, timeout: float) -> str:
     """
     with socket.create_connection((host, port), timeout=timeout) as sock:
         sock.settimeout(timeout)
-        return sock.recv(BANNER_SIZE).decode(errors="ignore").strip()
+        # TCP is a byte stream: one recv() can return only part of the
+        # identification string.  Read until the CR/LF line terminator, the
+        # size budget or EOF, so a split banner is not truncated and does not
+        # turn a real SeaweedFS target into a false negative.
+        buffer = bytearray()
+        while len(buffer) < BANNER_SIZE:
+            chunk = sock.recv(BANNER_SIZE - len(buffer))
+            if not chunk:
+                break
+            buffer.extend(chunk)
+            if b"\n" in buffer:
+                break
+        return bytes(buffer).decode(errors="ignore").strip()
 
 
 def read_banner(host: str, port: int, timeout: float = DEFAULT_TIMEOUT_SECONDS) -> str:
