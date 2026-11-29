@@ -80,14 +80,14 @@ class ProbeResult:
 
 @functools.lru_cache(maxsize=2048)
 def _read_banner_uncached(host: str, port: int, timeout: float) -> str:
-    """Read the SSH identification string once per target."""
-    try:
-        with socket.create_connection((host, port), timeout=timeout) as sock:
-            sock.settimeout(timeout)
-            return sock.recv(BANNER_SIZE).decode(errors="ignore").strip()
-    except (TimeoutError, OSError) as error:
-        logger.debug("Could not read SSH banner from %s:%s: %s", host, port, error)
-        return ""
+    """Read the SSH identification string once per target.
+
+    Exceptions propagate so ``lru_cache`` never stores a failure; only a
+    successful banner is reused by ``accept`` and ``check``.
+    """
+    with socket.create_connection((host, port), timeout=timeout) as sock:
+        sock.settimeout(timeout)
+        return sock.recv(BANNER_SIZE).decode(errors="ignore").strip()
 
 
 def read_banner(host: str, port: int, timeout: float = DEFAULT_TIMEOUT_SECONDS) -> str:
@@ -95,13 +95,14 @@ def read_banner(host: str, port: int, timeout: float = DEFAULT_TIMEOUT_SECONDS) 
 
     ``accept`` and ``check`` run back to back for the same target.  The cache
     keeps that path to one banner exchange while a direct ``check`` still reads
-    the banner itself.  A failed read is not cached, so a transient error does
-    not hide a later success.
+    the banner itself.  A failed read raises inside the cached function, so it
+    is never stored and cannot evict another target's successful read.
     """
-    banner = _read_banner_uncached(host, port, timeout)
-    if banner == "":
-        _read_banner_uncached.cache_clear()
-    return banner
+    try:
+        return _read_banner_uncached(host, port, timeout)
+    except (TimeoutError, OSError) as error:
+        logger.debug("Could not read SSH banner from %s:%s: %s", host, port, error)
+        return ""
 
 
 def is_seaweedfs_sftp_banner(banner: str) -> bool:
@@ -120,6 +121,7 @@ def _open_transport(host: str, port: int, timeout: float) -> paramiko.Transport 
     try:
         transport = paramiko.Transport((host, port))
         transport.banner_timeout = timeout
+        transport.auth_timeout = timeout
         transport.start_client(timeout=timeout)
     except (paramiko.SSHException, OSError, EOFError) as error:
         logger.debug("SSH transport to %s:%s failed: %s", host, port, error)

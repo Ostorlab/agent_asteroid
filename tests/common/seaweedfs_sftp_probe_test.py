@@ -18,6 +18,7 @@ class _FakeTransport:
         self._decide = decide
         self._authed = False
         self.banner_timeout: float | None = None
+        self.auth_timeout: float | None = None
         self.closed = False
 
     def start_client(self, timeout: float | None = None) -> None:
@@ -171,3 +172,61 @@ def testReadBanner_whenCalledTwice_shouldReuseTheSuccessfulRead(
     assert second == first
     assert calls == [("cache.host", 2022)]
     seaweedfs_sftp_probe._read_banner_uncached.cache_clear()
+
+
+def testReadBanner_whenOneReadFails_shouldKeepTheOtherCachedBanner(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A failed read is not cached and does not evict another target's banner."""
+    calls: list[tuple[str, int]] = []
+
+    class _FakeSocket:
+        def __enter__(self) -> Self:
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+        def settimeout(self, _timeout: float) -> None:
+            return None
+
+        def recv(self, _size: int) -> bytes:
+            return b"SSH-2.0-SeaweedFS-SFTP\r\n"
+
+    def _connect(address: tuple[str, int], timeout: float) -> _FakeSocket:
+        calls.append(address)
+        if address[0] == "fail.host":
+            raise OSError("silent service")
+        return _FakeSocket()
+
+    seaweedfs_sftp_probe._read_banner_uncached.cache_clear()
+    monkeypatch.setattr("socket.create_connection", _connect)
+
+    assert (
+        seaweedfs_sftp_probe.read_banner("good.host", 2022) == "SSH-2.0-SeaweedFS-SFTP"
+    )
+    assert seaweedfs_sftp_probe.read_banner("fail.host", 2022) == ""
+    assert (
+        seaweedfs_sftp_probe.read_banner("good.host", 2022) == "SSH-2.0-SeaweedFS-SFTP"
+    )
+    assert calls.count(("good.host", 2022)) == 1
+    seaweedfs_sftp_probe._read_banner_uncached.cache_clear()
+
+
+def testOpenTransport_whenCreated_shouldBoundTheAuthPhase(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The auth phase is bounded by the same timeout as the handshake."""
+    created: list[_FakeTransport] = []
+
+    def _factory(_address: tuple[str, int]) -> _FakeTransport:
+        transport = _FakeTransport(lambda _user, _password: False)
+        created.append(transport)
+        return transport
+
+    monkeypatch.setattr(paramiko, "Transport", _factory)
+
+    seaweedfs_sftp_probe.confirm_empty_password_auth("host", 2022, usernames=("sftp",))
+
+    assert created
+    assert created[0].auth_timeout == seaweedfs_sftp_probe.DEFAULT_TIMEOUT_SECONDS
