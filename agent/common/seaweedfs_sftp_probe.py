@@ -198,17 +198,17 @@ def confirm_empty_password_auth(
     SeaweedFS SFTP protocol; this function does not verify the banner itself so
     a unit test can exercise the differential logic directly.
     """
-    inconclusive = False
     for username in usernames:
         transport = _open_transport(host, port, timeout)
         if transport is None:
-            inconclusive = True
-            continue
+            # A transport-open failure is host-level: the same host, port and
+            # timeout fail identically for every candidate, so stop rather
+            # than spend the remaining budget on the same failure.
+            return ProbeResult(vulnerable=False, inconclusive=True)
         try:
             accepted = _auth_once(transport, username, "")
         except (paramiko.SSHException, OSError, EOFError):
-            inconclusive = True
-            continue
+            return ProbeResult(vulnerable=False, inconclusive=True)
         finally:
             _close(transport)
 
@@ -217,9 +217,8 @@ def confirm_empty_password_auth(
 
         control = _control_rejected(host, port, username, timeout)
         if control is None:
-            logger.debug("Control check inconclusive for %s; skipping.", username)
-            inconclusive = True
-            continue
+            logger.debug("Control check inconclusive for %s; stopping.", username)
+            return ProbeResult(vulnerable=False, inconclusive=True)
         if control is False:
             logger.debug("Control password also accepted for %s; discarding.", username)
             continue
@@ -237,4 +236,4 @@ def confirm_empty_password_auth(
             detail=detail,
         )
 
-    return ProbeResult(vulnerable=False, inconclusive=inconclusive)
+    return ProbeResult(vulnerable=False, inconclusive=False)

@@ -129,6 +129,25 @@ def testConfirmEmptyPassword_whenTransportCannotOpen_shouldBeInconclusive(
     assert result.inconclusive is True
 
 
+def testConfirmEmptyPassword_whenTransportCannotOpen_stopsAfterOneAttempt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A host-level transport failure is not retried for every candidate."""
+    attempts: list[tuple[str, int]] = []
+
+    def _raise(address: tuple[str, int]) -> _FakeTransport:
+        attempts.append(address)
+        raise OSError("unreachable")
+
+    monkeypatch.setattr(paramiko, "Transport", _raise)
+
+    result = seaweedfs_sftp_probe.confirm_empty_password_auth("host", 2022)
+
+    assert result.vulnerable is False
+    assert result.inconclusive is True
+    assert attempts == [("host", 2022)]
+
+
 def testIsSeaweedfsSftpBanner_whenSeaweedfsBanner_shouldBeTrue() -> None:
     assert (
         seaweedfs_sftp_probe.is_seaweedfs_sftp_banner("SSH-2.0-SeaweedFS-SFTP") is True
