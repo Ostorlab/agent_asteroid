@@ -1,6 +1,7 @@
 """Unit tests for the SeaweedFS SFTP empty-password probe."""
 
 from collections.abc import Callable
+from typing import Self
 
 import paramiko
 import pytest
@@ -135,3 +136,38 @@ def testIsSeaweedfsSftpBanner_whenSeaweedfsBanner_shouldBeTrue() -> None:
 
 def testIsSeaweedfsSftpBanner_whenOpenSSHBanner_shouldBeFalse() -> None:
     assert seaweedfs_sftp_probe.is_seaweedfs_sftp_banner("SSH-2.0-OpenSSH_9.6") is False
+
+
+def testReadBanner_whenCalledTwice_shouldReuseTheSuccessfulRead(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """accept() and check() share one banner exchange for the same target."""
+    calls: list[tuple[str, int]] = []
+
+    class _FakeSocket:
+        def __enter__(self) -> Self:
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+        def settimeout(self, _timeout: float) -> None:
+            return None
+
+        def recv(self, _size: int) -> bytes:
+            return b"SSH-2.0-SeaweedFS-SFTP\r\n"
+
+    def _connect(address: tuple[str, int], timeout: float) -> _FakeSocket:
+        calls.append(address)
+        return _FakeSocket()
+
+    seaweedfs_sftp_probe._read_banner_uncached.cache_clear()
+    monkeypatch.setattr("socket.create_connection", _connect)
+
+    first = seaweedfs_sftp_probe.read_banner("cache.host", 2022)
+    second = seaweedfs_sftp_probe.read_banner("cache.host", 2022)
+
+    assert first == "SSH-2.0-SeaweedFS-SFTP"
+    assert second == first
+    assert calls == [("cache.host", 2022)]
+    seaweedfs_sftp_probe._read_banner_uncached.cache_clear()

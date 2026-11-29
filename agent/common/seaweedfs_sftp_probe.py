@@ -29,6 +29,7 @@ false negative, not a clean negative; the detector cannot enumerate accounts.
 from __future__ import annotations
 
 import dataclasses
+import functools
 import logging
 import secrets
 import socket
@@ -77,8 +78,9 @@ class ProbeResult:
     inconclusive: bool = False
 
 
-def read_banner(host: str, port: int, timeout: float = DEFAULT_TIMEOUT_SECONDS) -> str:
-    """Read the SSH identification string, or return an empty string on error."""
+@functools.lru_cache(maxsize=2048)
+def _read_banner_uncached(host: str, port: int, timeout: float) -> str:
+    """Read the SSH identification string once per target."""
     try:
         with socket.create_connection((host, port), timeout=timeout) as sock:
             sock.settimeout(timeout)
@@ -86,6 +88,20 @@ def read_banner(host: str, port: int, timeout: float = DEFAULT_TIMEOUT_SECONDS) 
     except (TimeoutError, OSError) as error:
         logger.debug("Could not read SSH banner from %s:%s: %s", host, port, error)
         return ""
+
+
+def read_banner(host: str, port: int, timeout: float = DEFAULT_TIMEOUT_SECONDS) -> str:
+    """Read the SSH identification string, reusing a recent successful read.
+
+    ``accept`` and ``check`` run back to back for the same target.  The cache
+    keeps that path to one banner exchange while a direct ``check`` still reads
+    the banner itself.  A failed read is not cached, so a transient error does
+    not hide a later success.
+    """
+    banner = _read_banner_uncached(host, port, timeout)
+    if banner == "":
+        _read_banner_uncached.cache_clear()
+    return banner
 
 
 def is_seaweedfs_sftp_banner(banner: str) -> bool:
