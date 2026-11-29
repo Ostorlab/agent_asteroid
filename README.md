@@ -30,9 +30,9 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 621 |
+| CVEs checked automatically during an `oxo` scan | 622 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **706** |
+| **Unique CVEs covered** | **707** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 3 |
 
@@ -44,7 +44,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (621 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (622 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -198,15 +198,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 621 remote checks with the 85 inventory-only assessments:
-**706 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 622 remote checks with the 85 inventory-only assessments:
+**707 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 324 | 63 | 387 |
+| 2026 | 325 | 63 | 388 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -221,9 +221,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **621** | **85** | **706** |
+| **Total** | **622** | **85** | **707** |
 
-<details><summary><b>2026 — 387 CVEs</b></summary>
+<details><summary><b>2026 — 388 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -520,6 +520,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-104935](agent/exploits/cve_2026_104935.py) | Ivanti Connect Secure CVE-2026-104935 | Remote |
 | [CVE-2026-105133](agent/exploits/cve_2026_105133.py) | AhsayCBS ListSystemUsers.do authentication bypass (CVE-2026-105133) | Remote |
 | [CVE-2026-105740](agent/exploits/cve_2026_105740.py) | Langflow CVE-2026-105740 authenticated MCP RCE | Remote |
+| [CVE-2026-106125](agent/exploits/cve_2026_106125.py) | [Sneeit Framework <= 8.7 unauthenticated remote code execution via call_user_func (CVE-2026-106125)](docs/cve-2026-106125.md) | Remote |
 | [CVE-2026-107406](agent/exploits/cve_2026_107406.py) | assessment of NetScaler SAML potential exposure | Offline inventory |
 | [CVE-2026-107654](agent/exploits/cve_2026_107654.py) | [WPGuppy advertised-release exposure (CVE-2026-107654)](docs/cve-2026-107654.md) | Remote |
 | [CVE-2026-107656](agent/exploits/cve_2026_107656.py) | FortiSandbox GUI exposure assessment with edition-specific bounds | Offline inventory |
