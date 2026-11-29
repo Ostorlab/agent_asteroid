@@ -559,6 +559,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-120656](agent/exploits/cve_2026_120656.py) | OpenKruise unauthenticated pprof debug endpoint exposed (CVE-2026-120656) | Remote |
 | [CVE-2026-120701](agent/exploits/cve_2026_120701.py) | [GeoServer WPS DownloadMap unauthenticated SSRF](docs/cve-2026-120701.md) | Remote |
 | [CVE-2026-120705](agent/exploits/cve_2026_120705.py) | [GeoServer WFS GetFeatureById XML injection and local file read](docs/cve-2026-120705.md) | Remote |
+| [CVE-2026-120706](agent/exploits/cve_2026_120706.py) | [GeoServer WPS inline VRT / GDAL SSRF and local file read](docs/cve-2026-120706.md) | Remote |
 | [CVE-2026-123007](agent/exploits/cve_2026_123007.py) | Nginx2Shell nginx HTTP/2 remote code execution exposure (CVE-2026-123007 / CVE-2026-123633) | Remote |
 | [CVE-2026-123158](agent/exploits/cve_2026_123158.py) | OpenSSH Password Authentication Bypass on musl libc (CVE-2026-123158, 'sshole') | Remote |
 | [CVE-2026-123201](agent/exploits/cve_2026_123201.py) | bukuserver unauthenticated server-side request forgery (CVE-2026-123201) | Remote |
