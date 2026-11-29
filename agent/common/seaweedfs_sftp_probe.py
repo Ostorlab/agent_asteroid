@@ -1,0 +1,210 @@
+"""Read-only probe for the SeaweedFS SFTP empty-password authentication bypass.
+
+SeaweedFS' SFTP server (``weed sftp``, ``weed server -sftp`` and
+``weed filer -sftp``) compares the stored and supplied password with
+``subtle.ConstantTimeCompare``.  Two zero-length slices compare equal, so a
+user provisioned for public-key authentication only (an empty stored password)
+authenticates with a zero-length password whenever ``password`` is one of the
+enabled authentication methods.  ``password`` is in the default
+``-sftp.authMethods`` list.
+
+The probe is deliberately narrow and read-only:
+
+* it runs only after the SSH banner has identified the SeaweedFS SFTP server
+  (``SSH-2.0-SeaweedFS-SFTP``), so it never sends credentials to an arbitrary
+  SSH service;
+* it sends at most one empty-password attempt per candidate account and closes
+  the transport as soon as authentication succeeds, without opening a channel,
+  reading a file or changing state;
+* when an empty password is accepted it sends one short random control
+  password for the same account on a fresh connection.  A finding requires the
+  control to be rejected, so a service that accepts any credential is not
+  misreported.
+
+The candidate list is a bounded guess at the account names operators commonly
+give an SFTP-only user.  A deployment with an unpredictable account name is a
+false negative, not a clean negative; the detector cannot enumerate accounts.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import logging
+import secrets
+import socket
+import string
+
+import paramiko
+
+logger = logging.getLogger(__name__)
+
+SEAWEEDFS_SFTP_BANNER = "SSH-2.0-SeaweedFS-SFTP"
+DEFAULT_TIMEOUT_SECONDS = 5.0
+BANNER_SIZE = 256
+CONTROL_PASSWORD_LENGTH = 16
+
+# Account names an operator commonly gives an SFTP-only (key-only) user.  The
+# probe stops at the first account that accepts an empty password.
+DEFAULT_CANDIDATE_USERNAMES = (
+    "sftp",
+    "seaweedfs",
+    "weed",
+    "filer",
+    "admin",
+    "user",
+    "root",
+    "backup",
+    "readonly",
+    "read",
+    "write",
+    "upload",
+    "download",
+    "guest",
+    "anonymous",
+    "test",
+)
+
+
+@dataclasses.dataclass
+class ProbeResult:
+    """Outcome of the empty-password probe against one target."""
+
+    vulnerable: bool
+    username: str | None = None
+    control_rejected: bool = False
+    empty_accepted: bool = False
+    detail: str | None = None
+    inconclusive: bool = False
+
+
+def read_banner(host: str, port: int, timeout: float = DEFAULT_TIMEOUT_SECONDS) -> str:
+    """Read the SSH identification string, or return an empty string on error."""
+    try:
+        with socket.create_connection((host, port), timeout=timeout) as sock:
+            sock.settimeout(timeout)
+            return sock.recv(BANNER_SIZE).decode(errors="ignore").strip()
+    except (TimeoutError, OSError) as error:
+        logger.debug("Could not read SSH banner from %s:%s: %s", host, port, error)
+        return ""
+
+
+def is_seaweedfs_sftp_banner(banner: str) -> bool:
+    """Return True only for the SeaweedFS SFTP server identification string."""
+    return banner.startswith(SEAWEEDFS_SFTP_BANNER)
+
+
+def _random_password(length: int = CONTROL_PASSWORD_LENGTH) -> str:
+    alphabet = string.ascii_letters + string.digits
+    return "".join(secrets.choice(alphabet) for _ in range(length))
+
+
+def _open_transport(host: str, port: int, timeout: float) -> paramiko.Transport | None:
+    """Open an SSH transport and return it, or None when the server is unreachable."""
+    transport: paramiko.Transport | None = None
+    try:
+        transport = paramiko.Transport((host, port))
+        transport.banner_timeout = timeout
+        transport.start_client(timeout=timeout)
+    except (paramiko.SSHException, OSError, EOFError) as error:
+        logger.debug("SSH transport to %s:%s failed: %s", host, port, error)
+        if transport is not None:
+            transport.close()
+        return None
+    return transport
+
+
+def _auth_once(transport: paramiko.Transport, username: str, password: str) -> bool:
+    """One password attempt; True only on success, False on a rejected password.
+
+    Any other transport error propagates so the caller can treat the probe as
+    inconclusive.
+    """
+    try:
+        transport.auth_password(username, password)
+        return bool(transport.is_authenticated())
+    except paramiko.AuthenticationException:
+        return False
+
+
+def _close(transport: paramiko.Transport | None) -> None:
+    if transport is None:
+        return
+    try:
+        transport.close()
+    except (paramiko.SSHException, OSError, EOFError):
+        pass
+
+
+def _control_rejected(
+    host: str, port: int, username: str, timeout: float
+) -> bool | None:
+    """Return True when a short random password is rejected, None when inconclusive.
+
+    A server that accepts the control accepts arbitrary credentials and is not
+    evidence of the SeaweedFS empty-password bug.
+    """
+    transport = _open_transport(host, port, timeout)
+    if transport is None:
+        return None
+    try:
+        accepted = _auth_once(transport, username, _random_password())
+        return not accepted
+    except (paramiko.SSHException, OSError, EOFError):
+        return None
+    finally:
+        _close(transport)
+
+
+def confirm_empty_password_auth(
+    host: str,
+    port: int,
+    usernames: tuple[str, ...] = DEFAULT_CANDIDATE_USERNAMES,
+    *,
+    timeout: float = DEFAULT_TIMEOUT_SECONDS,
+) -> ProbeResult:
+    """Confirm that the target accepts an empty SFTP password for a known account.
+
+    The caller must already have established that the target speaks the
+    SeaweedFS SFTP protocol; this function does not verify the banner itself so
+    a unit test can exercise the differential logic directly.
+    """
+    inconclusive = False
+    for username in usernames:
+        transport = _open_transport(host, port, timeout)
+        if transport is None:
+            inconclusive = True
+            continue
+        try:
+            accepted = _auth_once(transport, username, "")
+        except (paramiko.SSHException, OSError, EOFError):
+            inconclusive = True
+            continue
+        finally:
+            _close(transport)
+
+        if accepted is False:
+            continue
+
+        control = _control_rejected(host, port, username, timeout)
+        if control is None:
+            logger.debug("Control check inconclusive for %s; skipping.", username)
+            inconclusive = True
+            continue
+        if control is False:
+            logger.debug("Control password also accepted for %s; discarding.", username)
+            continue
+
+        detail = (
+            f"Account '{username}' accepted a zero-length password while the "
+            "same account rejected a short random control password on a fresh "
+            "connection, confirming the empty-password authentication bypass."
+        )
+        return ProbeResult(
+            vulnerable=True,
+            username=username,
+            control_rejected=True,
+            empty_accepted=True,
+            detail=detail,
+        )
+
+    return ProbeResult(vulnerable=False, inconclusive=inconclusive)

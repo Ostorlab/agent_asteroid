@@ -1,0 +1,137 @@
+"""Unit tests for the SeaweedFS SFTP empty-password probe."""
+
+from collections.abc import Callable
+
+import paramiko
+import pytest
+
+from agent.common import seaweedfs_sftp_probe
+
+Decider = Callable[[str, str], bool]
+
+
+class _FakeTransport:
+    """Scripts paramiko.Transport auth behaviour for one simulated connection."""
+
+    def __init__(self, decide: Decider) -> None:
+        self._decide = decide
+        self._authed = False
+        self.banner_timeout: float | None = None
+        self.closed = False
+
+    def start_client(self, timeout: float | None = None) -> None:
+        return None
+
+    def auth_password(self, username: str, password: str) -> None:
+        if self._decide(username, password) is True:
+            self._authed = True
+            return
+        raise paramiko.AuthenticationException("auth failed")
+
+    def is_authenticated(self) -> bool:
+        return self._authed
+
+    def close(self) -> None:
+        self.closed = True
+
+
+def _install(monkeypatch: pytest.MonkeyPatch, decide: Decider) -> None:
+    monkeypatch.setattr(
+        paramiko,
+        "Transport",
+        lambda _address: _FakeTransport(decide),
+    )
+
+
+def testConfirmEmptyPassword_whenKeyOnlyUserAcceptsEmpty_shouldBeVulnerable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An empty password accepted while the random control is rejected confirms."""
+
+    def decide(username: str, password: str) -> bool:
+        return username == "sftp" and password == ""
+
+    _install(monkeypatch, decide)
+
+    result = seaweedfs_sftp_probe.confirm_empty_password_auth("host", 2022)
+
+    assert result.vulnerable is True
+    assert result.username == "sftp"
+    assert result.empty_accepted is True
+    assert result.control_rejected is True
+    assert "sftp" in (result.detail or "")
+
+
+def testConfirmEmptyPassword_whenServerAcceptsAnything_shouldNotBeVulnerable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A server that also accepts the random control password is discarded."""
+    _install(monkeypatch, lambda _user, _password: True)
+
+    result = seaweedfs_sftp_probe.confirm_empty_password_auth("host", 2022)
+
+    assert result.vulnerable is False
+
+
+def testConfirmEmptyPassword_whenEveryEmptyAttemptIsRejected_shouldNotBeVulnerable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A fixed server rejects every empty password."""
+    _install(monkeypatch, lambda _user, _password: False)
+
+    result = seaweedfs_sftp_probe.confirm_empty_password_auth("host", 2022)
+
+    assert result.vulnerable is False
+    assert result.inconclusive is False
+
+
+class _ControlErrorTransport(_FakeTransport):
+    """Empty password succeeds, but the control connection raises a transport error."""
+
+    def auth_password(self, username: str, password: str) -> None:
+        if password == "":
+            self._authed = True
+            return
+        raise paramiko.SSHException("control connection error")
+
+
+def testConfirmEmptyPassword_whenControlConnectionErrors_shouldBeInconclusive(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An inconclusive control must not be reported as a bypass."""
+    monkeypatch.setattr(
+        paramiko,
+        "Transport",
+        lambda _address: _ControlErrorTransport(lambda _u, _p: False),
+    )
+
+    result = seaweedfs_sftp_probe.confirm_empty_password_auth("host", 2022)
+
+    assert result.vulnerable is False
+    assert result.inconclusive is True
+
+
+def testConfirmEmptyPassword_whenTransportCannotOpen_shouldBeInconclusive(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An unreachable server is inconclusive, not a clean negative."""
+
+    def _raise(_address: tuple[str, int]) -> _FakeTransport:
+        raise OSError("unreachable")
+
+    monkeypatch.setattr(paramiko, "Transport", _raise)
+
+    result = seaweedfs_sftp_probe.confirm_empty_password_auth("host", 2022)
+
+    assert result.vulnerable is False
+    assert result.inconclusive is True
+
+
+def testIsSeaweedfsSftpBanner_whenSeaweedfsBanner_shouldBeTrue() -> None:
+    assert (
+        seaweedfs_sftp_probe.is_seaweedfs_sftp_banner("SSH-2.0-SeaweedFS-SFTP") is True
+    )
+
+
+def testIsSeaweedfsSftpBanner_whenOpenSSHBanner_shouldBeFalse() -> None:
+    assert seaweedfs_sftp_probe.is_seaweedfs_sftp_banner("SSH-2.0-OpenSSH_9.6") is False
