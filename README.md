@@ -629,6 +629,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-138034](agent/exploits/cve_2026_138034.py) | [BigCommerce API MCP server unauthenticated SSE transport](docs/cve-2026-138034.md) | Remote |
 | [CVE-2026-138113](agent/exploits/cve_2026_138113.py) | [Synaplan legacy API unauthenticated account actions](docs/cve-2026-138113.md) | Remote |
 | [CVE-2026-138294](agent/exploits/cve_2026_138294.py) | [GPAC httpout unauthenticated path traversal and file read](docs/cve-2026-138294.md) | Remote |
+| [CVE-2026-138331](agent/exploits/cve_2026_138331.py) | [Gopeed unauthenticated web proxy server-side request forgery](docs/cve-2026-138331.md) | Remote |
 
 </details>
 
