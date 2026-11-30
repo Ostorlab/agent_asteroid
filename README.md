@@ -36,7 +36,7 @@ own role document, and changes no configuration.
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 3 |
 
-_Coverage snapshot: 29 November 2026._
+_Coverage snapshot: 30 November 2026._
 
 A finding means the observed evidence matches a known-vulnerable condition. A
 clean scan does not prove a target is patched: backports, hotfixes,
@@ -544,6 +544,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-114938](agent/exploits/cve_2026_114938.py) | Java4Shell affected JVM metadata and trusted inventory (potential exposure) | Remote + inventory |
 | [CVE-2026-115547](agent/exploits/cve_2026_115547.py) | Okta Access Gateway CVE-2026-115547 | Remote |
 | [CVE-2026-115560](agent/exploits/cve_2026_115560.py) | PHP Core CVE-2026-115560 Session Upload Progress Serializer RCE | Remote + inventory |
+| [CVE-2026-115867](agent/exploits/cve_2026_115867.py) | Contact Form Entries arbitrary file upload (advertised-release exposure) (CVE-2026-115867) | Remote |
 | [CVE-2026-116485](agent/exploits/cve_2026_116485.py) | danmu_api default admin-token exposure (CVE-2026-116485) | Remote |
 | [CVE-2026-116747](agent/exploits/cve_2026_116747.py) | Kener 3.0.0 - 4.1.9 authentication bypass via hardcoded fallback JWT secret (CVE-2026-116747) | Remote |
 | [CVE-2026-118066](agent/exploits/cve_2026_118066.py) | LatePoint <= 5.7.6 unauthenticated authentication bypass via order_intent_key SQL operator injection (CVE-2026-118066) | Remote |
