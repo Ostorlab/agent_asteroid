@@ -36,6 +36,10 @@ documented confidential-client setup).
 **The detector confirms that the unauthenticated token-endpoint proxy relays a
 grant that the fixed releases reject locally.**
 
+The release is only available from the authenticated `/api/overview` endpoint,
+so the check uses the bootstrap flag and relay responses instead of a public
+version match. The advisory has no assigned CVE id.
+
 1. An anonymous GET for the target base must return the RabbitMQ Management
    landing page: the exact `<title>RabbitMQ Management</title>` plus the
    `js/management-ejs.js` or `js/oidc-oauth/bootstrap.js` asset.
@@ -43,15 +47,16 @@ grant that the fixed releases reject locally.**
    `set_oauth_settings(...)`, report `oauth_enabled: true`, and advertise at
    least one resource server with `use_token_endpoint_proxy: true`. That flag
    is set only when the deployment configured a client secret.
-3. One anonymous POST to
-   `/js/oidc-oauth/token-endpoint/<resource-server-id>` carries
-   `grant_type=client_credentials` with a random `client_id`, a random
-   `client_secret`, a random `scope`, and (for the second probe)
-   `grant_type=password` with random username and password values.
+3. Up to two anonymous POSTs target
+   `/js/oidc-oauth/token-endpoint/<resource-server-id>`: first
+   `grant_type=client_credentials` with random `client_id`, `client_secret` and
+   `scope`, then `grant_type=password` with random username and password values.
+   A confirmed relay stops the probe; an unsupported first grant does not.
 4. A provider OAuth error (`invalid_client`, `invalid_grant`, `invalid_scope`,
    `unauthorized_client`, ...) or a token document proves that the anonymous
-   endpoint relayed the request. The fixed local
-   `{"error":"unsupported_grant_type"}` answer proves that it did not.
+   endpoint relayed the request. Fixed releases answer both grants locally with
+   `{"error":"unsupported_grant_type"}`. A provider can return the same error,
+   so two such answers are inconclusive and do not prove the server is fixed.
 
 Only those requests are sent. A random `client_secret` is always supplied, so
 the broker's configured secret is never used and no token is requested with the
@@ -75,15 +80,16 @@ probe deliberately avoids exercising it with the broker's secret.
   grants locally.
 - A management UI without the OAuth2 integration, without a client secret, or
   without a resource server advertised through the proxy.
-- A deployment whose provider rejects both `client_credentials` and `password`
-  with `unsupported_grant_type`: the answer is indistinguishable from the fixed
-  local error, so the result is inconclusive rather than a finding.
 - A reverse proxy that answers the token path with a generic 401/403 HTML page,
   a 404 or a 405, or that redirects it.
 - A non-RabbitMQ page that merely uses the same title or asset names without the
   bootstrap document.
 
 **Coverage gaps (inconclusive):**
+
+- A deployment whose provider rejects both `client_credentials` and `password`
+  with `unsupported_grant_type`: the answer is indistinguishable from the fixed
+  local error, so the result is inconclusive rather than a finding.
 
 - A provider that is unreachable from the broker returns 502 in the pre-fix
   proxy; the check treats a bare 502 as inconclusive to avoid mistaking a
@@ -110,15 +116,28 @@ through `custom_cve_list`:
 oxo scan run --install --agent agent/ostorlab/asteroid url http://rabbitmq.example:15672/
 ```
 
-The equivalent manual differential on the same origin is:
+The equivalent manual differential on the same origin is shown below. Replace
+`<resource-server-id>` with an id advertised in the bootstrap document:
 
 ```sh
 curl -s http://rabbitmq.example:15672/ | grep -i 'RabbitMQ Management'
 curl -s http://rabbitmq.example:15672/js/oidc-oauth/bootstrap.js
 curl -s -i -X POST \
-  http://rabbitmq.example:15672/js/oidc-oauth/token-endpoint/rabbitmq \
+  'http://rabbitmq.example:15672/js/oidc-oauth/token-endpoint/<resource-server-id>' \
   --data 'grant_type=client_credentials&client_id=ostorlab-nonexistent&client_secret=ostorlab-nonexistent&scope=ostorlab-nonexistent'
+curl -s -i -X POST \
+  'http://rabbitmq.example:15672/js/oidc-oauth/token-endpoint/<resource-server-id>' \
+  --data 'grant_type=password&client_id=ostorlab-nonexistent&client_secret=ostorlab-nonexistent&scope=ostorlab-nonexistent&username=ostorlab-nonexistent&password=ostorlab-nonexistent'
 ```
 
 A fixed release answers `400 {"error":"unsupported_grant_type"}` locally. A
 vulnerable release forwards the request and returns the provider's answer.
+
+## What should I do after a finding?
+
+Upgrade RabbitMQ to 4.4.1, 4.3.8 or 4.2.13. Until then, place authentication in
+front of the management port or remove `management.oauth_client_secret` to
+disable the proxy. Rotate the configured client secret, review identity-provider
+token issuance for unexpected requests from the management origin, and revoke
+unexpected tokens. The flaw permits use of the confidential-client identity;
+the probe does not establish that the secret itself was disclosed.
