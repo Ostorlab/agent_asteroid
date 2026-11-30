@@ -34,9 +34,9 @@ own role document, and changes no configuration.
 | Additional CVEs assessed from owner-supplied inventory | 85 |
 | **Unique CVEs covered** | **714** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
-| Non-CVE exposure checks | 3 |
+| Non-CVE exposure checks | 4 |
 
-_Coverage snapshot: 29 November 2026._
+_Coverage snapshot: 30 November 2026._
 
 A finding means the observed evidence matches a known-vulnerable condition. A
 clean scan does not prove a target is patched: backports, hotfixes,
@@ -54,8 +54,9 @@ configuration and authenticated-only checks can require local verification.
 - **Ruby GHSA inventory assessments (3).** Native CRuby/Onigmo regexp bugs
   have separate advisory identities while upstream CVE assignment is pending.
   These do not change the CVE totals above.
-- **Non-CVE exposure checks (3).** Unauthenticated ADB, the Docker Registry API,
-  and the Jetpack contact-form data exposure.
+- **Non-CVE exposure checks (4).** Unauthenticated ADB, the Docker Registry API,
+  the Jetpack contact-form data exposure, and the RabbitMQ management OAuth2
+  token-endpoint proxy (GHSA-cfvg-5q96-8mhm).
 
 The ten CVEs covered by both modes are:
 
@@ -1050,6 +1051,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | Unauthenticated Android Debug Bridge (ADB) | [exposed_adb.py](agent/exploits/exposed_adb.py) |
 | Exposed Docker Registry API | [exposed_docker_resgistry_api.py](agent/exploits/exposed_docker_resgistry_api.py) |
 | Jetpack contact-form data exposure | [jetpack_version_detection.py](agent/exploits/jetpack_version_detection.py) |
+| RabbitMQ management OAuth2 token-endpoint proxy (GHSA-cfvg-5q96-8mhm) | [ghsa_cfvg_5q96_8mhm.py](agent/exploits/ghsa_cfvg_5q96_8mhm.py) |
 
 ### Coverage notes
 
