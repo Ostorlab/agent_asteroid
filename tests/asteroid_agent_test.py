@@ -65,6 +65,10 @@ from agent.exploits import cve_2025_22457
         ("CVE-2026-129243", "CVE2026129243Exploit"),
         ("CVE-2026-137955", "CVE2026137955Exploit"),
         ("CVE-2026-120706", "CVE2026120706Exploit"),
+        ("CVE-2026-138078", "CVE2026138078Exploit"),
+        ("CVE-2026-138331", "CVE2026138331Exploit"),
+        ("CVE-2026-136113", "CVE2026136113Exploit"),
+        ("CVE-2026-138113", "CVE2026138113Exploit"),
     ],
 )
 def testAgent_whenWebMetadataCveSelected_loadsItsRegisteredDetector(
@@ -204,6 +208,7 @@ def testAgent_whenWordPressCveSelected_loadsExactlyOneProfile() -> None:
         "CVE-2026-69158",
         "CVE-2026-130867",
         "CVE-2026-135641",
+        "CVE-2026-135024",
         "CVE-2026-109586",
     )
     with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
@@ -588,3 +593,29 @@ def testProcess_whenCustomCveListContainsVirtueMartCve_selectsIt() -> None:
         "CVE-2026-133335"
     ]
     assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-133335"]
+
+
+def testProcess_whenCustomCveListContainsSeaweedfsCve_selectsIt() -> None:
+    """The SeaweedFS SFTP detector survives the real custom_cve_list selection."""
+    with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
+        definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
+    settings = runtime_definitions.AgentSettings(
+        key="agent/ostorlab/asteroid",
+        bus_url="NA",
+        bus_exchange_topic="NA",
+        args=[
+            utils_definitions.Arg(
+                name="custom_cve_list",
+                type="array",
+                value=json.dumps(["CVE-2026-133464"]).encode(),
+            )
+        ],
+        healthcheck_port=0,
+        redis_url="redis://guest:guest@localhost:6379",
+    )
+    agent = asteroid_module.AsteroidAgent(definition, settings)
+
+    assert [exploit.metadata.reference for exploit in agent.exploits] == [
+        "CVE-2026-133464"
+    ]
+    assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-133464"]
