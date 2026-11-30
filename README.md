@@ -537,6 +537,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-110447](agent/exploits/cve_2026_110447.py) | Collabora built-in CODE CVE-2026-110447 | Remote |
 | [CVE-2026-111057](agent/exploits/cve_2026_111057.py) | Mercury 3.0.0-3.2.3 unauthenticated Jupyter terminal API access (CVE-2026-111057) | Remote |
 | [CVE-2026-111497](agent/exploits/cve_2026_111497.py) | Node.js Brotli Decoder Out-of-Bounds Write (Node2Shell) | Remote + inventory |
+| [CVE-2026-114432](agent/exploits/cve_2026_114432.py) | [Contact Form 7 unauthenticated arbitrary file upload (advertised-release exposure)](docs/cve-2026-114432.md) | Remote |
 | [CVE-2026-114509](agent/exploits/cve_2026_114509.py) | Laravel TokenGuard authentication bypass (CVE-2026-114509) | Remote |
 | [CVE-2026-114516](agent/exploits/cve_2026_114516.py) | [Etherpad pre-authentication static-asset path traversal](docs/etherpad-2026-114516.md) | Remote |
 | [CVE-2026-114612](agent/exploits/cve_2026_114612.py) | LiteLLM CVE-2026-114612 | Remote |
