@@ -198,15 +198,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 629 remote checks with the 85 inventory-only assessments:
-**714 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 630 remote checks with the 85 inventory-only assessments:
+**715 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 332 | 63 | 395 |
+| 2026 | 333 | 63 | 396 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -221,9 +221,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **629** | **85** | **714** |
+| **Total** | **630** | **85** | **715** |
 
-<details><summary><b>2026 — 395 CVEs</b></summary>
+<details><summary><b>2026 — 396 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -537,6 +537,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-110447](agent/exploits/cve_2026_110447.py) | Collabora built-in CODE CVE-2026-110447 | Remote |
 | [CVE-2026-111057](agent/exploits/cve_2026_111057.py) | Mercury 3.0.0-3.2.3 unauthenticated Jupyter terminal API access (CVE-2026-111057) | Remote |
 | [CVE-2026-111497](agent/exploits/cve_2026_111497.py) | Node.js Brotli Decoder Out-of-Bounds Write (Node2Shell) | Remote + inventory |
+| [CVE-2026-114432](agent/exploits/cve_2026_114432.py) | [Contact Form 7 unauthenticated arbitrary file upload (advertised-release exposure)](docs/cve-2026-114432.md) | Remote |
 | [CVE-2026-114509](agent/exploits/cve_2026_114509.py) | Laravel TokenGuard authentication bypass (CVE-2026-114509) | Remote |
 | [CVE-2026-114516](agent/exploits/cve_2026_114516.py) | [Etherpad pre-authentication static-asset path traversal](docs/etherpad-2026-114516.md) | Remote |
 | [CVE-2026-114612](agent/exploits/cve_2026_114612.py) | LiteLLM CVE-2026-114612 | Remote |
@@ -623,7 +624,6 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-138026](agent/exploits/cve_2026_138026.py) | [Crypto APIs MCP servers unauthenticated Streamable HTTP transport](docs/cve-2026-138026.md) | Remote |
 | [CVE-2026-138034](agent/exploits/cve_2026_138034.py) | [BigCommerce API MCP server unauthenticated SSE transport](docs/cve-2026-138034.md) | Remote |
 | [CVE-2026-138294](agent/exploits/cve_2026_138294.py) | [GPAC httpout unauthenticated path traversal and file read](docs/cve-2026-138294.md) | Remote |
-| [CVE-2026-114432](agent/exploits/cve_2026_114432.py) | [Contact Form 7 unauthenticated arbitrary file upload (advertised-release exposure)](docs/cve-2026-114432.md) | Remote |
 
 </details>
 
