@@ -105,7 +105,7 @@ probe deliberately avoids exercising it with the broker's secret.
 - Network errors, timeouts, oversized bodies and malformed responses are
   inconclusive and produce no finding; a missing finding is not proof that the
   server is fixed.
-- The 4.2.9-4.2.12 range is supported by the advisory and the v4.2.x source but
+- The 4.2.9 through 4.2.12 range is supported by the advisory and the v4.2.x source but
   was not run as a fixture in this environment (the official 4.2 tags were not
   available; the v4.2.x branch carries the pre-fix relay).
 
