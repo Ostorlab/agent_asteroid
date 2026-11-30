@@ -616,6 +616,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-135641](agent/exploits/cve_2026_135641.py) | [WP Job Portal unauthenticated socialid-cookie authentication bypass](docs/cve-2026-135641.md) | Remote |
 | [CVE-2026-135688](agent/exploits/cve_2026_135688.py) | [Idno webmention source SSRF](docs/cve-2026-135688.md) | Remote |
 | [CVE-2026-135697](agent/exploits/cve_2026_135697.py) | [CleverReach WP unauthenticated non-public post disclosure](docs/cve-2026-135697.md) | Remote |
+| [CVE-2026-136113](agent/exploits/cve_2026_136113.py) | [Hello Clever Gateway for WooCommerce unauthenticated SQL injection](docs/cve-2026-136113.md) | Remote |
 | [CVE-2026-136132](agent/exploits/cve_2026_136132.py) | [Pangolin path-based access-rule bypass through encoded slashes](docs/cve-2026-136132.md) | Remote |
 | [CVE-2026-136177](agent/exploits/cve_2026_136177.py) | [Gitea Mirror unauthenticated connection-test server-side request forgery](docs/cve-2026-136177.md) | Remote |
 | [CVE-2026-136181](agent/exploits/cve_2026_136181.py) | [cnpmcore unauthenticated upstream registry authToken disclosure](docs/cve-2026-136181.md) | Remote |
