@@ -1051,7 +1051,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | Unauthenticated Android Debug Bridge (ADB) | [exposed_adb.py](agent/exploits/exposed_adb.py) |
 | Exposed Docker Registry API | [exposed_docker_resgistry_api.py](agent/exploits/exposed_docker_resgistry_api.py) |
 | Jetpack contact-form data exposure | [jetpack_version_detection.py](agent/exploits/jetpack_version_detection.py) |
-| RabbitMQ management OAuth2 token-endpoint proxy | [ghsa_cfvg_5q96_8mhm.py](agent/exploits/ghsa_cfvg_5q96_8mhm.py) |
+| RabbitMQ management OAuth2 token-endpoint proxy | [ghsa_cfvg_5q96_8mhm.py](agent/exploits/ghsa_cfvg_5q96_8mhm.py) · [notes](docs/ghsa-cfvg-5q96-8mhm.md) |
 
 ### Coverage notes
 
