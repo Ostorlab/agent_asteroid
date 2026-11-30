@@ -54,7 +54,10 @@ flag and the relay differential instead of a version match.
    `/js/oidc-oauth/token-endpoint/<resource-server-id>`: first
    `grant_type=client_credentials` with random `client_id`, `client_secret` and
    `scope`, then `grant_type=password` with random username and password values.
-   A confirmed relay stops the probe; an unsupported first grant does not.
+   A confirmed relay stops the probe; an unsupported first grant does not. A
+   resource server that answers both grants with the local
+   `unsupported_grant_type` error does not stop the check from probing the
+   remaining proxy-enabled resource servers.
 4. A provider OAuth error (`invalid_client`, `invalid_grant`, `invalid_scope`,
    `unauthorized_client`, ...) or a token document proves that the anonymous
    endpoint relayed the request. Fixed releases answer both grants locally with
