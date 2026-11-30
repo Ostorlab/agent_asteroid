@@ -34,7 +34,7 @@ own role document, and changes no configuration.
 | Additional CVEs assessed from owner-supplied inventory | 85 |
 | **Unique CVEs covered** | **716** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
-| Non-CVE exposure checks | 3 |
+| Non-CVE exposure checks | 4 |
 
 _Coverage snapshot: 30 November 2026._
 
@@ -54,8 +54,9 @@ configuration and authenticated-only checks can require local verification.
 - **Ruby GHSA inventory assessments (3).** Native CRuby/Onigmo regexp bugs
   have separate advisory identities while upstream CVE assignment is pending.
   These do not change the CVE totals above.
-- **Non-CVE exposure checks (3).** Unauthenticated ADB, the Docker Registry API,
-  and the Jetpack contact-form data exposure.
+- **Non-CVE exposure checks (4).** Unauthenticated ADB, the Docker Registry API,
+  the Jetpack contact-form data exposure, and the RabbitMQ management OAuth2
+  token-endpoint proxy (GHSA-cfvg-5q96-8mhm).
 
 The ten CVEs covered by both modes are:
 
@@ -628,6 +629,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-137955](agent/exploits/cve_2026_137955.py) | [PlantUML Server unauthenticated local file access through @startdot](docs/cve-2026-137955.md) | Remote |
 | [CVE-2026-138026](agent/exploits/cve_2026_138026.py) | [Crypto APIs MCP servers unauthenticated Streamable HTTP transport](docs/cve-2026-138026.md) | Remote |
 | [CVE-2026-138034](agent/exploits/cve_2026_138034.py) | [BigCommerce API MCP server unauthenticated SSE transport](docs/cve-2026-138034.md) | Remote |
+| [CVE-2026-138078](agent/exploits/cve_2026_138078.py) | [Fusion RSS reader predictable Fever API key in OIDC-only deployments](docs/cve-2026-138078.md) | Remote |
 | [CVE-2026-138113](agent/exploits/cve_2026_138113.py) | [Synaplan legacy API unauthenticated account actions](docs/cve-2026-138113.md) | Remote |
 | [CVE-2026-138294](agent/exploits/cve_2026_138294.py) | [GPAC httpout unauthenticated path traversal and file read](docs/cve-2026-138294.md) | Remote |
 | [CVE-2026-138331](agent/exploits/cve_2026_138331.py) | [Gopeed unauthenticated web proxy server-side request forgery](docs/cve-2026-138331.md) | Remote |
@@ -1058,6 +1060,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | Unauthenticated Android Debug Bridge (ADB) | [exposed_adb.py](agent/exploits/exposed_adb.py) |
 | Exposed Docker Registry API | [exposed_docker_resgistry_api.py](agent/exploits/exposed_docker_resgistry_api.py) |
 | Jetpack contact-form data exposure | [jetpack_version_detection.py](agent/exploits/jetpack_version_detection.py) |
+| RabbitMQ management OAuth2 token-endpoint proxy | [ghsa_cfvg_5q96_8mhm.py](agent/exploits/ghsa_cfvg_5q96_8mhm.py) · [notes](docs/ghsa-cfvg-5q96-8mhm.md) |
 
 ### Coverage notes
 
