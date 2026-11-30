@@ -30,13 +30,13 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 629 |
+| CVEs checked automatically during an `oxo` scan | 630 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **714** |
+| **Unique CVEs covered** | **715** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 3 |
 
-_Coverage snapshot: 29 November 2026._
+_Coverage snapshot: 30 November 2026._
 
 A finding means the observed evidence matches a known-vulnerable condition. A
 clean scan does not prove a target is patched: backports, hotfixes,
@@ -44,7 +44,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (629 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (630 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -198,15 +198,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 629 remote checks with the 85 inventory-only assessments:
-**714 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 630 remote checks with the 85 inventory-only assessments:
+**715 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 332 | 63 | 395 |
+| 2026 | 333 | 63 | 396 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -221,9 +221,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **629** | **85** | **714** |
+| **Total** | **630** | **85** | **715** |
 
-<details><summary><b>2026 — 395 CVEs</b></summary>
+<details><summary><b>2026 — 396 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -544,6 +544,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-114938](agent/exploits/cve_2026_114938.py) | Java4Shell affected JVM metadata and trusted inventory (potential exposure) | Remote + inventory |
 | [CVE-2026-115547](agent/exploits/cve_2026_115547.py) | Okta Access Gateway CVE-2026-115547 | Remote |
 | [CVE-2026-115560](agent/exploits/cve_2026_115560.py) | PHP Core CVE-2026-115560 Session Upload Progress Serializer RCE | Remote + inventory |
+| [CVE-2026-115867](agent/exploits/cve_2026_115867.py) | Contact Form Entries arbitrary file upload (CVE-2026-115867) | Remote |
 | [CVE-2026-116485](agent/exploits/cve_2026_116485.py) | danmu_api default admin-token exposure (CVE-2026-116485) | Remote |
 | [CVE-2026-116747](agent/exploits/cve_2026_116747.py) | Kener 3.0.0 - 4.1.9 authentication bypass via hardcoded fallback JWT secret (CVE-2026-116747) | Remote |
 | [CVE-2026-118066](agent/exploits/cve_2026_118066.py) | LatePoint <= 5.7.6 unauthenticated authentication bypass via order_intent_key SQL operator injection (CVE-2026-118066) | Remote |
