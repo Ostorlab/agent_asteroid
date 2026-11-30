@@ -9,15 +9,18 @@ The management plugin registers
 `/js/oidc-oauth/token-endpoint/<resource-server-id>` without an authentication
 context
 ([dispatcher](https://github.com/rabbitmq/rabbitmq-server/blob/v4.4.0/deps/rabbitmq_management/src/rabbit_mgmt_dispatcher.erl)).
-When the documented OAuth2 management integration is configured with
-`management.oauth_client_secret`, the proxy
+
+When the [documented OAuth2 management integration](https://www.rabbitmq.com/docs/oauth2)
+is configured with `management.oauth_client_secret`, the proxy
 ([v4.4.0 source](https://github.com/rabbitmq/rabbitmq-server/blob/v4.4.0/deps/rabbitmq_management/src/rabbit_mgmt_oauth_token_proxy.erl))
 relays every caller-supplied `grant_type` to the identity provider's token
 endpoint and appends the configured client secret whenever the caller omits
-`client_secret`. An anonymous network peer can therefore make the broker act as
-its confidential OAuth2 client. With a permissive provider, the returned token
-is accepted by the management API and by the AMQP 0-9-1 listener in the SASL
-PLAIN password position.
+`client_secret`.
+
+An anonymous network peer can therefore make the broker act as its confidential
+OAuth2 client. With a permissive provider, the returned token is accepted by
+the management API and by the AMQP 0-9-1 listener in the SASL PLAIN password
+position.
 
 The fix
 ([PR #17937](https://github.com/rabbitmq/rabbitmq-server/pull/17937)) only
