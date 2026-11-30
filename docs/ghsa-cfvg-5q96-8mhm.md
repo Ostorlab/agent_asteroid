@@ -39,9 +39,9 @@ documented confidential-client setup).
 **The detector confirms that the unauthenticated token-endpoint proxy relays a
 grant that the fixed releases reject locally.**
 
-The release is only available from the authenticated `/api/overview` endpoint,
-so the check uses the bootstrap flag and relay responses instead of a public
-version match. The advisory has no assigned CVE id.
+The release version is only exposed by the authenticated `/api/overview`
+endpoint, and the advisory has no CVE id, so the check uses the bootstrap proxy
+flag and the relay differential instead of a version match.
 
 1. An anonymous GET for the target base must return the RabbitMQ Management
    landing page: the exact `<title>RabbitMQ Management</title>` plus the
