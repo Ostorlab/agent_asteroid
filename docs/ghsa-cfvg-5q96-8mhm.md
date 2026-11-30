@@ -102,6 +102,8 @@ probe deliberately avoids exercising it with the broker's secret.
   reverse-proxy 502 for the vulnerability.
 - A custom management path prefix is handled for the scanned base and the root,
   but a deployment that rewrites the bootstrap or token paths is not confirmed.
+- The check probes at most three proxy-enabled resource servers, in sorted id
+  order; a broker advertising more is only partially covered.
 - Network errors, timeouts, oversized bodies and malformed responses are
   inconclusive and produce no finding; a missing finding is not proof that the
   server is fixed.
