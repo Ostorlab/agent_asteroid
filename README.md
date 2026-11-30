@@ -203,15 +203,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 640 remote checks with the 85 inventory-only assessments:
-**725 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 641 remote checks with the 85 inventory-only assessments:
+**726 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 343 | 63 | 406 |
+| 2026 | 344 | 63 | 407 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -226,9 +226,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **640** | **85** | **725** |
+| **Total** | **641** | **85** | **726** |
 
-<details><summary><b>2026 — 406 CVEs</b></summary>
+<details><summary><b>2026 — 407 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -627,6 +627,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-136177](agent/exploits/cve_2026_136177.py) | [Gitea Mirror unauthenticated connection-test server-side request forgery](docs/cve-2026-136177.md) | Remote |
 | [CVE-2026-136181](agent/exploits/cve_2026_136181.py) | [cnpmcore unauthenticated upstream registry authToken disclosure](docs/cve-2026-136181.md) | Remote |
 | [CVE-2026-136488](agent/exploits/cve_2026_136488.py) | [GeoDirectory unauthenticated SQL injection (advertised-release exposure)](docs/cve-2026-136488.md) | Remote |
+| [CVE-2026-137189](agent/exploits/cve_2026_137189.py) | [Jupyter MCP Server management-route Host-header authorization bypass](docs/cve-2026-137189.md) | Remote |
 | [CVE-2026-137497](agent/exploits/cve_2026_137497.py) | [Budibase public settings endpoint discloses LiteLLM credentials](docs/cve-2026-137497.md) | Remote |
 | [CVE-2026-137826](agent/exploits/cve_2026_137826.py) | [Lookyloo unauthenticated remote-capture pull server-side request forgery](docs/cve-2026-137826.md) | Remote |
 | [CVE-2026-137953](agent/exploits/cve_2026_137953.py) | [DeepResearch agent API accessible without authentication](docs/cve-2026-137953.md) | Remote |
