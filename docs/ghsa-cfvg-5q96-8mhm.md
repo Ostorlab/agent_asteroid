@@ -57,11 +57,14 @@ flag and the relay differential instead of a version match.
    A confirmed relay stops the probe; an unsupported first grant does not. A
    resource server that answers both grants with the local
    `unsupported_grant_type` error does not stop the check from probing the
-   remaining proxy-enabled resource servers.
+   remaining proxy-enabled resource servers, up to three in sorted id order;
+   a broker advertising more is only partially covered.
 4. A provider OAuth error (`invalid_client`, `invalid_grant`, `invalid_scope`,
    `unauthorized_client`, ...) or a token document proves that the anonymous
-   endpoint relayed the request. Fixed releases answer both grants locally with
-   `{"error":"unsupported_grant_type"}`. A provider can return the same error,
+   endpoint relayed the request. A non-400 `unsupported_grant_type` answer is
+   also forwarded evidence; only HTTP 400 with that error matches the local
+   fixed response. Fixed releases answer both grants locally with HTTP 400 and
+   `{"error":"unsupported_grant_type"}`. A provider can return the same response,
    so two such answers are inconclusive and do not prove the server is fixed.
 
 Only those requests are sent. A random `client_secret` is always supplied, so
