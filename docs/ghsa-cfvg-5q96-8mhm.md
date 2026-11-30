@@ -130,8 +130,12 @@ curl -s -i -X POST \
   --data 'grant_type=password&client_id=ostorlab-nonexistent&client_secret=ostorlab-nonexistent&scope=ostorlab-nonexistent&username=ostorlab-nonexistent&password=ostorlab-nonexistent'
 ```
 
-A fixed release answers `400 {"error":"unsupported_grant_type"}` locally. A
-vulnerable release forwards the request and returns the provider's answer.
+A fixed release answers both probes locally with
+`400 {"error":"unsupported_grant_type"}`. Because a provider can return the same
+body for both grants, two such answers are inconclusive rather than proof of a
+fix — only a provider OAuth error (`invalid_client`, `invalid_grant`, ...) or a
+token document on either probe confirms the anonymous relay. A vulnerable
+release forwards the request and returns the provider's answer.
 
 ## What should I do after a finding?
 
