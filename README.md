@@ -30,13 +30,13 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 629 |
+| CVEs checked automatically during an `oxo` scan | 630 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **714** |
+| **Unique CVEs covered** | **715** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 3 |
 
-_Coverage snapshot: 29 November 2026._
+_Coverage snapshot: 30 November 2026._
 
 A finding means the observed evidence matches a known-vulnerable condition. A
 clean scan does not prove a target is patched: backports, hotfixes,
@@ -44,7 +44,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (629 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (630 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -198,15 +198,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 629 remote checks with the 85 inventory-only assessments:
-**714 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 630 remote checks with the 85 inventory-only assessments:
+**715 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 332 | 63 | 395 |
+| 2026 | 333 | 63 | 396 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -221,9 +221,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **629** | **85** | **714** |
+| **Total** | **630** | **85** | **715** |
 
-<details><summary><b>2026 — 395 CVEs</b></summary>
+<details><summary><b>2026 — 396 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -622,6 +622,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-137955](agent/exploits/cve_2026_137955.py) | [PlantUML Server unauthenticated local file access through @startdot](docs/cve-2026-137955.md) | Remote |
 | [CVE-2026-138026](agent/exploits/cve_2026_138026.py) | [Crypto APIs MCP servers unauthenticated Streamable HTTP transport](docs/cve-2026-138026.md) | Remote |
 | [CVE-2026-138034](agent/exploits/cve_2026_138034.py) | [BigCommerce API MCP server unauthenticated SSE transport](docs/cve-2026-138034.md) | Remote |
+| [CVE-2026-138078](agent/exploits/cve_2026_138078.py) | [Fusion RSS reader predictable Fever API key in OIDC-only deployments](docs/cve-2026-138078.md) | Remote |
 | [CVE-2026-138294](agent/exploits/cve_2026_138294.py) | [GPAC httpout unauthenticated path traversal and file read](docs/cve-2026-138294.md) | Remote |
 
 </details>
