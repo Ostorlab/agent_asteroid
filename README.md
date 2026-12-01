@@ -34,9 +34,9 @@ own role document, and changes no configuration.
 | Additional CVEs assessed from owner-supplied inventory | 85 |
 | **Unique CVEs covered** | **725** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
-| Non-CVE exposure checks | 4 |
+| Non-CVE exposure checks | 5 |
 
-_Coverage snapshot: 30 November 2026._
+_Coverage snapshot: 1 December 2026._
 
 Counts deduplicate CVE IDs from the registered remote detectors and inventory
 assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
@@ -58,9 +58,10 @@ configuration and authenticated-only checks can require local verification.
 - **Ruby GHSA inventory assessments (3).** Native CRuby/Onigmo regexp bugs
   have separate advisory identities while upstream CVE assignment is pending.
   These do not change the CVE totals above.
-- **Non-CVE exposure checks (4).** Unauthenticated ADB, the Docker Registry API,
-  the Jetpack contact-form data exposure, and the RabbitMQ management OAuth2
-  token-endpoint proxy (GHSA-cfvg-5q96-8mhm).
+- **Non-CVE exposure checks (5).** Unauthenticated ADB, the Docker Registry API,
+  the Jetpack contact-form data exposure, the RabbitMQ management OAuth2
+  token-endpoint proxy (GHSA-cfvg-5q96-8mhm), and the Cacti 4HTTP2SHELL
+  guest-profile stored SQL injection (GHSA-5x85-g4vc-gq53, fixed in 1.2.32).
 
 The ten CVEs covered by both modes are:
 
@@ -1065,6 +1066,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | Exposed Docker Registry API | [exposed_docker_resgistry_api.py](agent/exploits/exposed_docker_resgistry_api.py) |
 | Jetpack contact-form data exposure | [jetpack_version_detection.py](agent/exploits/jetpack_version_detection.py) |
 | RabbitMQ management OAuth2 token-endpoint proxy | [ghsa_cfvg_5q96_8mhm.py](agent/exploits/ghsa_cfvg_5q96_8mhm.py) · [notes](docs/ghsa-cfvg-5q96-8mhm.md) |
+| Cacti 4HTTP2SHELL guest-profile stored SQL injection | [cacti_guest_settings_exploit.py](agent/exploits/cacti_guest_settings_exploit.py) · [notes](docs/cacti-4http2shell.md) |
 
 ### Coverage notes
 
