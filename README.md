@@ -36,7 +36,7 @@ own role document, and changes no configuration.
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 4 |
 
-_Coverage snapshot: 30 November 2026._
+_Coverage snapshot: 1 December 2026._
 
 Counts deduplicate CVE IDs from the registered remote detectors and inventory
 assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
@@ -638,6 +638,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-138113](agent/exploits/cve_2026_138113.py) | [Synaplan legacy API unauthenticated account actions](docs/cve-2026-138113.md) | Remote |
 | [CVE-2026-138294](agent/exploits/cve_2026_138294.py) | [GPAC httpout unauthenticated path traversal and file read](docs/cve-2026-138294.md) | Remote |
 | [CVE-2026-138331](agent/exploits/cve_2026_138331.py) | [Gopeed unauthenticated web proxy server-side request forgery](docs/cve-2026-138331.md) | Remote |
+| [CVE-2026-139990](agent/exploits/cve_2026_139990.py) | [GLPI planning unauthenticated time-based SQL injection](docs/cve-2026-139990.md) | Remote |
 
 </details>
 
