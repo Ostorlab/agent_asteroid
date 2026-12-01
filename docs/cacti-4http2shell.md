@@ -9,7 +9,8 @@ identifier is assigned at the time of writing.
 
 `auth_profile.php?action=update_data` stores the posted `value` for a known user
 setting without validating its type. `preview_graphs_per_page` is later used as
-the default of the `graphs` request variable on the graph preview page,
+the default of the `graphs` request variable on the graph preview page.
+
 `validate_store_request_vars()` applies that default without the configured
 integer filter, and `get_allowed_graphs()` concatenates it into a `LIMIT`
 clause sent through a PDO connection that keeps emulated prepares and
@@ -23,7 +24,7 @@ statement in the guest setting, requests the graph preview to execute it, and
 then asks the guest-reachable realtime poller to run the stored command. The
 1.2.31 maintenance commit
 [`8910e2a`](https://github.com/Cacti/cacti/commit/8910e2aa42bf30d313bdce91c562cb377f3442eb)
-(released in 1.2.32) rejects guest profile writes and validates graph
+(shipping in 1.2.32) rejects guest profile writes and validates graph
 pagination.
 
 Sources checked 1 December 2026: the Cacti advisory, the
@@ -104,13 +105,23 @@ was obtained.
 
 ## How do I remediate?
 
-Upgrade to Cacti 1.2.32, or apply the 1.2.31 maintenance patch `8910e2a`. Until
-then, set the Guest User to `No User` under Console > Configuration > Settings
+Apply the 1.2.31 maintenance patch `8910e2a`, and upgrade to Cacti 1.2.32 when
+it ships. Until then, set the Guest User to `No User` under Console > Configuration > Settings
 > Authentication, remove Update Profile (realm 20) from untrusted accounts, and
 restrict the Cacti web interface to trusted management networks. Review
 `settings_user` for non-numeric values in `preview_graphs_per_page` and the
 other numeric display settings, and inspect `poller_item` for unexpected
 command values because the public chain uses this injection to run a command.
+
+## Run the check
+
+```sh
+oxo scan run --install --agent agent/ostorlab/asteroid link \
+  --url https://<cacti-host>/index.php --method GET
+```
+
+The registered detector is
+[`agent/exploits/cacti_guest_settings_exploit.py`](../agent/exploits/cacti_guest_settings_exploit.py).
 
 ## Companion fingerprint
 
