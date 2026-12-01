@@ -57,16 +57,19 @@ and the [Previdian note](https://blog.previdian.com/cacti-zero-day-what-we-know-
    least 1.5 s, with the same HTTP 200 response. The setting is restored to its
    parsed numeric value, or `20`, in a `finally` block.
 
-The detector stores only `DO SLEEP(2)`. It never stores an `UPDATE`, poller
-value, command or data-extraction payload, never requests
-`graph_realtime.php`, never reads a row or configuration value, and changes no
+The only SQL statement introduced by the timing payload is `DO SLEEP(2)`.
+The probe also writes the plain numeric control `10` and restores the parsed
+original numeric value, or `20`, in a `finally` block. It never stores an
+`UPDATE`, poller value, command or data-extraction payload, never requests
+`graph_realtime.php`, never extracts a database row or unrelated configuration value, and changes no
 other state. The finding confirms the SQL injection, not the command execution
 in the public chain.
 
 ## How was the detector validated?
 
 Official Cacti release tarballs installed on PHP 8.4.28 and MariaDB 11.8.9,
-served on loopback with the PHP built-in server.
+served on loopback with the PHP built-in server. TP means true positive
+(the detector raised the finding); TN means true negative (no finding).
 
 | Fixture | Port | Result |
 | --- | ---: | --- |
