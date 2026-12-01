@@ -106,11 +106,11 @@ was obtained.
 ## How do I remediate?
 
 Apply the 1.2.31 maintenance patch `8910e2a`, and upgrade to Cacti 1.2.32 when
-it ships. Until then, set the Guest User to `No User` under Console > Configuration > Settings
-> Authentication, remove Update Profile (realm 20) from untrusted accounts, and
-restrict the Cacti web interface to trusted management networks. Review
-`settings_user` for non-numeric values in `preview_graphs_per_page` and the
-other numeric display settings, and inspect `poller_item` for unexpected
+it ships. Until then, set the Guest User to `No User` under Console >
+Configuration > Settings > Authentication, remove Update Profile (realm 20)
+from untrusted accounts, and restrict the Cacti web interface to trusted
+management networks. Review `settings_user` for non-numeric values in
+`preview_graphs_per_page` and the other numeric display settings, and inspect `poller_item` for unexpected
 command values because the public chain uses this injection to run a command.
 
 ## Run the check
