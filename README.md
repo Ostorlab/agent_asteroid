@@ -415,6 +415,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-59826](agent/exploits/cve_2026_59826.py) | Metabase CVE-2026-59826 H2 database creation code execution | Remote |
 | [CVE-2026-59827](agent/exploits/cve_2026_59827.py) | Metabase CVE-2026-59827 H2 query-result deserialization | Remote |
 | [CVE-2026-60004](agent/exploits/cve_2026_60004.py) | Gitea CVE-2026-60004 POTENTIAL EXPOSURE | Remote |
+| [CVE-2026-61500](agent/exploits/cve_2026_61500.py) | [Rejetto HTTP File Server predictable session signing key](docs/cve-2026-61500.md) | Remote |
 | [CVE-2026-61560](agent/exploits/cve_2026_61560.py) | GitLab MCP Server unauthenticated SSE transport (CVE-2026-61560) | Remote |
 | [CVE-2026-63030](agent/exploits/cve_2026_63030.py) | WordPress pre-auth batch route confusion (CVE-2026-63030) | Remote |
 | [CVE-2026-63077](agent/exploits/cve_2026_63077.py) | JetBrains TeamCity CVE-2026-63077 | Remote |
