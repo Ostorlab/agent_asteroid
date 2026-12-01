@@ -61,7 +61,8 @@ configuration and authenticated-only checks can require local verification.
 - **Non-CVE exposure checks (5).** Unauthenticated ADB, the Docker Registry API,
   the Jetpack contact-form data exposure, the RabbitMQ management OAuth2
   token-endpoint proxy (GHSA-cfvg-5q96-8mhm), and the Cacti 4HTTP2SHELL
-  guest-profile stored SQL injection (GHSA-5x85-g4vc-gq53; fixed by Cacti's `8910e2a` maintenance patch, shipping in 1.2.32).
+  guest-profile stored SQL injection (GHSA-5x85-g4vc-gq53; fixed by Cacti's
+  `8910e2a` maintenance patch, shipping in 1.2.32).
 
 The ten CVEs covered by both modes are:
 

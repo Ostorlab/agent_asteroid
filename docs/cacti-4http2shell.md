@@ -46,8 +46,10 @@ and the [Previdian note](https://blog.previdian.com/cacti-zero-day-what-we-know-
 3. Store `preview_graphs_per_page=10` through
    `POST /auth_profile.php?tab=general&action=update_data`, then request
    `GET /graph_view.php?action=preview&page=1&reset=1` and measure the elapsed
-   time. This is the numeric control. A fixed server rejects the profile write
-   with HTTP 403, so the probe stops before requesting the preview.
+   time. This is the numeric control. If it takes more than 1.2 s, the probe
+   stops and reports nothing without storing the injection. A fixed server
+   rejects the profile write with HTTP 403, so the probe stops before
+   requesting the preview.
 4. Store `preview_graphs_per_page=10;DO SLEEP(2)`, repeat the preview, and
    require at least 1.8 s.
 5. Store `10` again, repeat the preview, and require both controls to finish in
@@ -110,8 +112,9 @@ it ships. Until then, set the Guest User to `No User` under Console >
 Configuration > Settings > Authentication, remove Update Profile (realm 20)
 from untrusted accounts, and restrict the Cacti web interface to trusted
 management networks. Review `settings_user` for non-numeric values in
-`preview_graphs_per_page` and the other numeric display settings, and inspect `poller_item` for unexpected
-command values because the public chain uses this injection to run a command.
+`preview_graphs_per_page` and the other numeric display settings. Inspect
+`poller_item` for unexpected command values; the public chain uses this
+injection to run a command.
 
 ## Run the check
 
