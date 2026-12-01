@@ -34,7 +34,7 @@ own role document, and changes no configuration.
 | Additional CVEs assessed from owner-supplied inventory | 85 |
 | **Unique CVEs covered** | **726** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
-| Non-CVE exposure checks | 4 |
+| Non-CVE exposure checks | 5 |
 
 _Coverage snapshot: 1 December 2026._
 
@@ -58,9 +58,11 @@ configuration and authenticated-only checks can require local verification.
 - **Ruby GHSA inventory assessments (3).** Native CRuby/Onigmo regexp bugs
   have separate advisory identities while upstream CVE assignment is pending.
   These do not change the CVE totals above.
-- **Non-CVE exposure checks (4).** Unauthenticated ADB, the Docker Registry API,
-  the Jetpack contact-form data exposure, and the RabbitMQ management OAuth2
-  token-endpoint proxy (GHSA-cfvg-5q96-8mhm).
+- **Non-CVE exposure checks (5).** Unauthenticated ADB, the Docker Registry API,
+  the Jetpack contact-form data exposure, the RabbitMQ management OAuth2
+  token-endpoint proxy (GHSA-cfvg-5q96-8mhm), and the Cacti 4HTTP2SHELL
+  guest-profile stored SQL injection (GHSA-5x85-g4vc-gq53; fixed by Cacti's
+  `8910e2a` maintenance patch, shipping in 1.2.32).
 
 The ten CVEs covered by both modes are:
 
@@ -638,4 +640,473 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-138113](agent/exploits/cve_2026_138113.py) | [Synaplan legacy API unauthenticated account actions](docs/cve-2026-138113.md) | Remote |
 | [CVE-2026-138294](agent/exploits/cve_2026_138294.py) | [GPAC httpout unauthenticated path traversal and file read](docs/cve-2026-138294.md) | Remote |
 | [CVE-2026-138331](agent/exploits/cve_2026_138331.py) | [Gopeed unauthenticated web proxy server-side request forgery](docs/cve-2026-138331.md) | Remote |
-| [CVE-2026-139893](agent/exploits/cve_2026_139893.py) | [blocky unauthenticated pprof debug endpoints](docs/cve-2026-139893.md) | Remote |
+
+</details>
+
+<details><summary><b>2025 — 108 CVEs</b></summary>
+
+| CVE | What is detected | Detector |
+| --- | --- | --- |
+| [CVE-2025-0108](agent/exploits/cve_2025_0108.py) | Palo Alto PAN-OS management interface authentication bypass (CVE-2025-0108) | Remote |
+| [CVE-2025-0282](agent/exploits/cve_2025_0282.py) | Ivanti Connect Secure Buffer Overflow | Remote |
+| [CVE-2025-0674](agent/exploits/cve_2025_0674.py) | Elber ESE DVB-S/S2 Authentication Bypass | Remote |
+| [CVE-2025-0890](agent/exploits/cve_2025_0890.py) | Zyxel VMG4325-B10A Default Credentials Leading to RCE | Remote |
+| [CVE-2025-1338](agent/exploits/cve_2025_1338.py) | NUUO camera handle_config.php OS command injection (CVE-2025-1338) | Remote |
+| [CVE-2025-1974](agent/exploits/cve_2025_1974.py) | Kubernetes ingress-nginx admission controller configuration injection (IngressNightmare, CVE-2025-1974) | Remote |
+| [CVE-2025-2221](agent/exploits/cve_2025_2221.py) | WPCOM Member SQL injection (CVE-2025-2221) | Remote |
+| [CVE-2025-2505](agent/exploits/wordpress_readme_2026.py) | Age Gate (CVE-2025-2505) | Remote |
+| [CVE-2025-2636](agent/exploits/cve_2025_2636.py) | InstaWP Connect <= 0.1.0.85 local file inclusion (CVE-2025-2636) | Remote |
+| [CVE-2025-2746](agent/exploits/cve_2025_2746.py) | Kentico Xperience 13 Staging Service authentication bypass (CVE-2025-2746) | Remote |
+| [CVE-2025-2747](agent/exploits/cve_2025_2747.py) | Kentico Xperience 13 Staging Service authentication bypass (CVE-2025-2747) | Remote |
+| [CVE-2025-3085](agent/exploits/cve_2025_3085.py) | CVE-2025-3085 | Offline inventory |
+| [CVE-2025-3248](agent/exploits/cve_2025_3248.py) | Langflow CVE-2025-3248 | Remote |
+| [CVE-2025-4008](agent/exploits/cve_2025_4008.py) | Meteobridge <= 6.1 unauthenticated command injection (CVE-2025-4008) | Remote |
+| [CVE-2025-4322](agent/exploits/cve_2025_4322.py) | Motors Theme <= 5.6.67 - Unauthenticated Privilege Escalation via Password Update/Account Takeover | Remote |
+| [CVE-2025-5777](agent/exploits/cve_2025_5777.py) | NetScaler CVE-2025-5777 | Remote |
+| [CVE-2025-6389](agent/exploits/cve_2025_6389.py) | Sneeit Framework <= 8.3 unauthenticated remote code execution via call_user_func (CVE-2025-6389) | Remote |
+| [CVE-2025-7659](agent/exploits/cve_2025_7659.py) | GitLab Web IDE CVE-2025-7659 | Offline inventory |
+| [CVE-2025-9209](agent/exploits/wordpress_readme_2026.py) | RestroPress – Online Food Ordering System (CVE-2025-9209) | Remote |
+| [CVE-2025-10035](agent/exploits/cve_2025_10035.py) | GoAnywhere MFT License Servlet Deserialization Vulnerability | Remote |
+| [CVE-2025-11693](agent/exploits/wordpress_readme_2026.py) | Export WP Page to Static HTML & PDF (CVE-2025-11693) | Remote |
+| [CVE-2025-11953](agent/exploits/cve_2025_11953.py) | React Native Community CLI Metro open-url command injection (CVE-2025-11953) | Remote |
+| [CVE-2025-12480](agent/exploits/cve_2025_12480.py) | Triofox improper access control to admin setup pages (CVE-2025-12480) | Remote |
+| [CVE-2025-12536](agent/exploits/wordpress_readme_2026.py) | SureForms – Contact Form, Payment Form & Other Custom Form Builder (CVE-2025-12536) | Remote |
+| [CVE-2025-12841](agent/exploits/wordpress_readme_2026.py) | Bookit (CVE-2025-12841) | Remote |
+| [CVE-2025-13342](agent/exploits/wordpress_readme_2026.py) | Frontend Admin by DynamiApps (CVE-2025-13342) | Remote |
+| [CVE-2025-13390](agent/exploits/wordpress_readme_2026.py) | WP Directory Kit (CVE-2025-13390) | Remote |
+| [CVE-2025-13761](agent/exploits/cve_2025_13761.py) | GitLab browser CVE-2025-13761 | Offline inventory |
+| [CVE-2025-13773](agent/exploits/wordpress_readme_2026.py) | Print Invoice & Delivery Notes for WooCommerce (CVE-2025-13773) | Remote |
+| [CVE-2025-13801](agent/exploits/wordpress_readme_2026.py) | Yoco Payments (CVE-2025-13801) | Remote |
+| [CVE-2025-14124](agent/exploits/cve_2025_14124.py) | TLP Team WordPress SQL injection (CVE-2025-14124) | Remote |
+| [CVE-2025-14611](agent/exploits/cve_2025_14611.py) | Gladinet CentreStack / Triofox hardcoded cryptoscheme file read (CVE-2025-14611) | Remote |
+| [CVE-2025-14733](agent/exploits/cve_2025_14733.py) | WatchGuard Firebox Fireware OS CVE-2025-14733 | Remote |
+| [CVE-2025-14847](agent/exploits/cve_2025_14847.py) | MongoDB Server CVE-2025-14847 | Remote |
+| [CVE-2025-14917](agent/exploits/cve_2025_14917.py) | CVE-2025-14917 | Offline inventory |
+| [CVE-2025-14923](agent/exploits/cve_2025_14923.py) | CVE-2025-14923 | Offline inventory |
+| [CVE-2025-14998](agent/exploits/wordpress_readme_2026.py) | Branda (CVE-2025-14998) | Remote |
+| [CVE-2025-15403](agent/exploits/wordpress_readme_2026.py) | RegistrationMagic (CVE-2025-15403) | Remote |
+| [CVE-2025-20393](agent/exploits/cve_2025_20393.py) | Cisco email quarantine CVE-2025-20393 | Offline inventory |
+| [CVE-2025-22457](agent/exploits/cve_2025_22457.py) | Ivanti Stack-based Buffer Overflow | Remote |
+| [CVE-2025-23006](agent/exploits/cve_2025_23006.py) | SonicWall SMA1000 / CMS CVE-2025-23006 | Remote |
+| [CVE-2025-23016](agent/exploits/cve_2025_23016.py) | FastCGI Integer Overflow Leading to Heap Overflow (CVE-2025-23016) | Remote |
+| [CVE-2025-23211](agent/exploits/cve_2025_23211.py) | Tandoor CVE-2025-23211 template injection | Remote |
+| [CVE-2025-24514](agent/exploits/cve_2025_24514.py) | Kubernetes ingress-nginx auth-url configuration injection (IngressNightmare, CVE-2025-24514) | Remote |
+| [CVE-2025-24893](agent/exploits/cve_2025_24893.py) | XWiki Solr UI CVE-2025-24893 | Remote |
+| [CVE-2025-25257](agent/exploits/cve_2025_25257.py) | Fortinet FortiWeb CVE-2025-25257 | Remote |
+| [CVE-2025-27223](agent/exploits/cve_2025_27223.py) | TRUfusion Enterprise <= 7.10.4.0 authentication bypass (CVE-2025-27223) | Remote |
+| [CVE-2025-27364](agent/exploits/cve_2025_27364.py) | MITRE Caldera Agent Dynamic Compilation RCE | Remote |
+| [CVE-2025-28367](agent/exploits/cve_2025_28367.py) | mojoPortal through 2.9.0.1 directory traversal (CVE-2025-28367) | Remote |
+| [CVE-2025-29927](agent/exploits/cve_2025_29927.py) | Next.js middleware authorization bypass (CVE-2025-29927) | Remote |
+| [CVE-2025-30208](agent/exploits/cve_2025_30208.py) | Vite dev server @fs arbitrary file read (CVE-2025-30208) | Remote |
+| [CVE-2025-31125](agent/exploits/cve_2025_31125.py) | Vite development server @fs path traversal file disclosure (CVE-2025-31125) | Remote |
+| [CVE-2025-31161](agent/exploits/cve_2025_31161.py) | CrushFTP CVE-2025-31161 | Remote |
+| [CVE-2025-31324](agent/exploits/cve_2025_31324.py) | SAP NetWeaver Visual Composer CVE-2025-31324 | Remote |
+| [CVE-2025-32432](agent/exploits/cve_2025_32432.py) | Craft CMS CVE-2025-32432 | Remote |
+| [CVE-2025-32433](agent/exploits/cve_2025_32433.py) | Erlang/OTP SSH Pre-Auth Command Execution | Remote |
+| [CVE-2025-32756](agent/exploits/cve_2025_32756.py) | Fortinet Multiple Products - Stack-Based Overflow (CVE-2025-32756) | Remote |
+| [CVE-2025-32966](agent/exploits/cve_2025_32966.py) | DataEase CVE-2025-32966 JDBC code execution | Remote |
+| [CVE-2025-34026](agent/exploits/cve_2025_34026.py) | Versa Concerto Spring Boot Actuator authentication bypass (CVE-2025-34026) | Remote |
+| [CVE-2025-34030](agent/exploits/cve_2025_34030.py) | sar2html CVE-2025-34030 command injection | Remote |
+| [CVE-2025-34035](agent/exploits/cve_2025_34035.py) | EnGenius EnShare usbinteract.cgi root command injection (CVE-2025-34035) | Remote |
+| [CVE-2025-34291](agent/exploits/cve_2025_34291.py) | Langflow AI permissive CORS reflection (CVE-2025-34291) | Remote |
+| [CVE-2025-37164](agent/exploits/cve_2025_37164.py) | HPE OneView CVE-2025-37164 | Remote |
+| [CVE-2025-40551](agent/exploits/cve_2025_40551.py) | SolarWinds Web Help Desk CVE-2025-40551 | Remote |
+| [CVE-2025-40552](agent/exploits/cve_2025_40552.py) | SolarWinds Web Help Desk LookAndFeel authentication bypass (CVE-2025-40552) | Remote |
+| [CVE-2025-40553](agent/exploits/cve_2025_40553.py) | SolarWinds Web Help Desk unauthenticated deserialization (CVE-2025-40553) | Remote |
+| [CVE-2025-40554](agent/exploits/cve_2025_40554.py) | SolarWinds Web Help Desk LoginPref authentication bypass (CVE-2025-40554) | Remote |
+| [CVE-2025-47577](agent/exploits/wordpress_readme_2026.py) | TI WooCommerce Wishlist (CVE-2025-47577) | Remote |
+| [CVE-2025-47812](agent/exploits/cve_2025_47812.py) | Wing FTP Server CVE-2025-47812 | Remote |
+| [CVE-2025-47813](agent/exploits/cve_2025_47813.py) | Wing FTP Server overlong-UID path disclosure (CVE-2025-47813) | Remote |
+| [CVE-2025-48281](agent/exploits/wordpress_readme_2026.py) | MyStyle Custom Product Designer (CVE-2025-48281) | Remote |
+| [CVE-2025-48827](agent/exploits/cve_2025_48827.py) | vBulletin Unauthenticated RCE via ajax/api/ad/replaceAdTemplate (CVE-2025-48827) | Remote |
+| [CVE-2025-48828](agent/exploits/cve_2025_48827.py) | vBulletin Unauthenticated RCE via ajax/api/ad/replaceAdTemplate (CVE-2025-48827) | Remote |
+| [CVE-2025-49132](agent/exploits/cve_2025_49132.py) | Pterodactyl Panel locale LFI to configuration disclosure (CVE-2025-49132) | Remote |
+| [CVE-2025-49596](agent/exploits/cve_2025_49596.py) | MCP Inspector < 0.14.1 unauthenticated remote code execution via the stdio proxy (CVE-2025-49596) | Remote |
+| [CVE-2025-49706](agent/exploits/cve_2025_49706.py) | Microsoft SharePoint ToolPane authentication bypass (CVE-2025-49706) | Remote |
+| [CVE-2025-52691](agent/exploits/cve_2025_52691.py) | SmarterTools SmarterMail CVE-2025-52691 | Remote |
+| [CVE-2025-52694](agent/exploits/cve_2025_52694.py) | Advantech WISE-IoTSuite SQL injection (CVE-2025-52694) | Remote |
+| [CVE-2025-53521](agent/exploits/cve_2025_53521.py) | F5 BIG-IP APM CVE-2025-53521 | Remote |
+| [CVE-2025-53770](agent/exploits/cve_2025_53770.py) | SharePoint Server CVE-2025-53770 | Remote |
+| [CVE-2025-54253](agent/exploits/cve_2025_54253.py) | Adobe Experience Manager Forms on JEE CVE-2025-54253 | Remote |
+| [CVE-2025-54309](agent/exploits/cve_2025_54309.py) | CrushFTP CVE-2025-54309 | Remote |
+| [CVE-2025-54531](agent/exploits/cve_2025_54531.py) | Windows plugin-unpacking assessment for TeamCity CVE-2025-54531 | Offline inventory |
+| [CVE-2025-54988](agent/exploits/cve_2025_54988.py) | Apache Tika CVE-2025-54988 PDF/XFA XXE | Remote |
+| [CVE-2025-55150](agent/exploits/cve_2025_55150.py) | Stirling-PDF CVE-2025-55150 HTML conversion SSRF | Remote |
+| [CVE-2025-55182](agent/exploits/cve_2025_55182.py) | Meta React Server Components CVE-2025-55182 | Remote + inventory |
+| [CVE-2025-55184](agent/exploits/cve_2025_55184.py) | React Server Components denial of service / source exposure (CVE-2025-55184) | Remote |
+| [CVE-2025-57819](agent/exploits/cve_2025_57819.py) | Sangoma FreePBX endpoint CVE-2025-57819 | Remote |
+| [CVE-2025-58360](agent/exploits/cve_2025_58360.py) | GeoServer SLD XML External Entity injection (CVE-2025-58360) | Remote |
+| [CVE-2025-59287](agent/exploits/cve_2025_59287.py) | Microsoft Windows WSUS CVE-2025-59287 | Remote |
+| [CVE-2025-59528](agent/exploits/cve_2025_59528.py) | Flowise CVE-2025-59528 CustomMCP RCE | Remote |
+| [CVE-2025-59718](agent/exploits/cve_2025_59718.py) | Fortinet CVE-2025-59718 FortiCloud SSO | Remote |
+| [CVE-2025-60188](agent/exploits/cve_2025_60188.py) | Atarim Visual Collaboration unauthenticated data exposure (CVE-2025-60188) | Remote |
+| [CVE-2025-61757](agent/exploits/cve_2025_61757.py) | Oracle Identity Manager CVE-2025-61757 | Remote |
+| [CVE-2025-61882](agent/exploits/cve_2025_61882.py) | Oracle E-Business Suite CVE-2025-61882 | Remote |
+| [CVE-2025-62168](agent/exploits/cve_2025_62168.py) | Squid CVE-2025-62168 authentication credential disclosure | Remote |
+| [CVE-2025-62581](agent/exploits/cve_2025_62581.py) | CVE-2025-62581 | Offline inventory |
+| [CVE-2025-62582](agent/exploits/cve_2025_62582.py) | CVE-2025-62582 | Offline inventory |
+| [CVE-2025-62593](agent/exploits/cve_2025_62593.py) | Ray CVE-2025-62593 browser DNS-rebinding RCE | Remote |
+| [CVE-2025-64155](agent/exploits/cve_2025_64155.py) | assessment of FortiSIEM phMonitor; no remote probe | Offline inventory |
+| [CVE-2025-64446](agent/exploits/cve_2025_64446.py) | Fortinet FortiWeb CVE-2025-64446 | Remote |
+| [CVE-2025-66516](agent/exploits/cve_2025_66516.py) | Apache Tika XFA XML external entity injection (CVE-2025-66516) | Remote |
+| [CVE-2025-67303](agent/exploits/cve_2025_67303.py) | ComfyUI-Manager CVE-2025-67303 configuration integrity | Remote |
+| [CVE-2025-68645](agent/exploits/cve_2025_68645.py) | Zimbra Collaboration servlet-include local file inclusion (CVE-2025-68645) | Remote |
+| [CVE-2025-69258](agent/exploits/cve_2025_69258.py) | CVE-2025-69258 | Offline inventory |
+| [CVE-2025-69411](agent/exploits/wordpress_readme_2026.py) | ionCube tester plus (CVE-2025-69411) | Remote |
+| [CVE-2025-71334](agent/exploits/cve_2025_71334.py) | Flowise CVE-2025-71334 storage path traversal | Remote |
+| [CVE-2025-71458](agent/exploits/cve_2025_71458.py) | FTS3 Web Monitoring unauthenticated SQL injection in /linkinfo (CVE-2025-71458) | Remote |
+
+</details>
+
+<details><summary><b>2024 — 105 CVEs</b></summary>
+
+| CVE | What is detected | Detector |
+| --- | --- | --- |
+| [CVE-2024-0012](agent/exploits/cve_2024_0012.py) | PAN-OS management interface authentication bypass (CVE-2024-0012) | Remote |
+| [CVE-2024-0692](agent/exploits/cve_2024_0692.py) | SolarWinds Security Event Manager unauthenticated remote code execution | Remote |
+| [CVE-2024-2194](agent/exploits/cve_2024_2194.py) | WP Statistics Unauthenticated Stored Cross-Site Scripting | Remote |
+| [CVE-2024-2879](agent/exploits/cve_2024_2879.py) | LayerSlider 7.9.11 - 7.10.0 - Unauthenticated SQL Injection | Remote |
+| [CVE-2024-3273](agent/exploits/cve_2024_3273.py) | D-Link Multiple NAS Devices Command Injection Vulnerability | Remote |
+| [CVE-2024-3408](agent/exploits/cve_2024_3408.py) | D-Tale CVE-2024-3408 authentication bypass/RCE | Remote |
+| [CVE-2024-3495](agent/exploits/cve_2024_3495.py) | WordPress Country State City Dropdown CF7 SQL injection (CVE-2024-3495) | Remote |
+| [CVE-2024-3596](agent/exploits/cve_2024_3596.py) | PAN-OS BlastRADIUS owner inventory; no authentication probes | Offline inventory |
+| [CVE-2024-4040](agent/exploits/cve_2024_4040.py) | Unauthenticated arbitrary file read and remote code execution in CrushFTP | Remote |
+| [CVE-2024-4439](agent/exploits/cve_2024_4439.py) | Unauthenticated Stored Cross-Site Scripting Vulnerability in WordPress Core | Remote |
+| [CVE-2024-4577](agent/exploits/cve_2024_4577.py) | PHP-CGI argument injection remote code execution (CVE-2024-4577) | Remote |
+| [CVE-2024-5057](agent/exploits/wordpress_readme_2026.py) | Easy Digital Downloads (CVE-2024-5057) | Remote |
+| [CVE-2024-5315](agent/exploits/cve_2024_5315.py) | Dolibarr ERP-CRM 9.0.1 - SQL Injection | Remote |
+| [CVE-2024-5333](agent/exploits/wordpress_readme_2026.py) | The Events Calendar (CVE-2024-5333) | Remote |
+| [CVE-2024-6235](agent/exploits/cve_2024_6235.py) | NetScaler Console sensitive information disclosure (CVE-2024-6235) | Remote |
+| [CVE-2024-6385](agent/exploits/cve_2024_6385.py) | GitLab Authentication Bypass Vulnerability. | Remote |
+| [CVE-2024-6386](agent/exploits/cve_2024_6386.py) | WPML Multilingual CMS Authenticated Contributor+ Remote Code Execution (RCE) via Twig Server-Side Template Injection (SSTI) | Remote |
+| [CVE-2024-6387](agent/exploits/cve_2024_6387.py) | OpenSSH Remote Code Execution Vulnerability | Remote |
+| [CVE-2024-6633](agent/exploits/cve_2024_6633.py) | Default Credentials in Fortra FileCatalyst Workflow HSQLDB | Remote |
+| [CVE-2024-6745](agent/exploits/cve_2024_6745.py) | SQL Injection in Simple Ticket Booking | Remote |
+| [CVE-2024-6782](agent/exploits/cve_2024_6782.py) | Calibre <= 7.14.0 unauthenticated remote code execution via the content server cdb template (CVE-2024-6782) | Remote |
+| [CVE-2024-6911](agent/exploits/cve_2024_6911.py) | PerkinElmer ProcessPlus path traversal (CVE-2024-6911) | Remote |
+| [CVE-2024-7029](agent/exploits/cve_2024_7029.py) | AVTECH IP camera Devices Command Injection Vulnerability | Remote |
+| [CVE-2024-7120](agent/exploits/cve_2024_7120.py) | Command Injection in RAISECOM Gateway Devices | Remote |
+| [CVE-2024-7589](agent/exploits/cve_2024_7589.py) | OpenSSH Pre-Authentication Async Signal Safety Issue | Remote |
+| [CVE-2024-8522](agent/exploits/cve_2024_8522.py) | Unauthenticated SQL Injection Vulnerability in LearnPress Plugin | Remote |
+| [CVE-2024-8672](agent/exploits/cve_2024_8672.py) | Widget Options Plugin <= 4.0.7 - Authenticated Remote Code Execution | Remote |
+| [CVE-2024-8956](agent/exploits/cve_2024_8956.py) | ValueHD PTZ Camera Authentication Bypass | Remote |
+| [CVE-2024-8957](agent/exploits/cve_2024_8957.py) | ValueHD PTZ Camera Command Injection | Remote |
+| [CVE-2024-8963](agent/exploits/cve_2024_8963.py) | Ivanti Cloud Services Appliance path traversal (CVE-2024-8963) | Remote |
+| [CVE-2024-9164](agent/exploits/cve_2024_9164.py) | Gitlab Run pipelines on arbitrary branches. | Remote |
+| [CVE-2024-9465](agent/exploits/cve_2024_9465.py) | Palo Alto Expedition SQL injection (CVE-2024-9465) | Remote |
+| [CVE-2024-9487](agent/exploits/cve_2024_9487.py) | GITHUB ENTERPRISE SERVER AUTHENTICATION BYPASS | Remote |
+| [CVE-2024-9537](agent/exploits/cve_2024_9537.py) | ScienceLogic SL1 CVE-2024-9537 | Offline inventory |
+| [CVE-2024-9634](agent/exploits/cve_2024_9634.py) | PHP Object Injection Vulnerability in GiveWP Plugin | Remote |
+| [CVE-2024-9643](agent/exploits/cve_2024_9643.py) | Four-Faith router hard-coded default credentials (CVE-2024-9643) | Remote |
+| [CVE-2024-10542](agent/exploits/cve_2024_10542.py) | CleanTalk Plugin Arbitrary Plugin Installation (Via Reverse DNS Spoofing) | Remote |
+| [CVE-2024-10781](agent/exploits/cve_2024_10781.py) | CleanTalk Unauthorized Arbitrary Plugin Installation | Remote |
+| [CVE-2024-10905](agent/exploits/cve_2024_10905.py) | SailPoint IdentityIQ Static File Exposure | Remote |
+| [CVE-2024-11205](agent/exploits/cve_2024_11205.py) | WPForms Lite Plugin 1.8.4 - 1.9.2.1 - Missing Authorization to Authenticated (Subscriber+) Payment Refund and Subscription Cancellation | Remote |
+| [CVE-2024-11639](agent/exploits/cve_2024_11639.py) | Authentication Bypass in Ivanti CSA Admin Console | Remote |
+| [CVE-2024-11667](agent/exploits/cve_2024_11667.py) | Zyxel ATP/USG FLEX/USG FLEX 50(W)/USG20(W)-VPN UP TO 5.38 URL PATH TRAVERSAL | Remote |
+| [CVE-2024-11972](agent/exploits/cve_2024_11972.py) | Hunk Companion Plugin Unauthenticated Arbitrary Plugin Installation | Remote |
+| [CVE-2024-12084](agent/exploits/cve_2024_12084.py) | Rsync Heap Buffer Overflow | Remote |
+| [CVE-2024-12209](agent/exploits/cve_2024_12209.py) | WP Umbrella plugin local file inclusion (CVE-2024-12209) | Remote |
+| [CVE-2024-20419](agent/exploits/cve_2024_20419.py) | Account Takeover in Cisco Smart Software Manager On-Prem | Remote |
+| [CVE-2024-20767](agent/exploits/cve_2024_20767.py) | Adobe ColdFusion improper access control arbitrary file read (CVE-2024-20767) | Remote |
+| [CVE-2024-21287](agent/exploits/cve_2024_21287.py) | Oracle Agile PLM Framework Remote File Disclosure | Remote |
+| [CVE-2024-21591](agent/exploits/cve_2024_21591.py) | Junos J-Web CVE-2024-21591 | Offline inventory |
+| [CVE-2024-21733](agent/exploits/cve_2024_21733.py) | Apache Tomcat HTTP Request Smuggling (Client- Side Desync) | Remote |
+| [CVE-2024-21762](agent/exploits/cve_2024_21762.py) | Fortinet FortiOS Out-of-Bound Write SSL VPN Vulnerability | Remote |
+| [CVE-2024-23113](agent/exploits/cve_2024_23113.py) | Critical Fortinet Format String Vulnerability | Remote |
+| [CVE-2024-23334](agent/exploits/cve_2024_23334.py) | AIOHTTP Path Traversal | Remote |
+| [CVE-2024-24882](agent/exploits/wordpress_readme_2026.py) | Masteriyo LMS (CVE-2024-24882) | Remote |
+| [CVE-2024-27198](agent/exploits/cve_2024_27198.py) | JetBrains TeamCity before 2023.11.4 authentication bypass allowing to perform admin actions | Remote |
+| [CVE-2024-27199](agent/exploits/cve_2024_27199.py) | JetBrains TeamCity path-traversal authentication bypass (CVE-2024-27199) | Remote |
+| [CVE-2024-27497](agent/exploits/cve_2024_27497.py) | Linksys E2000 1.0.06 authentication bypass | Remote |
+| [CVE-2024-28890](agent/exploits/cve_2024_28890.py) | Forminator plugin flaw in WordPress sites | Remote |
+| [CVE-2024-28986](agent/exploits/cve_2024_28986.py) | SolarWinds Web Help Desk 12.8.3 - Java Deserialization RCE | Remote |
+| [CVE-2024-28987](agent/exploits/cve_2024_28987.py) | SolarWinds Web Help Desk hardcoded credential (CVE-2024-28987) | Remote |
+| [CVE-2024-29269](agent/exploits/cve_2024_29269.py) | Telesquare TLR-2005KSH Unauthorized Remote Command Execution Vulnerability | Remote |
+| [CVE-2024-30502](agent/exploits/wordpress_readme_2026.py) | WP Travel Engine (CVE-2024-30502) | Remote |
+| [CVE-2024-32113](agent/exploits/cve_2024_32113.py) | Apache OFBiz before 18.12.13 unauthenticated directory traversal to ProgramExport (CVE-2024-32113) | Remote |
+| [CVE-2024-32114](agent/exploits/cve_2024_32114.py) | Apache ActiveMQ 6.x before 6.1.2 unauthenticated Jolokia API (CVE-2024-32114) | Remote |
+| [CVE-2024-33544](agent/exploits/cve_2024_33544.py) | Unauthenticated SQL Injection Vulnerability in WZone Plugin | Remote |
+| [CVE-2024-34470](agent/exploits/cve_2024_34470.py) | HSC MAILINSPECTOR PATH TRAVERSAL | Remote |
+| [CVE-2024-36104](agent/exploits/cve_2024_36104.py) | Apache OFBiz before 18.12.14 unauthenticated directory traversal to ProgramExport (CVE-2024-36104) | Remote |
+| [CVE-2024-37383](agent/exploits/cve_2024_37383.py) | XSS via SVG Animate Attributes in Roundcube Webmail | Remote |
+| [CVE-2024-38077](agent/exploits/cve_2024_38077.py) | Windows Remote Desktop Licensing Service RCE | Remote |
+| [CVE-2024-38475](agent/exploits/cve_2024_38475.py) | SonicWall SMA100 pre-authentication arbitrary file read (CVE-2024-38475) | Remote |
+| [CVE-2024-38773](agent/exploits/wordpress_readme_2026.py) | FormLift for Infusionsoft Web Forms (CVE-2024-38773) | Remote |
+| [CVE-2024-38856](agent/exploits/cve_2024_38856.py) | Apache OFBiz through 18.12.14 improper authorization to ProgramExport (CVE-2024-38856) | Remote |
+| [CVE-2024-39717](agent/exploits/cve_2024_39717.py) | Versa Director Dangerous File Type Upload Vulnerability | Remote |
+| [CVE-2024-40711](agent/exploits/cve_2024_40711.py) | Veeam Backup & Replication Remote Code Execution Vulnerability | Remote |
+| [CVE-2024-40725](agent/exploits/cve_2024_40725.py) | Source Code Disclosure in Apache HTTP Server | Remote |
+| [CVE-2024-40766](agent/exploits/cve_2024_40766.py) | SonicWall SonicOS Improper Access Control Vulnerability | Remote |
+| [CVE-2024-41713](agent/exploits/cve_2024_41713.py) | Mitel MiCollab NuPoint path traversal authentication bypass (CVE-2024-41713) | Remote |
+| [CVE-2024-42450](agent/exploits/cve_2024_42450.py) | Versa Director Database exposure | Remote |
+| [CVE-2024-42509](agent/exploits/cve_2024_42509.py) | Unauthenticated Command Injection Vulnerability in HPE Aruba Networking Access Points | Remote |
+| [CVE-2024-43044](agent/exploits/cve_2024_43044.py) | JENKINS ARBITRARY FILE READ TO RCE | Remote |
+| [CVE-2024-43144](agent/exploits/wordpress_readme_2026.py) | Cost Calculator Builder (CVE-2024-43144) | Remote |
+| [CVE-2024-43399](agent/exploits/cve_2024_43399.py) | Mobile Security Framework (MobSF) Zip Slip | Remote |
+| [CVE-2024-45409](agent/exploits/cve_2024_45409.py) | GitLab SAML Authentication Bypass Vulnerability. | Remote |
+| [CVE-2024-46938](agent/exploits/cve_2024_46938.py) | Sitecore Experience Platform XAML path leak (CVE-2024-46938) | Remote |
+| [CVE-2024-47374](agent/exploits/cve_2024_47374.py) | Stored Cross-Site Scripting (XSS) Vulnerability in LiteSpeed Cache for WordPress | Remote |
+| [CVE-2024-47533](agent/exploits/cve_2024_47533.py) | Cobbler XMLRPC Interface Authentication Bypass | Remote |
+| [CVE-2024-47575](agent/exploits/cve_2024_47575.py) | Missing Authentication for critical function in FortiManager | Remote |
+| [CVE-2024-48248](agent/exploits/cve_2024_48248.py) | NAKIVO Backup & Replication unauthenticated arbitrary file read (CVE-2024-48248) | Remote |
+| [CVE-2024-50340](agent/exploits/cve_2024_50340.py) | symfony/runtime argument-injection profiler exposure (CVE-2024-50340) | Remote |
+| [CVE-2024-50379](agent/exploits/cve_2024_50379.py) | Apache Tomcat Race Condition Remote Code Execution | Remote |
+| [CVE-2024-50550](agent/exploits/cve_2024_50550.py) | LiteSpeed Cache Vulnerability Allowing privilege escalation | Remote |
+| [CVE-2024-50603](agent/exploits/cve_2024_50603.py) | Aviatrix Controller unauthenticated OS command injection (CVE-2024-50603) | Remote |
+| [CVE-2024-50623](agent/exploits/cve_2024_50623.py) | Cleo Harmony, VLTrader, and LexiCom - Unrestricted File Upload and Download Leading to Remote Code Execution | Remote |
+| [CVE-2024-51378](agent/exploits/cve_2024_51378.py) | CYBERPANEL RCE | Remote |
+| [CVE-2024-51479](agent/exploits/cve_2024_51479.py) | Next.js Authorization Bypass via Middleware | Remote |
+| [CVE-2024-51567](agent/exploits/cve_2024_51567.py) | CyberPanel <= 2.3.6 pre-auth command injection (CVE-2024-51567) | Remote |
+| [CVE-2024-52875](agent/exploits/cve_2024_52875.py) | GFI Kerio Control CRLF injection / HTTP response splitting (CVE-2024-52875) | Remote |
+| [CVE-2024-53298](agent/exploits/cve_2024_53298.py) | CVE-2024-53298 | Offline inventory |
+| [CVE-2024-53704](agent/exploits/cve_2024_53704.py) | SonicWall SSLVPN Authentication Bypass | Remote |
+| [CVE-2024-54134](agent/exploits/cve_2024_54134.py) | MALICIOUS PACKAGES FOUND IN COMPROMISED @SOLANA/WEB3.JS LIBRARY | Remote |
+| [CVE-2024-55591](agent/exploits/cve_2024_55591.py) | Fortinet FortiOS Authentication Bypass | Remote |
+| [CVE-2024-55956](agent/exploits/cve_2024_55956.py) | Cleo Harmony, VLTrader, and LexiCom - Arbitrary Command Execution via Autorun Directory | Remote |
+| [CVE-2024-56145](agent/exploits/cve_2024_56145.py) | Craft CMS template-path manipulation RCE (CVE-2024-56145) | Remote |
+| [CVE-2024-57726](agent/exploits/cve_2024_57726.py) | SimpleHelp CVE-2024-57726 technician privilege escalation | Remote |
+| [CVE-2024-57727](agent/exploits/cve_2024_57727.py) | SimpleHelp unauthenticated path traversal file disclosure (CVE-2024-57727) | Remote |
+
+</details>
+
+<details><summary><b>2023 — 33 CVEs</b></summary>
+
+| CVE | What is detected | Detector |
+| --- | --- | --- |
+| [CVE-2023-1389](agent/exploits/cve_2023_1389.py) | Remote Code Execution in TP-Link AX21. | Remote |
+| [CVE-2023-3452](agent/exploits/wordpress_readme_2026.py) | Canto (CVE-2023-3452) | Remote |
+| [CVE-2023-4966](agent/exploits/cve_2023_4966.py) | Citrix NetScaler ADC/Gateway sensitive memory disclosure (Citrix Bleed, CVE-2023-4966) | Remote |
+| [CVE-2023-5204](agent/exploits/wordpress_readme_2026.py) | AI ChatBot (WPBot) (CVE-2023-5204) | Remote |
+| [CVE-2023-6825](agent/exploits/wordpress_readme_2026.py) | File Manager (free edition) (CVE-2023-6825) | Remote |
+| [CVE-2023-6895](agent/exploits/cve_2023_6895.py) | Hikvision Intercom Broadcasting System ping.php command injection (CVE-2023-6895) | Remote |
+| [CVE-2023-22518](agent/exploits/cve_2023_22518.py) | Improper Authorization Vulnerability In Confluence Data Center and Server | Remote |
+| [CVE-2023-24000](agent/exploits/wordpress_readme_2026.py) | GamiPress (CVE-2023-24000) | Remote |
+| [CVE-2023-25135](agent/exploits/cve_2023_25135.py) | vBulletin before 5.6.9 PL1 pre-authentication deserialization RCE (CVE-2023-25135) | Remote |
+| [CVE-2023-25157](agent/exploits/cve_2023_25157.py) | GeoServer OGC Filter / CQL SQL injection (CVE-2023-25157) | Remote |
+| [CVE-2023-25280](agent/exploits/cve_2023_25280.py) | Command Injection in D-Link DIR820LA1 | Remote |
+| [CVE-2023-26347](agent/exploits/cve_2023_26347.py) | Adobe ColdFusion admin access-control bypass (CVE-2023-26347) | Remote |
+| [CVE-2023-27032](agent/exploits/cve_2023_27032.py) | PrestaShop Advanced Popup Creator SQL injection (CVE-2023-27032) | Remote |
+| [CVE-2023-27638](agent/exploits/cve_2023_27638.py) | PrestaShop tshirtecommerce module SQL injection (CVE-2023-27638) | Remote |
+| [CVE-2023-27997](agent/exploits/cve_2023_27997.py) | A heap-based buffer overflow vulnerability in FortiOS. | Remote |
+| [CVE-2023-28461](agent/exploits/cve_2023_28461.py) | Array Networks Array AG Series and vxAG Remote Code Execution Vulnerability | Remote |
+| [CVE-2023-29357](agent/exploits/cve_2023_29357.py) | Microsoft SharePoint Server JWT authentication bypass (CVE-2023-29357) | Remote |
+| [CVE-2023-34990](agent/exploits/cve_2023_34990.py) | FortiWLM Directory Traversal | Remote |
+| [CVE-2023-35078](agent/exploits/cve_2023_35078.py) | Ivanti EPMM (MobileIron Core) <=11.10 unauthenticated API access (CVE-2023-35078) | Remote |
+| [CVE-2023-36845](agent/exploits/cve_2023_36845.py) | Juniper Junos OS EX Series and SRX Series PHP External Variable Modification Vulnerability | Remote |
+| [CVE-2023-41892](agent/exploits/cve_2023_41892.py) | Craft CMS before 4.4.15 unauthenticated remote code execution (CVE-2023-41892) | Remote |
+| [CVE-2023-42282](agent/exploits/cve_2023_42282.py) | assessment of node-ip CVE-2023-42282 without SSRF probes | Offline inventory |
+| [CVE-2023-43770](agent/exploits/cve_2023_43770.py) | Roundcube Webmail Persistent Cross-Site Scripting (XSS) Vulnerability | Remote |
+| [CVE-2023-45727](agent/exploits/cve_2023_45727.py) | Proself Enterprise/Standard XXE Vulnerability | Remote |
+| [CVE-2023-46805](agent/exploits/cve_2023_46805.py) | Ivanti Connect Secure authentication bypass (CVE-2023-46805) | Remote |
+| [CVE-2023-48788](agent/exploits/cve_2023_48788.py) | Fortinet FortiClient EMS SQL Injection Vulnerability | Remote |
+| [CVE-2023-49103](agent/exploits/cve_2023_49103.py) | ownCloud graphapi phpinfo disclosure (CVE-2023-49103) | Remote |
+| [CVE-2023-49105](agent/exploits/cve_2023_49105.py) | ownCloud CVE-2023-49105 | Remote |
+| [CVE-2023-49897](agent/exploits/cve_2023_49897.py) | FXC wireless LAN routers "AE1021PE" and "AE1021" vulnerable to OS command injection. | Remote |
+| [CVE-2023-50839](agent/exploits/wordpress_readme_2026.py) | JS Help Desk (CVE-2023-50839) | Remote |
+| [CVE-2023-50969](agent/exploits/cve_2023_50969.py) | Imperva SecureSphere WAF Bypass for POST Data Inspection Rules | Remote |
+| [CVE-2023-54391](agent/exploits/cve_2023_54391.py) | Proxmox VE authentication bypass via TFA challenge (CVE-2023-54391) | Remote |
+| [CVE-2023-54419](agent/exploits/cve_2023_54419.py) | [nginxWebUI deployment version](docs/nginxwebui-2023-54419.md) | Offline inventory |
+
+</details>
+
+<details><summary><b>2022 — 14 CVEs</b></summary>
+
+| CVE | What is detected | Detector |
+| --- | --- | --- |
+| [CVE-2022-1453](agent/exploits/wordpress_readme_2026.py) | RSVPMaker (CVE-2022-1453) | Remote |
+| [CVE-2022-21445](agent/exploits/cve_2022_21445.py) | Oracle Application Development Framework (ADF) Remote Code Execution Vulnerability | Remote |
+| [CVE-2022-22965](agent/exploits/cve_2022_22965.py) | Spring4Shell potential package exposure; runtime prerequisites unconfirmed | Remote SBOM / offline inventory |
+| [CVE-2022-24223](agent/exploits/cve_2022_24223.py) | Atom CMS v2.0 SQL injection in admin login (CVE-2022-24223) | Remote |
+| [CVE-2022-24331](agent/exploits/cve_2022_24331.py) | native GitLab authentication assessment for TeamCity CVE-2022-24331 | Offline inventory |
+| [CVE-2022-24816](agent/exploits/cve_2022_24816.py) | GeoServer WPS Remote Code Execution | Remote |
+| [CVE-2022-26318](agent/exploits/cve_2022_26318.py) | WatchGuard Firebox and XTM Appliances Arbitrary Code Execution | Remote |
+| [CVE-2022-36883](agent/exploits/cve_2022_36883.py) | Jenkins Git plugin <=4.11.3 missing authorization on notifyCommit (CVE-2022-36883) | Remote |
+| [CVE-2022-37601](agent/exploits/cve_2022_37601.py) | assessment of loader-utils CVE-2022-37601, without target I/O | Offline inventory |
+| [CVE-2022-42889](agent/exploits/cve_2022_42889.py) | Text4Shell potential package exposure; interpolation path unconfirmed | Remote SBOM / offline inventory |
+| [CVE-2022-43939](agent/exploits/cve_2022_43939.py) | Pentaho BA Server non-canonical URL authorization bypass (CVE-2022-43939) | Remote |
+| [CVE-2022-44588](agent/exploits/wordpress_readme_2026.py) | Cryptocurrency Widgets Pack (CVE-2022-44588) | Remote |
+| [CVE-2022-44727](agent/exploits/cve_2022_44727.py) | PrestaShop lgcookieslaw SQL injection via the __lglaw/lgcookieslaw cookie (CVE-2022-44727) | Remote |
+| [CVE-2022-47945](agent/exploits/cve_2022_47945.py) | ThinkPHP before 6.0.14 local file inclusion via lang parameter (CVE-2022-47945) | Remote |
+
+</details>
+
+<details><summary><b>2021 — 14 CVEs</b></summary>
+
+| CVE | What is detected | Detector |
+| --- | --- | --- |
+| [CVE-2021-21311](agent/exploits/cve_2021_21311.py) | Adminer before 4.7.9 server-side request forgery (CVE-2021-21311) | Remote |
+| [CVE-2021-22941](agent/exploits/cve_2021_22941.py) | Improper Access Control in Citrix ShareFile storage zones controller. | Remote |
+| [CVE-2021-24139](agent/exploits/wordpress_readme_2026.py) | Photo Gallery by 10Web (CVE-2021-24139) | Remote |
+| [CVE-2021-26086](agent/exploits/cve_2021_26086.py) | Atlassian Jira limited file read via /WEB-INF/web.xml (CVE-2021-26086) | Remote |
+| [CVE-2021-29442](agent/exploits/cve_2021_29442.py) | Nacos before 1.4.1 unauthenticated Derby SQL access (CVE-2021-29442) | Remote |
+| [CVE-2021-31316](agent/exploits/cve_2021_31316.py) | CentOS Web Panel unauthenticated SQL injection via idsession (CVE-2021-31316) | Remote |
+| [CVE-2021-31914](agent/exploits/cve_2021_31914.py) | server-release and Windows assessment for TeamCity CVE-2021-31914 | Offline inventory |
+| [CVE-2021-32648](agent/exploits/cve_2021_32648.py) | October CMS password recovery vulnerability: CVE-2021-32648 | Remote |
+| [CVE-2021-33044](agent/exploits/cve_2021_33044.py) | Dahua IPC/VTH/VTO devices auth bypass | Remote |
+| [CVE-2021-33045](agent/exploits/cve_2021_33045.py) | Dahua devices authentication bypass via loopback login (CVE-2021-33045) | Remote |
+| [CVE-2021-40655](agent/exploits/cve_2021_40655.py) | Information disclosure issue exists in D-LINK-DIR-605 B2 | Remote |
+| [CVE-2021-43798](agent/exploits/cve_2021_43798.py) | Grafana plugin static-file path traversal arbitrary file read (CVE-2021-43798) | Remote |
+| [CVE-2021-44228](agent/exploits/cve_2021_44228.py) | Log4Shell potential log4j-core package exposure; logging path unconfirmed | Remote SBOM / offline inventory |
+| [CVE-2021-45328](agent/exploits/cve_2021_45328.py) | Gitea CVE-2021-45328 POTENTIAL EXPOSURE | Remote |
+
+</details>
+
+<details><summary><b>2020 — 5 CVEs</b></summary>
+
+| CVE | What is detected | Detector |
+| --- | --- | --- |
+| [CVE-2020-1992](agent/exploits/cve_2020_1992.py) | PAN-OS Varrcvr assessment; no remote daemon probe | Offline inventory |
+| [CVE-2020-2551](agent/exploits/cve_2020_2551.py) | Unauthenticated RCE In Oracle WebLogic | Remote |
+| [CVE-2020-2555](agent/exploits/cve_2020_2555.py) | Oracle WebLogic Server - T3 Deserialization Remote Code Execution (CVE-2020-2555) | Remote |
+| [CVE-2020-14644](agent/exploits/cve_2020_14644.py) | WebLogic Remote Command Execution Vulnerability | Remote |
+| [CVE-2020-15415](agent/exploits/cve_2020_15415.py) | Remote Command Execution in DrayTek Vigor Routers | Remote |
+
+</details>
+
+<details><summary><b>2019 — 10 CVEs</b></summary>
+
+| CVE | What is detected | Detector |
+| --- | --- | --- |
+| [CVE-2019-5418](agent/exploits/cve_2019_5418.py) | Ruby on Rails file content disclosure via Accept header (CVE-2019-5418) | Remote |
+| [CVE-2019-7193](agent/exploits/cve_2019_7193.py) | QNAP QTS Improper Input Validation Vulnerability | Remote |
+| [CVE-2019-9874](agent/exploits/cve_2019_9874.py) | Sitecore Anti-CSRF Unauthenticated Deserialization | Remote |
+| [CVE-2019-9880](agent/exploits/cve_2019_9880.py) | WPGraphQL 0.2.3 unauthenticated WordPress user information disclosure (CVE-2019-9880) | Remote |
+| [CVE-2019-12989](agent/exploits/cve_2019_12989.py) | Security Vulnerabilities in Citrix CVE-2019-12989 and CVE-2019-12991 | Remote |
+| [CVE-2019-12991](agent/exploits/cve_2019_12989.py) | Security Vulnerabilities in Citrix CVE-2019-12989 and CVE-2019-12991 | Remote |
+| [CVE-2019-14793](agent/exploits/wordpress_readme_2026.py) | Meta Box (CVE-2019-14793) | Remote |
+| [CVE-2019-16278](agent/exploits/cve_2019_16278.py) | NOSTROMO NHTTPD DIRECTORY TRAVERSAL VULNERABILITY | Remote |
+| [CVE-2019-19006](agent/exploits/cve_2019_19006.py) | framework-module inventory for FreePBX CVE-2019-19006 | Offline inventory |
+| [CVE-2019-19781](agent/exploits/cve_2019_19781.py) | Citrix ADC and Gateway unauthenticated directory traversal (CVE-2019-19781) | Remote |
+
+</details>
+
+<details><summary><b>2018 — 11 CVEs</b></summary>
+
+| CVE | What is detected | Detector |
+| --- | --- | --- |
+| [CVE-2018-6789](agent/exploits/cve_2018_6789.py) | Exim < 4.90.1 - Remote Code Execution (base64d one-byte overflow) | Remote |
+| [CVE-2018-7841](agent/exploits/cve_2018_7841.py) | Schneider Electric U.motion Builder SQL Injection Vulnerability | Remote |
+| [CVE-2018-10561](agent/exploits/cve_2018_10561.py) | Dasan GPON Routers Command Injection Vulnerability. | Remote |
+| [CVE-2018-10562](agent/exploits/cve_2018_10561.py) | Dasan GPON Routers Command Injection Vulnerability. | Remote |
+| [CVE-2018-13382](agent/exploits/cve_2018_13382.py) | An Improper Authorization vulnerability in Fortinet FortiOS: CVE-2018-13382 | Remote |
+| [CVE-2018-14558](agent/exploits/cve_2018_14558.py) | Tenda AC7, AC9, and AC10 Routers Command Injection Vulnerability. | Remote |
+| [CVE-2018-14667](agent/exploits/cve_2018_14667.py) | Red Hat JBoss RichFaces Framework Expression Language Injection Vulnerability | Remote |
+| [CVE-2018-14933](agent/exploits/cve_2018_14933.py) | Remote Command Execution in NUUO NVRmini devices | Remote |
+| [CVE-2018-15133](agent/exploits/cve_2018_15133.py) | PHP Laravel Framework 5.5.40 / 5.6.x < 5.6.30 - token Unserialize Remote Command Execution | Remote |
+| [CVE-2018-17254](agent/exploits/cve_2018_17254.py) | Joomla! JCK Editor 6.4.4 SQL injection (CVE-2018-17254) | Remote |
+| [CVE-2018-19410](agent/exploits/cve_2018_19410.py) | PRTG Network Monitor Authentication Bypass & Local File Inclusion | Remote |
+
+</details>
+
+<details><summary><b>2017 — 6 CVEs</b></summary>
+
+| CVE | What is detected | Detector |
+| --- | --- | --- |
+| [CVE-2017-0147](agent/exploits/cve_2017_0148.py) | Microsoft Windows SMBv1 - Remote Code Execution (MS17-010 / EternalBlue) | Remote |
+| [CVE-2017-0148](agent/exploits/cve_2017_0148.py) | Microsoft Windows SMBv1 - Remote Code Execution (MS17-010 / EternalBlue) | Remote |
+| [CVE-2017-3066](agent/exploits/cve_2017_3066.py) | Java deserialization vulnerability in the Apache BlazeDS library in Adobe ColdFusion | Remote |
+| [CVE-2017-7921](agent/exploits/cve_2017_7921.py) | Hikvision IP camera improper authentication (CVE-2017-7921) | Remote |
+| [CVE-2017-12637](agent/exploits/cve_2017_12637.py) | SAP NetWeaver AS Java scheduler directory traversal (CVE-2017-12637) | Remote |
+| [CVE-2017-1000170](agent/exploits/cve_2017_1000170.py) | jqueryFileTree 2.1.5 and older directory traversal (CVE-2017-1000170) | Remote |
+
+</details>
+
+<details><summary><b>2016 — 3 CVEs</b></summary>
+
+| CVE | What is detected | Detector |
+| --- | --- | --- |
+| [CVE-2016-2386](agent/exploits/cve_2016_2386.py) | SAP NetWeaver SQL Injection Vulnerability | Remote |
+| [CVE-2016-3081](agent/exploits/cve_2016_3081.py) | Apache Struts 2 S2-032 remote code execution via OGNL method prefix (CVE-2016-3081) | Remote |
+| [CVE-2016-15043](agent/exploits/wordpress_readme_2026.py) | WP Mobile Detector (CVE-2016-15043) | Remote |
+
+</details>
+
+<details><summary><b>2015 — 2 CVEs</b></summary>
+
+| CVE | What is detected | Detector |
+| --- | --- | --- |
+| [CVE-2015-4852](agent/exploits/cve_2015_4852.py) | Oracle WebLogic Server - T3 Deserialization Remote Code Execution (CVE-2015-4852) | Remote |
+| [CVE-2015-5471](agent/exploits/cve_2015_5471.py) | WordPress Swim Team plugin <= 1.44.10777 arbitrary file read (CVE-2015-5471) | Remote |
+
+</details>
+
+<details><summary><b>2014 — 5 CVEs</b></summary>
+
+| CVE | What is detected | Detector |
+| --- | --- | --- |
+| [CVE-2014-0780](agent/exploits/cve_2014_0780.py) | Indusoft Web Studio Directory Traversal. | Remote |
+| [CVE-2014-2120](agent/exploits/cve_2014_2120.py) | Cisco ASA WebVPN Login Page XSS Vulnerability | Remote |
+| [CVE-2014-2383](agent/exploits/cve_2014_2383.py) | dompdf before 0.6.1 local file inclusion via php:// wrapper (CVE-2014-2383) | Remote |
+| [CVE-2014-5181](agent/exploits/cve_2014_5181.py) | Last.fm Rotation WordPress plugin local file inclusion (CVE-2014-5181) | Remote |
+| [CVE-2014-7169](agent/exploits/cve_2014_7169.py) | GNU Bourne-Again Shell (Bash) Arbitrary Code Execution Vulnerability. | Remote |
+
+</details>
+
+<details><summary><b>2012 — 1 CVE</b></summary>
+
+| CVE | What is detected | Detector |
+| --- | --- | --- |
+| [CVE-2012-1823](agent/exploits/cve_2012_1823.py) | PHP-CGI query string argument injection | Remote |
+
+</details>
+
+<details><summary><b>2010 — 2 CVEs</b></summary>
+
+| CVE | What is detected | Detector |
+| --- | --- | --- |
+| [CVE-2010-2507](agent/exploits/cve_2010_2507.py) | Joomla Picasa2Gallery component 1.2.8 and earlier directory traversal (CVE-2010-2507) | Remote |
+| [CVE-2010-4344](agent/exploits/cve_2010_4344.py) | Exim < 4.70 - Remote Code Execution (string_format heap overflow) | Remote |
+
+</details>
+
+### Non-CVE exposure checks
+
+| Check | Detector |
+| --- | --- |
+| Unauthenticated Android Debug Bridge (ADB) | [exposed_adb.py](agent/exploits/exposed_adb.py) |
+| Exposed Docker Registry API | [exposed_docker_resgistry_api.py](agent/exploits/exposed_docker_resgistry_api.py) |
+| Jetpack contact-form data exposure | [jetpack_version_detection.py](agent/exploits/jetpack_version_detection.py) |
+| RabbitMQ management OAuth2 token-endpoint proxy | [ghsa_cfvg_5q96_8mhm.py](agent/exploits/ghsa_cfvg_5q96_8mhm.py) · [notes](docs/ghsa-cfvg-5q96-8mhm.md) |
+| Cacti 4HTTP2SHELL guest-profile stored SQL injection | [cacti_guest_settings_exploit.py](agent/exploits/cacti_guest_settings_exploit.py) · [notes](docs/cacti-4http2shell.md) |
+
+### Coverage notes
+
+- A missing finding does not establish that a target is patched. Installed
+  hotfixes, backports and effective mitigations may require authenticated
+  verification.
+- Remote checks use read-only service metadata. Some findings explicitly leave
+  exploitability unconfirmed.
+- Credential-bypass checks that mint a token from a public in-product secret
+  confirm it is accepted using non-sensitive identity or RBAC endpoints. These
+  checks do not read user records, API tokens or per-user data and do not
+  change state. The inspected bodies are limited to the forged token's own
+  echoed claims, the non-sensitive RBAC role listing (checked only for shape
+  and never reported), and, for an elevated-role proof, a missing-resource
+  response envelope that cannot contain application data. Default-credential
+  checks read the affected account's own metadata and are documented in their
+  modules.
+- Java Shell library checks read the documented public Actuator application
+  SBOM when available and also accept owner-supplied offline inventory. Findings
+  report potential package exposure with runtime prerequisites unconfirmed. See
+  [boundaries and evidence schema](docs/shell-java-libraries.md).
+- Inventory assessments cover only the supplied evidence; they do not collect
+  inventory, authenticate, or verify operator assertions.
+- The list is derived from the detector registry and the inventory assessor
+  modules. Add new detectors to both the code and this list.
+
+## Contributing
+
+We welcome contributions from the community. Whether you are submitting bug
+reports, feature requests or code contributions, please
+[open an issue](https://github.com/Ostorlab/agent_asteroid/issues/new) or
+[submit a pull request](https://github.com/Ostorlab/agent_asteroid/pulls).
+
+## Join the Community
+
+Follow us on [Twitter](https://twitter.com/ostorlab) and join the
+[Discord server](https://discord.gg/ostorlab).
+
+## License
+
+Apache 2.0. See [LICENSE](LICENSE).
