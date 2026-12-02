@@ -647,6 +647,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-139893](agent/exploits/cve_2026_139893.py) | [blocky unauthenticated pprof debug endpoints](docs/cve-2026-139893.md) | Remote |
 | [CVE-2026-139990](agent/exploits/cve_2026_139990.py) | [GLPI planning unauthenticated time-based SQL injection](docs/cve-2026-139990.md) | Remote |
 | [CVE-2026-140097](agent/exploits/cve_2026_140097.py) | [Vite dev-server virtual-module injection out-of-root file read](docs/cve-2026-140097.md) | Remote |
+| [CVE-2026-140123](agent/exploits/cve_2026_140123.py) | [changedetection.io watch static-content authentication bypass](docs/cve-2026-140123.md) | Remote |
 | [CVE-2026-140127](agent/exploits/cve_2026_140127.py) | [EMQX Neuron web dashboard unauthenticated path traversal](docs/cve-2026-140127.md) | Remote |
 | [CVE-2026-140330](agent/exploits/cve_2026_140330.py) | [OpenShift oauth-proxy skip-auth bypass through encoded path traversal](docs/cve-2026-140330.md) | Remote |
 | [CVE-2026-140348](agent/exploits/cve_2026_140348.py) | [PraisonAIUI unprefixed API routes bypass authentication enforcement](docs/cve-2026-140348.md) | Remote |
