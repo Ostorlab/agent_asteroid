@@ -657,6 +657,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-140400](agent/exploits/cve_2026_140400.py) | [Ghost deleted and hidden comment content disclosure](docs/cve-2026-140400.md) | Remote |
 | [CVE-2026-140405](agent/exploits/cve_2026_140405.py) | [Ghost Content API member-gated content disclosure](docs/cve-2026-140405.md) | Remote |
 | [CVE-2026-141328](agent/exploits/cve_2026_141328.py) | [MeepleStats unauthenticated player records and password hashes disclosure](docs/cve-2026-141328.md) | Remote |
+| [CVE-2026-141380](agent/exploits/cve_2026_141380.py) | [netkit telnetd pre-authentication environment injection](docs/cve-2026-141380.md) | Remote |
 
 </details>
 
