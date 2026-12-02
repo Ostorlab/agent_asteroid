@@ -30,9 +30,9 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 650 |
+| CVEs checked automatically during an `oxo` scan | 651 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **735** |
+| **Unique CVEs covered** | **736** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 5 |
 
@@ -48,7 +48,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (650 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (651 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -205,15 +205,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 650 remote checks with the 85 inventory-only assessments:
-**735 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 651 remote checks with the 85 inventory-only assessments:
+**736 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 353 | 63 | 416 |
+| 2026 | 354 | 63 | 417 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -228,9 +228,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **650** | **85** | **735** |
+| **Total** | **651** | **85** | **736** |
 
-<details><summary><b>2026 — 416 CVEs</b></summary>
+<details><summary><b>2026 — 417 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -649,6 +649,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-140127](agent/exploits/cve_2026_140127.py) | [EMQX Neuron web dashboard unauthenticated path traversal](docs/cve-2026-140127.md) | Remote |
 | [CVE-2026-140330](agent/exploits/cve_2026_140330.py) | [OpenShift oauth-proxy skip-auth bypass through encoded path traversal](docs/cve-2026-140330.md) | Remote |
 | [CVE-2026-140348](agent/exploits/cve_2026_140348.py) | [PraisonAIUI unprefixed API routes bypass authentication enforcement](docs/cve-2026-140348.md) | Remote |
+| [CVE-2026-140400](agent/exploits/cve_2026_140400.py) | [Ghost deleted and hidden comment content disclosure](docs/cve-2026-140400.md) | Remote |
 | [CVE-2026-140405](agent/exploits/cve_2026_140405.py) | [Ghost Content API member-gated content disclosure](docs/cve-2026-140405.md) | Remote |
 
 </details>
