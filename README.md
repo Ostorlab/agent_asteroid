@@ -445,9 +445,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-73969](agent/exploits/cve_2026_73969.py) | AnsibleForms public fallback JWT signing secret authentication bypass (CVE-2026-73969) | Remote |
 | [CVE-2026-74849](agent/exploits/cve_2026_74849.py) | CVE-2026-74849 | Offline inventory |
 | [CVE-2026-75595](agent/exploits/cve_2026_75595.py) | assessment of Netty SNI CVE-2026-75595, without target I/O | Offline inventory |
-| [CVE-2026-76500](agent/exploits/cve_2026_76500.py) | Cisco ISE MNT API authentication bypass (CVE-2026-76500) | Remote |
-| [CVE-2026-76501](agent/exploits/cve_2026_76501.py) | Cisco Secure Email Gateway CVE-2026-76501 | Offline inventory |
-| [CVE-2026-76505](agent/exploits/cve_2026_76505.py) | MPLS OAM CVE-2026-76505 owner inventory; no packet probes | Offline inventory |
+| [CVE-2026-76460](agent/exploits/cve_2026_76460.py) | Cisco ISE MNT API authentication bypass (CVE-2026-76460) | Remote |
+| [CVE-2026-76461](agent/exploits/cve_2026_76461.py) | Cisco Secure Email Gateway CVE-2026-76461 | Offline inventory |
+| [CVE-2026-76465](agent/exploits/cve_2026_76465.py) | MPLS OAM CVE-2026-76465 owner inventory; no packet probes | Offline inventory |
 | [CVE-2026-76471](agent/exploits/cve_2026_76471.py) | NX-API CVE-2026-76471 owner inventory; no crafted HTTP requests | Offline inventory |
 | [CVE-2026-76504](agent/exploits/cve_2026_76504.py) | Cisco Catalyst SD-WAN Manager URI-encoding authentication bypass (CVE-2026-76504) | Remote |
 | [CVE-2026-76904](agent/exploits/cve_2026_76904.py) | GeoServer jsonArrayContains SQL injection (CVE-2026-76904) | Remote |
