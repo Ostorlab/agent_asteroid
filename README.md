@@ -299,7 +299,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-11714](agent/exploits/cve_2026_11714.py) | CVE-2026-11714 | Offline inventory |
 | [CVE-2026-12227](agent/exploits/cve_2026_12227.py) | Visual Composer Website Builder <= 45.16.0 unauthenticated local file inclusion (CVE-2026-12227) | Remote |
 | [CVE-2026-12394](agent/exploits/wordpress_readme_2026.py) | MemberGlut (CVE-2026-12394) | Remote |
-| [CVE-2026-12743](agent/exploits/cve_2026_12743.py) | WP Fast Total Search SQL injection (CVE-2026-12743) | Remote |
+| [CVE-2026-12741](agent/exploits/cve_2026_12741.py) | WP Fast Total Search SQL injection (CVE-2026-12741) | Remote |
 | [CVE-2026-13001](agent/exploits/wordpress_readme_2026.py) | Podlove Podcast Publisher (CVE-2026-13001) | Remote |
 | [CVE-2026-14446](agent/exploits/cve_2026_14446.py) | CVE-2026-14446 | Offline inventory |
 | [CVE-2026-14483](agent/exploits/wordpress_readme_2026.py) | Realtyna Organic IDX plugin + WPL Real Estate (CVE-2026-14483) | Remote |
@@ -423,8 +423,8 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-64849](agent/exploits/cve_2026_64849.py) | MLflow CVE-2026-64849 webhook SSRF | Remote |
 | [CVE-2026-65182](agent/exploits/cve_2026_65182.py) | Tomcat constraint ordering CVE-2026-65182 | Offline inventory |
 | [CVE-2026-65555](agent/exploits/wordpress_readme_2026.py) | Uncanny Toolkit for LearnDash (CVE-2026-65555) | Remote |
-| [CVE-2026-65837](agent/exploits/cve_2026_65837.py) | Tomcat HTTP/2 strict-SNI CVE-2026-65837 | Offline inventory |
-| [CVE-2026-65861](agent/exploits/cve_2026_65861.py) | Joomla EasyStore 1.0.0-2.0.1 unauthenticated SQL injection via product search (CVE-2026-65861) | Remote |
+| [CVE-2026-65637](agent/exploits/cve_2026_65637.py) | Tomcat HTTP/2 strict-SNI CVE-2026-65637 | Offline inventory |
+| [CVE-2026-65761](agent/exploits/cve_2026_65761.py) | Joomla EasyStore 1.0.0-2.0.1 unauthenticated SQL injection via product search (CVE-2026-65761) | Remote |
 | [CVE-2026-65905](agent/exploits/cve_2026_65905.py) | Tomcat DIGEST replay CVE-2026-65905 | Offline inventory |
 | [CVE-2026-65906](agent/exploits/cve_2026_65906.py) | TeamCity CVE-2026-65906 (advertised release) | Remote |
 | [CVE-2026-65907](agent/exploits/cve_2026_65907.py) | TeamCity CVE-2026-65907 (advertised release) | Remote |
@@ -512,10 +512,10 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-93616](agent/exploits/cve_2026_93616.py) | Check Point Management Server unauthenticated directory traversal to RCE (CVE-2026-93616) | Remote |
 | [CVE-2026-93674](agent/exploits/cve_2026_93674.py) | Langflow CVE-2026-93674 import-validation RCE | Remote |
 | [CVE-2026-94169](agent/exploits/cve_2026_94169.py) | The Grid WordPress plugin <= 2.8.1 unauthenticated local file inclusion (CVE-2026-94169) | Remote |
-| [CVE-2026-96652](agent/exploits/cve_2026_96652.py) | Plex Media Server CVE-2026-96652/96654/96655/96658 chain | Remote |
-| [CVE-2026-96654](agent/exploits/cve_2026_96652.py) | Plex Media Server CVE-2026-96652/96654/96655/96658 chain | Remote |
-| [CVE-2026-96655](agent/exploits/cve_2026_96652.py) | Plex Media Server CVE-2026-96652/96654/96655/96658 chain | Remote |
-| [CVE-2026-96658](agent/exploits/cve_2026_96652.py) | Plex Media Server CVE-2026-96652/96654/96655/96658 chain | Remote |
+| [CVE-2026-96652](agent/exploits/cve_2026_96652.py) | Plex Media Server CVE-2026-96652/96654/96655/96656 chain | Remote |
+| [CVE-2026-96654](agent/exploits/cve_2026_96652.py) | Plex Media Server CVE-2026-96652/96654/96655/96656 chain | Remote |
+| [CVE-2026-96655](agent/exploits/cve_2026_96652.py) | Plex Media Server CVE-2026-96652/96654/96655/96656 chain | Remote |
+| [CVE-2026-96656](agent/exploits/cve_2026_96652.py) | Plex Media Server CVE-2026-96652/96654/96655/96656 chain | Remote |
 | [CVE-2026-97229](agent/exploits/cve_2026_97229.py) | CVE-2026-97229 | Offline inventory |
 | [CVE-2026-100109](agent/exploits/wordpress_readme_2026.py) | Security For WooCommerce (CVE-2026-100109) | Remote |
 | [CVE-2026-102084](agent/exploits/cve_2026_102084.py) | Junos ADVPN CVE-2026-102084 | Offline inventory |
@@ -533,7 +533,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-106125](agent/exploits/cve_2026_106125.py) | [Sneeit Framework <= 8.7 unauthenticated remote code execution via call_user_func (CVE-2026-106125)](docs/cve-2026-106125.md) | Remote |
 | [CVE-2026-107406](agent/exploits/cve_2026_107406.py) | assessment of NetScaler SAML potential exposure | Offline inventory |
 | [CVE-2026-107654](agent/exploits/cve_2026_107654.py) | [WPGuppy advertised-release exposure (CVE-2026-107654)](docs/cve-2026-107654.md) | Remote |
-| [CVE-2026-107658](agent/exploits/cve_2026_107658.py) | FortiSandbox GUI exposure assessment with edition-specific bounds | Offline inventory |
+| [CVE-2026-107656](agent/exploits/cve_2026_107656.py) | FortiSandbox GUI exposure assessment with edition-specific bounds | Offline inventory |
 | [CVE-2026-107861](agent/exploits/kiloview_2026_10.py) | Kiloview E3 October 2026 critical command injection | Remote |
 | [CVE-2026-109122](agent/exploits/kiloview_2026_10.py) | Kiloview E3 October 2026 critical command injection | Remote |
 | [CVE-2026-109586](agent/exploits/wp_staging_rest_gate_bypass.py) | [WP STAGING staging-site login gate bypass via empty rest_route](docs/cve-2026-109586.md) | Remote |
@@ -568,7 +568,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-119977](agent/exploits/cve_2026_119977.py) | WordPress Core CVE-2026-119977 upgrade-window remote code execution | Remote |
 | [CVE-2026-120201](agent/exploits/cve_2026_120201.py) | Jpom 2.10.0-2.11.12 unauthenticated auth bypass via JPOM-USER-TOKEN header (CVE-2026-120201) | Remote |
 | [CVE-2026-120442](agent/exploits/cve_2026_120442.py) | ape-volo-admin hardcoded JWT key authentication bypass (CVE-2026-120442) | Remote |
-| [CVE-2026-120658](agent/exploits/cve_2026_120658.py) | OpenKruise unauthenticated pprof debug endpoint exposed (CVE-2026-120658) | Remote |
+| [CVE-2026-120656](agent/exploits/cve_2026_120656.py) | OpenKruise unauthenticated pprof debug endpoint exposed (CVE-2026-120656) | Remote |
 | [CVE-2026-120701](agent/exploits/cve_2026_120701.py) | [GeoServer WPS DownloadMap unauthenticated SSRF](docs/cve-2026-120701.md) | Remote |
 | [CVE-2026-120705](agent/exploits/cve_2026_120705.py) | [GeoServer WFS GetFeatureById XML injection and local file read](docs/cve-2026-120705.md) | Remote |
 | [CVE-2026-120706](agent/exploits/cve_2026_120706.py) | [GeoServer WPS inline VRT / GDAL SSRF and local file read](docs/cve-2026-120706.md) | Remote |
