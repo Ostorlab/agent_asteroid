@@ -1,8 +1,8 @@
 # WordPress plugin potential exposure checks added in the 2026 gap batch
 
-Verified 2026-11-05, extended 2026-11-06. This batch adds **22 independent remote
-CVE checks across 19 plugin slugs**, plus **one owner-inventory-only Avada
-Builder assessment** (20 slugs and 23 CVEs total). The CVE year is not the batch
+Verified 2026-11-05, extended 2026-11-06. This batch adds **23 independent remote
+CVE checks across 20 plugin slugs**, plus **one owner-inventory-only Avada
+Builder assessment** (21 slugs and 24 CVEs total). The CVE year is not the batch
 year: the first 19 remote templates appeared on Nuclei main during 2026, while
 the 2026-11-06 extension (CVE-2026-119481, CVE-2026-65555 and CVE-2026-100109)
 was selected from the 2026-11-04T01:20Z–2026-11-06T01:20Z NVD window and the
@@ -108,6 +108,7 @@ key, so `custom_cve_list` selects exactly one CVE even for shared plugin slugs.
 | CVE-2026-119481 | `jetformbuilder` | `<= 3.6.7.1` | Critical | Advertised readme release | [Patchstack CNA](https://patchstack.com/database/wordpress/plugin/jetformbuilder/vulnerability/wordpress-jetformbuilder-plugin-3-6-7-1-privilege-escalation-vulnerability?_s_id=cve) | — (NVD/advisory discovery) |
 | CVE-2026-65555 | `uncanny-learndash-toolkit` | `<= 3.8.2` | Critical | Advertised readme release | [CVEProject CNA record](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/65xxx/CVE-2026-65555.json) | — (NVD/advisory discovery) |
 | CVE-2026-100109 | `ultimate-security-for-woocommerce` | `>= 1.0.10 and <= 1.0.16` | Critical | Advertised readme release | [WPScan CNA](https://wpscan.com/vulnerability/b4d26eb3-ab32-456e-9f69-9ab300fdf44c/) | — (NVD/advisory discovery) |
+| CVE-2026-126756 | `listdom` | `<= 6.4.0` | Critical | Advertised readme release | [Wordfence CNA](https://www.cve.org/CVERecord?id=CVE-2026-126756) | — (NVD/advisory discovery) |
 
 CNA severity is retained except CVE-2024-5333 and CVE-2025-12841, whose Medium
 5.3 ratings come from CISA ADP enrichment in their CVE records. Meta Box
@@ -157,6 +158,13 @@ Its minimum WordPress role is unresolved.
   fall inside the affected interval, so the mismatch changes nothing; it is an
   instance of the documented readme-versus-deployed-code gap, not evidence that
   the 1.0.16 tag contains a fix.
+- **Listdom CVE-2026-126756:** the Wordfence CNA describes unauthenticated
+  deserialization through **6.4.0**, fixed in **6.5.0**. Code execution in the
+  published chain needs an administrator-published `[listdom-dashboard]` page,
+  default-enabled guest registration and profile image upload, and a crafted
+  serialized gadget chain in `post_content`; none of those are probed. The check
+  reports only the advertised readme release and never calls `lsd_ajax_search`,
+  registers an account, uploads a file or sends a serialized payload.
 - Data/configuration prerequisites remain unknown: password-protected Events
   Calendar events; SureForms notification metadata; WPBookit customer records;
   Bookit payment options; WooCommerce document/template processing; GEO my WP
@@ -229,6 +237,7 @@ is [Nuclei fef763cd6e1da264eca8668741edef52faa743f6](https://github.com/projectd
 - **CVE-2026-119481 / `jetformbuilder`:** [trunk](https://plugins.svn.wordpress.org/jetformbuilder/trunk/readme.txt); [tags/3.6.7.1](https://plugins.svn.wordpress.org/jetformbuilder/tags/3.6.7.1/readme.txt).
 - **CVE-2026-65555 / `uncanny-learndash-toolkit`:** [trunk](https://plugins.svn.wordpress.org/uncanny-learndash-toolkit/trunk/readme.txt); [tags/3.8.2](https://plugins.svn.wordpress.org/uncanny-learndash-toolkit/tags/3.8.2/readme.txt).
 - **CVE-2026-100109 / `ultimate-security-for-woocommerce`:** [trunk](https://plugins.svn.wordpress.org/ultimate-security-for-woocommerce/trunk/readme.txt); [tags/1.0.16](https://plugins.svn.wordpress.org/ultimate-security-for-woocommerce/tags/1.0.16/readme.txt); [tags/1.0.10](https://plugins.svn.wordpress.org/ultimate-security-for-woocommerce/tags/1.0.10/readme.txt).
+- **CVE-2026-126756 / `listdom`:** [trunk](https://plugins.svn.wordpress.org/listdom/trunk/readme.txt); [tags/6.4.0](https://plugins.svn.wordpress.org/listdom/tags/6.4.0/readme.txt).
 
 ## Deferred candidates
 
