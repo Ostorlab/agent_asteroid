@@ -48,7 +48,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (645 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (646 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -205,15 +205,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 645 remote checks with the 85 inventory-only assessments:
-**730 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 646 remote checks with the 85 inventory-only assessments:
+**731 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 348 | 63 | 411 |
+| 2026 | 349 | 63 | 412 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -585,6 +585,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-124002](agent/exploits/cve_2026_124002.py) | Copeland/Dixell XWEB EVO pre-authentication OS command injection (CVE-2026-124002) | Remote |
 | [CVE-2026-125331](agent/exploits/cve_2026_125331.py) | HarnessRouter console internal-key relay authorization bypass (CVE-2026-125331) | Remote |
 | [CVE-2026-125370](agent/exploits/cve_2026_125370.py) | Kubero public fallback JWT secret authentication bypass (CVE-2026-125370) | Remote |
+| [CVE-2026-125615](agent/exploits/cve_2026_125615.py) | [Movable Type installation wizard still processes configuration after installation](docs/cve-2026-125615.md) | Remote |
 | [CVE-2026-125812](agent/exploits/cve_2026_125812.py) | [WP Rocket before 3.24.2 path traversal potential exposure](docs/cve-2026-125812.md) | Remote |
 | [CVE-2026-126755](agent/exploits/cve_2026_126755.py) | ArangoDB URL-encoded-underscore authentication bypass (CVE-2026-126755) | Remote |
 | [CVE-2026-126984](agent/exploits/cve_2026_126984.py) | [Pulp Python pull-through redirect server-side request forgery](docs/cve-2026-126984.md) | Remote |
@@ -644,7 +645,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-138331](agent/exploits/cve_2026_138331.py) | [Gopeed unauthenticated web proxy server-side request forgery](docs/cve-2026-138331.md) | Remote |
 | [CVE-2026-139893](agent/exploits/cve_2026_139893.py) | [blocky unauthenticated pprof debug endpoints](docs/cve-2026-139893.md) | Remote |
 | [CVE-2026-139990](agent/exploits/cve_2026_139990.py) | [GLPI planning unauthenticated time-based SQL injection](docs/cve-2026-139990.md) | Remote |
+| [CVE-2026-140097](agent/exploits/cve_2026_140097.py) | [Vite dev-server virtual-module injection out-of-root file read](docs/cve-2026-140097.md) | Remote |
 | [CVE-2026-140127](agent/exploits/cve_2026_140127.py) | [EMQX Neuron web dashboard unauthenticated path traversal](docs/cve-2026-140127.md) | Remote |
+| [CVE-2026-140348](agent/exploits/cve_2026_140348.py) | [PraisonAIUI unprefixed API routes bypass authentication enforcement](docs/cve-2026-140348.md) | Remote |
 
 </details>
 
