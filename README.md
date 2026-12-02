@@ -48,7 +48,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (651 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (652 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -213,7 +213,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 354 | 63 | 417 |
+| 2026 | 355 | 63 | 418 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -228,9 +228,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **651** | **85** | **736** |
+| **Total** | **652** | **85** | **737** |
 
-<details><summary><b>2026 — 417 CVEs</b></summary>
+<details><summary><b>2026 — 418 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -651,6 +651,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-140348](agent/exploits/cve_2026_140348.py) | [PraisonAIUI unprefixed API routes bypass authentication enforcement](docs/cve-2026-140348.md) | Remote |
 | [CVE-2026-140400](agent/exploits/cve_2026_140400.py) | [Ghost deleted and hidden comment content disclosure](docs/cve-2026-140400.md) | Remote |
 | [CVE-2026-140405](agent/exploits/cve_2026_140405.py) | [Ghost Content API member-gated content disclosure](docs/cve-2026-140405.md) | Remote |
+| [CVE-2026-76092](agent/exploits/cve_2026_76092.py) | [Docker MCP Gateway unauthenticated HTTP MCP transport](docs/cve-2026-76092.md) | Remote |
 
 </details>
 
