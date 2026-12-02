@@ -30,9 +30,9 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 651 |
+| CVEs checked automatically during an `oxo` scan | 652 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **736** |
+| **Unique CVEs covered** | **737** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 5 |
 
@@ -48,7 +48,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (651 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (652 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -205,15 +205,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 651 remote checks with the 85 inventory-only assessments:
-**736 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 652 remote checks with the 85 inventory-only assessments:
+**737 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 354 | 63 | 417 |
+| 2026 | 355 | 63 | 418 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -228,9 +228,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **651** | **85** | **736** |
+| **Total** | **652** | **85** | **737** |
 
-<details><summary><b>2026 — 417 CVEs</b></summary>
+<details><summary><b>2026 — 418 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -588,6 +588,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-125615](agent/exploits/cve_2026_125615.py) | [Movable Type installation wizard still processes configuration after installation](docs/cve-2026-125615.md) | Remote |
 | [CVE-2026-125812](agent/exploits/cve_2026_125812.py) | [WP Rocket before 3.24.2 path traversal potential exposure](docs/cve-2026-125812.md) | Remote |
 | [CVE-2026-126755](agent/exploits/cve_2026_126755.py) | ArangoDB URL-encoded-underscore authentication bypass (CVE-2026-126755) | Remote |
+| [CVE-2026-126756](agent/exploits/wordpress_readme_2026.py) | Listdom: AI-powered Business Directory with Classifieds Ads Listings (CVE-2026-126756) | Remote |
 | [CVE-2026-126984](agent/exploits/cve_2026_126984.py) | [Pulp Python pull-through redirect server-side request forgery](docs/cve-2026-126984.md) | Remote |
 | [CVE-2026-126997](agent/exploits/cve_2026_126997.py) | JeecgBoot airag flow-run unauthenticated SSRF dispatch (CVE-2026-126997) | Remote |
 | [CVE-2026-126998](agent/exploits/cve_2026_126998.py) | JeecgBoot OpenAPI OPTIONS authentication bypass and admin-data self-proxy (CVE-2026-126998) | Remote |
