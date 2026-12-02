@@ -588,7 +588,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-125615](agent/exploits/cve_2026_125615.py) | [Movable Type installation wizard still processes configuration after installation](docs/cve-2026-125615.md) | Remote |
 | [CVE-2026-125812](agent/exploits/cve_2026_125812.py) | [WP Rocket before 3.24.2 path traversal potential exposure](docs/cve-2026-125812.md) | Remote |
 | [CVE-2026-126755](agent/exploits/cve_2026_126755.py) | ArangoDB URL-encoded-underscore authentication bypass (CVE-2026-126755) | Remote |
-| [CVE-2026-126756](agent/exploits/wordpress_readme_2026.py) | Listdom: AI-powered Business Directory with Classifieds Ads Listings (CVE-2026-126756) | Remote |
+| [CVE-2026-126756](agent/exploits/wordpress_readme_2026.py) | Listdom advertised-release exposure (CVE-2026-126756) | Remote |
 | [CVE-2026-126984](agent/exploits/cve_2026_126984.py) | [Pulp Python pull-through redirect server-side request forgery](docs/cve-2026-126984.md) | Remote |
 | [CVE-2026-126997](agent/exploits/cve_2026_126997.py) | JeecgBoot airag flow-run unauthenticated SSRF dispatch (CVE-2026-126997) | Remote |
 | [CVE-2026-126998](agent/exploits/cve_2026_126998.py) | JeecgBoot OpenAPI OPTIONS authentication bypass and admin-data self-proxy (CVE-2026-126998) | Remote |
