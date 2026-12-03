@@ -30,9 +30,9 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 659 |
+| CVEs checked automatically during an `oxo` scan | 661 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **744** |
+| **Unique CVEs covered** | **746** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 5 |
 
@@ -48,7 +48,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (659 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (661 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -205,15 +205,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 659 remote checks with the 85 inventory-only assessments:
-**744 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 661 remote checks with the 85 inventory-only assessments:
+**746 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 362 | 63 | 425 |
+| 2026 | 364 | 63 | 427 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -228,9 +228,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **659** | **85** | **744** |
+| **Total** | **661** | **85** | **746** |
 
-<details><summary><b>2026 — 425 CVEs</b></summary>
+<details><summary><b>2026 — 427 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -511,6 +511,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-93577](agent/exploits/cve_2026_93577.py) | CVE-2026-93577 | Offline inventory |
 | [CVE-2026-93616](agent/exploits/cve_2026_93616.py) | Check Point Management Server unauthenticated directory traversal to RCE (CVE-2026-93616) | Remote |
 | [CVE-2026-93674](agent/exploits/cve_2026_93674.py) | Langflow CVE-2026-93674 import-validation RCE | Remote |
+| [CVE-2026-93680](agent/exploits/cve_2026_110186.py) | Langflow CVE-2026-93680 authentication bypass (1.0.0-1.12.8) | Remote |
 | [CVE-2026-94169](agent/exploits/cve_2026_94169.py) | The Grid WordPress plugin <= 2.8.1 unauthenticated local file inclusion (CVE-2026-94169) | Remote |
 | [CVE-2026-96652](agent/exploits/cve_2026_96652.py) | Plex Media Server CVE-2026-96652/96654/96655/96656 chain | Remote |
 | [CVE-2026-96654](agent/exploits/cve_2026_96652.py) | Plex Media Server CVE-2026-96652/96654/96655/96656 chain | Remote |
@@ -540,6 +541,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-109618](agent/exploits/cve_2026_109618.py) | PHP Core CVE-2026-109618 Session Upload Progress Use-After-Free | Remote + inventory |
 | [CVE-2026-109619](agent/exploits/cve_2026_109619.py) | PHP Core CVE-2026-109619 SAPI Multipart Request Handling | Remote + inventory |
 | [CVE-2026-110003](agent/exploits/cve_2026_110003.py) | Payara Server remote administration access-restriction bypass (CVE-2026-110003) | Remote |
+| [CVE-2026-110186](agent/exploits/cve_2026_110186.py) | Langflow CVE-2026-110186 unauthenticated code-generation RCE (1.0.0-1.12.8) | Remote |
 | [CVE-2026-110243](agent/exploits/kiloview_2026_10.py) | Kiloview E3 October 2026 critical command injection | Remote |
 | [CVE-2026-110264](agent/exploits/cve_2026_110264.py) | CVE-2026-110264 | Offline inventory |
 | [CVE-2026-110288](agent/exploits/cve_2026_104608.py) | GitHub Enterprise Server CVE-2026-104608 (babeld use-after-free RCE) and CVE-2026-110288 (ChatOps CSRF); exploitability unconfirmed | Remote |
