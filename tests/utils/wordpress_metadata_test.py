@@ -88,3 +88,30 @@ def testParseReadme_whenLaterHeading_distinguishesSectionsFromPluginHeaders(
         wordpress_metadata.parse_readme(body, ("LA-Studio Element Kit for Elementor",))
         == expected
     )
+
+
+def testParseReadme_whenSectionHeadingsAllowed_acceptsVerifiedShape() -> None:
+    body = (
+        b"=== WP Event Aggregator ===\nStable tag: 1.9.5\n"
+        b"== Description ==\n=== Core Event Calendar Plugins ===\n"
+    )
+    assert wordpress_metadata.parse_readme(body, ("WP Event Aggregator",)) is None
+    assert (
+        wordpress_metadata.parse_readme(body, ("WP Event Aggregator",), True) == "1.9.5"
+    )
+
+
+def testParseReadme_whenSectionHeadingsAllowed_keepsOneHeaderStableTag() -> None:
+    duplicate = (
+        b"=== WP Event Aggregator ===\nStable tag: 1.9.5\nStable tag: 1.9.6\n"
+        b"=== Section ===\n"
+    )
+    late = (
+        b"=== WP Event Aggregator ===\n== Description ==\nStable tag: 1.9.5\n"
+        b"=== Section ===\n"
+    )
+    assert (
+        wordpress_metadata.parse_readme(duplicate, ("WP Event Aggregator",), True)
+        is None
+    )
+    assert wordpress_metadata.parse_readme(late, ("WP Event Aggregator",), True) is None
