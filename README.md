@@ -30,13 +30,13 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 659 |
+| CVEs checked automatically during an `oxo` scan | 660 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **744** |
+| **Unique CVEs covered** | **745** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 5 |
 
-_Coverage snapshot: 2 December 2026._
+_Coverage snapshot: 3 December 2026._
 
 Counts deduplicate CVE IDs from the registered remote detectors and inventory
 assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
@@ -48,7 +48,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (659 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (660 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -205,15 +205,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 659 remote checks with the 85 inventory-only assessments:
-**744 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 660 remote checks with the 85 inventory-only assessments:
+**745 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 362 | 63 | 425 |
+| 2026 | 363 | 63 | 426 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -228,9 +228,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **659** | **85** | **744** |
+| **Total** | **660** | **85** | **745** |
 
-<details><summary><b>2026 — 425 CVEs</b></summary>
+<details><summary><b>2026 — 426 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -637,6 +637,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-136488](agent/exploits/cve_2026_136488.py) | [GeoDirectory unauthenticated SQL injection (advertised-release exposure)](docs/cve-2026-136488.md) | Remote |
 | [CVE-2026-137182](agent/exploits/cve_2026_137182.py) | [Tinyauth Nginx forward-auth X-Original-URL trust](docs/cve-2026-137182.md) | Remote |
 | [CVE-2026-137189](agent/exploits/cve_2026_137189.py) | [Jupyter MCP Server management-route Host-header authorization bypass](docs/cve-2026-137189.md) | Remote |
+| [CVE-2026-137330](agent/exploits/cve_2026_137330.py) | [vBulletin contententry_editor PHP object injection RCE](docs/cve-2026-137330.md) | Remote |
 | [CVE-2026-137497](agent/exploits/cve_2026_137497.py) | [Budibase public settings endpoint discloses LiteLLM credentials](docs/cve-2026-137497.md) | Remote |
 | [CVE-2026-137826](agent/exploits/cve_2026_137826.py) | [Lookyloo unauthenticated remote-capture pull server-side request forgery](docs/cve-2026-137826.md) | Remote |
 | [CVE-2026-137953](agent/exploits/cve_2026_137953.py) | [DeepResearch agent API accessible without authentication](docs/cve-2026-137953.md) | Remote |
