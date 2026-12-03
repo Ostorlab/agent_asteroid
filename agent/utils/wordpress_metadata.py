@@ -66,8 +66,18 @@ def parse_release(value: object) -> tuple[int, ...] | None:
     return parts + (0,) * (4 - len(parts))
 
 
-def parse_readme(content: bytes, headings: tuple[str, ...]) -> str | None:
-    """Read a single Stable tag from the exact plugin's initial metadata header."""
+def parse_readme(
+    content: bytes,
+    headings: tuple[str, ...],
+    allow_section_headings: bool = False,
+) -> str | None:
+    """Read a single Stable tag from the exact plugin's initial metadata header.
+
+    Some plugin readmes use ``=== Section ===`` sub-headings in their body. The
+    default rejects them because a second plugin heading is ambiguous; a profile
+    that has verified that shape opts in with ``allow_section_headings`` while
+    the exact first-line heading and the single initial Stable tag stay required.
+    """
     try:
         text = content.decode("utf-8-sig")
     except UnicodeError:
@@ -88,7 +98,8 @@ def parse_readme(content: bytes, headings: tuple[str, ...]) -> str | None:
     if heading is None or heading.group(1) not in headings:
         return None
     if (
-        any(
+        allow_section_headings is False
+        and any(
             re.fullmatch(r"===[ \t]+.+?[ \t]+===", line) is not None
             for line in lines[1:]
         )
@@ -239,6 +250,7 @@ def read_advertised_release(
     target: definitions.Target,
     readme_path: str,
     headings: tuple[str, ...],
+    allow_section_headings: bool = False,
 ) -> tuple[str, str] | None:
     """Read only the selected static readme after independently corroborating WordPress."""
     base = read_installation_base(session, target)
@@ -248,7 +260,7 @@ def read_advertised_release(
     content = defensive_metadata.read_bytes(session, target, path)
     if content is None:
         return None
-    release = parse_readme(content, headings)
+    release = parse_readme(content, headings, allow_section_headings)
     if (
         release is None
         or _missing_static_path(session, target, path.rsplit("/", 1)[0]) is False
