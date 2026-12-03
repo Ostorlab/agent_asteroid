@@ -104,13 +104,20 @@ def version_matches(
 
 
 def read_release_evidence(
-    session: requests.Session, target: definitions.Target
+    session: requests.Session,
+    target: definitions.Target,
+    affected_patches: dict[tuple[int, int], int] | None = None,
 ) -> tuple[int, int, int] | None:
     """Read and corroborate the guest server release, or return None.
 
     A missing, unauthenticated, malformed, oversized or contradictory response
     is inconclusive for the caller. No credential, cookie, body or redirect is
     sent, and the private scan path is not used.
+
+    When ``affected_patches`` is supplied, a release that is already fixed in
+    its branch, or whose branch is not assessed, returns None before the
+    corroboration read. Those releases cannot produce a finding, so the second
+    request is reserved for releases that can.
     """
     record = defensive_metadata.read_json(
         session, target, SERVER_PATH, accept="application/json"
@@ -120,6 +127,10 @@ def read_release_evidence(
     release = read_release(record)
     if release is None:
         return None
+    if affected_patches is not None:
+        fixed = affected_patches.get((release[0], release[1]))
+        if fixed is None or release[2] >= fixed:
+            return None
     corroboration = defensive_metadata.read_bytes(
         session, target, f"{SERVER_PATH}/version"
     )
