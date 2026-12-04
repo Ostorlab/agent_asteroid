@@ -2,6 +2,7 @@ ostorlab[agent]
 rich
 scipy
 requests
+urllib3>=2.0.0,<3.0.0
 adb-shell
 packaging
 pygments
