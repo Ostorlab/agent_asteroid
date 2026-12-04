@@ -212,7 +212,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 373 | 63 | 436 |
+| 2026 | 374 | 63 | 437 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -229,7 +229,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2010 | 2 | 0 | 2 |
 | **Total** | **671** | **85** | **756** |
 
-<details><summary><b>2026 — 436 CVEs</b></summary>
+<details><summary><b>2026 — 437 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
