@@ -30,13 +30,13 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 666 |
+| CVEs checked automatically during an `oxo` scan | 667 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **751** |
+| **Unique CVEs covered** | **752** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 5 |
 
-_Coverage snapshot: 3 December 2026._
+_Coverage snapshot: 4 December 2026._
 
 Counts deduplicate CVE IDs from the registered remote detectors and inventory
 assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
@@ -48,7 +48,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (666 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (667 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -213,7 +213,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 369 | 63 | 432 |
+| 2026 | 370 | 63 | 433 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -230,7 +230,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2010 | 2 | 0 | 2 |
 | **Total** | **666** | **85** | **751** |
 
-<details><summary><b>2026 — 432 CVEs</b></summary>
+<details><summary><b>2026 — 433 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -666,6 +666,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-141380](agent/exploits/cve_2026_141380.py) | [netkit telnetd pre-authentication environment injection](docs/cve-2026-141380.md) | Remote |
 | [CVE-2026-141455](agent/exploits/cve_2026_141455.py) | [WP Event Aggregator shortcode-injection remote code execution (advertised-release exposure)](docs/cve-2026-141455.md) | Remote |
 | [CVE-2026-142241](agent/exploits/cve_2026_142241.py) | [Mercury unauthenticated notebook contents disclosure](docs/cve-2026-142241.md) | Remote |
+| [CVE-2026-134928](agent/exploits/cve_2026_134928.py) | [Apache OFBiz catalog URL filters unauthenticated WEB-INF path traversal](docs/cve-2026-134928.md) | Remote |
 
 </details>
 
