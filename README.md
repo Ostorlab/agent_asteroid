@@ -832,7 +832,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2024-10905](agent/exploits/cve_2024_10905.py) | SailPoint IdentityIQ Static File Exposure | Remote |
 | [CVE-2024-11205](agent/exploits/cve_2024_11205.py) | WPForms Lite Plugin 1.8.4 - 1.9.2.1 - Missing Authorization to Authenticated (Subscriber+) Payment Refund and Subscription Cancellation | Remote |
 | [CVE-2024-11639](agent/exploits/cve_2024_11639.py) | Authentication Bypass in Ivanti CSA Admin Console | Remote |
-| [CVE-2024-11669](agent/exploits/cve_2024_11669.py) | Zyxel ATP/USG FLEX/USG FLEX 50(W)/USG20(W)-VPN UP TO 5.38 URL PATH TRAVERSAL | Remote |
+| [CVE-2024-11667](agent/exploits/cve_2024_11667.py) | Zyxel ATP/USG FLEX/USG FLEX 50(W)/USG20(W)-VPN UP TO 5.38 URL PATH TRAVERSAL | Remote |
 | [CVE-2024-11972](agent/exploits/cve_2024_11972.py) | Hunk Companion Plugin Unauthenticated Arbitrary Plugin Installation | Remote |
 | [CVE-2024-12084](agent/exploits/cve_2024_12084.py) | Rsync Heap Buffer Overflow | Remote |
 | [CVE-2024-12209](agent/exploits/cve_2024_12209.py) | WP Umbrella plugin local file inclusion (CVE-2024-12209) | Remote |
@@ -1020,7 +1020,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2018-10562](agent/exploits/cve_2018_10561.py) | Dasan GPON Routers Command Injection Vulnerability. | Remote |
 | [CVE-2018-13382](agent/exploits/cve_2018_13382.py) | An Improper Authorization vulnerability in Fortinet FortiOS: CVE-2018-13382 | Remote |
 | [CVE-2018-14558](agent/exploits/cve_2018_14558.py) | Tenda AC7, AC9, and AC10 Routers Command Injection Vulnerability. | Remote |
-| [CVE-2018-14669](agent/exploits/cve_2018_14669.py) | Red Hat JBoss RichFaces Framework Expression Language Injection Vulnerability | Remote |
+| [CVE-2018-14667](agent/exploits/cve_2018_14667.py) | Red Hat JBoss RichFaces Framework Expression Language Injection Vulnerability | Remote |
 | [CVE-2018-14933](agent/exploits/cve_2018_14933.py) | Remote Command Execution in NUUO NVRmini devices | Remote |
 | [CVE-2018-15133](agent/exploits/cve_2018_15133.py) | PHP Laravel Framework 5.5.40 / 5.6.x < 5.6.30 - token Unserialize Remote Command Execution | Remote |
 | [CVE-2018-17254](agent/exploits/cve_2018_17254.py) | Joomla! JCK Editor 6.4.4 SQL injection (CVE-2018-17254) | Remote |
