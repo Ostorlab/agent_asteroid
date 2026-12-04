@@ -782,7 +782,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2025-64155](agent/exploits/cve_2025_64155.py) | assessment of FortiSIEM phMonitor; no remote probe | Offline inventory |
 | [CVE-2025-64446](agent/exploits/cve_2025_64446.py) | Fortinet FortiWeb CVE-2025-64446 | Remote |
 | [CVE-2025-66516](agent/exploits/cve_2025_66516.py) | Apache Tika XFA XML external entity injection (CVE-2025-66516) | Remote |
-| [CVE-2025-67403](agent/exploits/cve_2025_67403.py) | ComfyUI-Manager CVE-2025-67403 configuration integrity | Remote |
+| [CVE-2025-67303](agent/exploits/cve_2025_67303.py) | ComfyUI-Manager CVE-2025-67303 configuration integrity | Remote |
 | [CVE-2025-68645](agent/exploits/cve_2025_68645.py) | Zimbra Collaboration servlet-include local file inclusion (CVE-2025-68645) | Remote |
 | [CVE-2025-69258](agent/exploits/cve_2025_69258.py) | CVE-2025-69258 | Offline inventory |
 | [CVE-2025-69411](agent/exploits/wordpress_readme_2026.py) | ionCube tester plus (CVE-2025-69411) | Remote |
@@ -819,7 +819,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2024-6911](agent/exploits/cve_2024_6911.py) | PerkinElmer ProcessPlus path traversal (CVE-2024-6911) | Remote |
 | [CVE-2024-7029](agent/exploits/cve_2024_7029.py) | AVTECH IP camera Devices Command Injection Vulnerability | Remote |
 | [CVE-2024-7120](agent/exploits/cve_2024_7120.py) | Command Injection in RAISECOM Gateway Devices | Remote |
-| [CVE-2024-7599](agent/exploits/cve_2024_7599.py) | OpenSSH Pre-Authentication Async Signal Safety Issue | Remote |
+| [CVE-2024-7589](agent/exploits/cve_2024_7589.py) | OpenSSH Pre-Authentication Async Signal Safety Issue | Remote |
 | [CVE-2024-8522](agent/exploits/cve_2024_8522.py) | Unauthenticated SQL Injection Vulnerability in LearnPress Plugin | Remote |
 | [CVE-2024-8672](agent/exploits/cve_2024_8672.py) | Widget Options Plugin <= 4.0.7 - Authenticated Remote Code Execution | Remote |
 | [CVE-2024-8956](agent/exploits/cve_2024_8956.py) | ValueHD PTZ Camera Authentication Bypass | Remote |
