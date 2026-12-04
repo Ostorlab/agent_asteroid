@@ -670,6 +670,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-143958](agent/exploits/cve_2026_143958.py) | [SigNoz MCP server unauthenticated caller-controlled backend SSRF](docs/cve-2026-143958.md) | Remote |
 | [CVE-2026-25137](agent/exploits/cve_2026_25137.py) | [Odoo database manager exposed without authentication](docs/cve-2026-25137.md) | Remote |
 | [CVE-2026-144233](agent/exploits/ghsa_cfvg_5q96_8mhm.py) | [RabbitMQ management OAuth2 token-endpoint proxy unauthenticated token relay](docs/cve-2026-144233.md) | Remote |
+| [CVE-2026-142209](agent/exploits/cve_2026_142209.py) | [sabre/dav unauthenticated path traversal via percent-encoded dot segments](docs/cve-2026-142209.md) | Remote |
 
 </details>
 
