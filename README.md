@@ -34,7 +34,7 @@ own role document, and changes no configuration.
 | Additional CVEs assessed from owner-supplied inventory | 85 |
 | **Unique CVEs covered** | **752** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
-| Non-CVE exposure checks | 5 |
+| Non-CVE exposure checks | 4 |
 
 _Coverage snapshot: 3 December 2026._
 
@@ -58,9 +58,8 @@ configuration and authenticated-only checks can require local verification.
 - **Ruby GHSA inventory assessments (3).** Native CRuby/Onigmo regexp bugs
   have separate advisory identities while upstream CVE assignment is pending.
   These do not change the CVE totals above.
-- **Non-CVE exposure checks (5).** Unauthenticated ADB, the Docker Registry API,
-  the Jetpack contact-form data exposure, the RabbitMQ management OAuth2
-  token-endpoint proxy (GHSA-cfvg-5q96-8mhm), and the Cacti 4HTTP2SHELL
+- **Non-CVE exposure checks (4).** Unauthenticated ADB, the Docker Registry API,
+  the Jetpack contact-form data exposure, and the Cacti 4HTTP2SHELL
   guest-profile stored SQL injection (GHSA-5x85-g4vc-gq53; fixed by Cacti's
   `8910e2a` maintenance patch, shipping in 1.2.32).
 
@@ -667,6 +666,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-141455](agent/exploits/cve_2026_141455.py) | [WP Event Aggregator shortcode-injection remote code execution (advertised-release exposure)](docs/cve-2026-141455.md) | Remote |
 | [CVE-2026-142181](agent/exploits/cve_2026_142181.py) | [Dgraph Zero unauthenticated debug command-line disclosure](docs/cve-2026-142181.md) | Remote |
 | [CVE-2026-142241](agent/exploits/cve_2026_142241.py) | [Mercury unauthenticated notebook contents disclosure](docs/cve-2026-142241.md) | Remote |
+| [CVE-2026-144233](agent/exploits/ghsa_cfvg_5q96_8mhm.py) | [RabbitMQ management OAuth2 token-endpoint proxy unauthenticated token relay](docs/cve-2026-144233.md) | Remote |
 
 </details>
 
@@ -1094,7 +1094,6 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | Unauthenticated Android Debug Bridge (ADB) | [exposed_adb.py](agent/exploits/exposed_adb.py) |
 | Exposed Docker Registry API | [exposed_docker_resgistry_api.py](agent/exploits/exposed_docker_resgistry_api.py) |
 | Jetpack contact-form data exposure | [jetpack_version_detection.py](agent/exploits/jetpack_version_detection.py) |
-| RabbitMQ management OAuth2 token-endpoint proxy | [ghsa_cfvg_5q96_8mhm.py](agent/exploits/ghsa_cfvg_5q96_8mhm.py) · [notes](docs/ghsa-cfvg-5q96-8mhm.md) |
 | Cacti 4HTTP2SHELL guest-profile stored SQL injection | [cacti_guest_settings_exploit.py](agent/exploits/cacti_guest_settings_exploit.py) · [notes](docs/cacti-4http2shell.md) |
 
 ### Coverage notes
