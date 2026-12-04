@@ -205,8 +205,8 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 666 remote checks with the 85 inventory-only assessments:
-**751 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 667 remote checks with the 85 inventory-only assessments:
+**752 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
@@ -228,7 +228,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **666** | **85** | **751** |
+| **Total** | **667** | **85** | **752** |
 
 <details><summary><b>2026 — 433 CVEs</b></summary>
 
@@ -625,6 +625,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-134748](agent/exploits/cve_2026_134748.py) | [Members Private Site login-path authorization bypass](docs/members-2026-134748.md) | Remote |
 | [CVE-2026-134796](agent/exploits/cve_2026_134796.py) | [Donetick unauthenticated asset signature bypass and path traversal](docs/cve-2026-134796.md) | Remote |
 | [CVE-2026-134825](agent/exploits/cve_2026_134825.py) | [Gradio run-history authentication bypass via a forged Host header](docs/gradio-2026-134825.md) | Remote |
+| [CVE-2026-134928](agent/exploits/cve_2026_134928.py) | [Apache OFBiz catalog URL filters unauthenticated WEB-INF path traversal](docs/cve-2026-134928.md) | Remote |
 | [CVE-2026-135009](agent/exploits/cve_2026_135009.py) | [Media Library Assistant SQL injection (advertised-release exposure)](docs/cve-2026-135009.md) | Remote |
 | [CVE-2026-135024](agent/exploits/cve_2026_135024.py) | [WP Job Portal unauthenticated saved-job shortlist access](docs/cve-2026-135024.md) | Remote |
 | [CVE-2026-135161](agent/exploits/cve_2026_135161.py) | [Interstellar Wisp proxy permits unauthenticated loopback and internal connections](docs/cve-2026-135161.md) | Remote |
@@ -666,7 +667,6 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-141380](agent/exploits/cve_2026_141380.py) | [netkit telnetd pre-authentication environment injection](docs/cve-2026-141380.md) | Remote |
 | [CVE-2026-141455](agent/exploits/cve_2026_141455.py) | [WP Event Aggregator shortcode-injection remote code execution (advertised-release exposure)](docs/cve-2026-141455.md) | Remote |
 | [CVE-2026-142241](agent/exploits/cve_2026_142241.py) | [Mercury unauthenticated notebook contents disclosure](docs/cve-2026-142241.md) | Remote |
-| [CVE-2026-134928](agent/exploits/cve_2026_134928.py) | [Apache OFBiz catalog URL filters unauthenticated WEB-INF path traversal](docs/cve-2026-134928.md) | Remote |
 
 </details>
 
