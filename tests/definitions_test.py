@@ -1,8 +1,126 @@
 """Unit tests for definitions module."""
 
+import os
+import socketserver
+import threading
+from collections.abc import Generator
+from typing import Self
+
+import pytest
 from ostorlab.agent.mixins import agent_report_vulnerability_mixin
 
 from agent import definitions
+
+
+class _KeepAliveHandler(socketserver.BaseRequestHandler):
+    """Minimal HTTP/1.1 handler that keeps the connection alive unless asked to close."""
+
+    def handle(self) -> None:
+        request = b""
+        while b"\r\n\r\n" not in request:
+            chunk = self.request.recv(4096)
+            if chunk == b"":
+                return
+            request += chunk
+        body = b"ok"
+        if b"Connection: close" in request:
+            response = (
+                b"HTTP/1.1 200 OK\r\n"
+                b"Content-Length: 2\r\n"
+                b"Connection: close\r\n\r\n" + body
+            )
+        else:
+            response = (
+                b"HTTP/1.1 200 OK\r\n"
+                b"Content-Length: 2\r\n"
+                b"Connection: keep-alive\r\n\r\n" + body
+            )
+        try:
+            self.request.sendall(response)
+        except OSError:
+            pass
+
+
+class _KeepAliveServer:
+    """A thread that serves HTTP/1.1 keep-alive responses on an ephemeral port."""
+
+    def __init__(self) -> None:
+        self._server = socketserver.ThreadingTCPServer(
+            ("127.0.0.1", 0), _KeepAliveHandler
+        )
+        self._server.daemon_threads = True
+        self.port = self._server.server_address[1]
+        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
+
+    def __enter__(self) -> Self:
+        self._thread.start()
+        return self
+
+    def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
+        self._server.shutdown()
+        self._server.server_close()
+
+
+def _open_socket_fd_count() -> int:
+    """Count the file descriptors pointing at sockets, via /proc/self/fd (Linux only)."""
+    count = 0
+    for fd in os.listdir("/proc/self/fd"):
+        try:
+            target = os.readlink(f"/proc/self/fd/{fd}")
+        except OSError:
+            continue
+        if target.startswith("socket:"):
+            count += 1
+    return count
+
+
+@pytest.fixture()
+def keep_alive_servers() -> Generator[list[_KeepAliveServer], None, None]:
+    """Three live keep-alive servers, so a session can hold a socket to several hosts."""
+    servers = [_KeepAliveServer() for _ in range(3)]
+    for server in servers:
+        server.__enter__()
+    try:
+        yield servers
+    finally:
+        for server in servers:
+            server.__exit__(None, None, None)
+
+
+def testHttpSession_whenContactingManyHosts_doesNotLeakFileDescriptors(
+    keep_alive_servers: list[_KeepAliveServer],
+) -> None:
+    """Sessions that live for the process must not pile up keep-alive sockets.
+
+    Regression for os-43286 (and the 36 tickets sharing its root cause): the exploit
+    sessions are created once and kept for the whole process, and before this fix each
+    distinct host one of them contacted held an idle keep-alive socket open forever,
+    exhausting the 1024 file descriptors. With the ``Connection: close`` header, every
+    response releases its socket, so many sessions against many hosts must not grow the
+    open-socket count.
+    """
+    if os.path.exists("/proc/self/fd") is False:
+        pytest.skip("open-fd counting needs /proc/self/fd")
+
+    session_count = 40
+    baseline = _open_socket_fd_count()
+    sessions: list[definitions.HttpSession] = []
+    try:
+        for _ in range(session_count):
+            session = definitions.HttpSession()
+            sessions.append(session)
+            for server in keep_alive_servers:
+                session.get(f"http://127.0.0.1:{server.port}/", timeout=5)
+        # The exploit sessions are never closed in the agent, so count while they
+        # are still alive: that is where the keep-alive sockets would be retained.
+        held = _open_socket_fd_count() - baseline
+    finally:
+        for session in sessions:
+            session.close()
+
+    # A handful of transient sockets (e.g. the server listeners) can show up; anything
+    # near session_count * host_count means the keep-alive sockets were retained.
+    assert held < session_count
 
 
 def testCreateVulnerability_whenBasicMetadata_createsCorrectVulnerability() -> None:

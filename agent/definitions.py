@@ -114,6 +114,11 @@ class HttpSession(cloudscraper.CloudScraper):  # type:ignore[no-any-unimported,m
         self.max_redirects = MAX_REDIRECTS
         self.verify = False
         self.mount("https://", SSLAdapter())
+        # Request each connection be closed after the response instead of keeping
+        # it alive in the pool: the exploit sessions live for the whole process,
+        # and every distinct host one of them contacts would otherwise hold an
+        # idle keep-alive socket open forever, exhausting the file descriptors.
+        self.headers["Connection"] = "close"
 
 
 class Exploit(abc.ABC):

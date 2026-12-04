@@ -43,6 +43,14 @@ def testIsTargetReachable_whenConnectionRefused_returnsFalse(
     assert reachability.is_target_reachable(_target("example.com")) is False
 
 
+def testIsTargetReachable_whenHostnameIsNotIdnaEncodable_returnsFalse(
+    mocker: plugin.MockerFixture,
+) -> None:
+    mocker.patch("socket.create_connection", side_effect=UnicodeError)
+
+    assert reachability.is_target_reachable(_target("bad..host")) is False
+
+
 def testFilterReachableTargets_whenSomeTargetsUnreachable_keepsOnlyReachableOnes(
     mocker: plugin.MockerFixture,
 ) -> None:
