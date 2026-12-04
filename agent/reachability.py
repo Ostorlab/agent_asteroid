@@ -30,7 +30,7 @@ def is_target_reachable(
     try:
         with socket.create_connection((target.host, target.port), timeout=timeout):
             return True
-    except OSError as e:
+    except (OSError, UnicodeError) as e:
         logger.info("target %s:%s is unreachable: %s", target.host, target.port, e)
         return False
 
