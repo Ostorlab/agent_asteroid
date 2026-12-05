@@ -678,6 +678,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-145179](agent/exploits/cve_2026_145179.py) | [StoreEngine unauthenticated webhook signing-secret disclosure](docs/cve-2026-145179.md) | Remote |
 | [CVE-2026-142209](agent/exploits/cve_2026_142209.py) | [sabre/dav unauthenticated path traversal via percent-encoded dot segments](docs/cve-2026-142209.md) | Remote |
 | [CVE-2026-145040](agent/exploits/cve_2026_145040.py) | [AVideo unauthenticated SQL expression injection in the public video-list ORDER BY](docs/cve-2026-145040.md) | Remote |
+| [CVE-2026-145191](agent/exploits/cve_2026_145191.py) | [ChronoFrame unauthenticated GitHub OAuth client-secret disclosure](docs/cve-2026-145191.md) | Remote |
 
 </details>
 
