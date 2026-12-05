@@ -76,6 +76,8 @@ from agent.exploits import cve_2025_22457
         ("CVE-2026-137330", "CVE2026137330Exploit"),
         ("CVE-2026-25137", "CVE202625137Exploit"),
         ("CVE-2026-60137", "CVE202660137Exploit"),
+        ("CVE-2026-68548", "CVE202668548Exploit"),
+        ("CVE-2026-145179", "CVE2026145179Exploit"),
     ],
 )
 def testAgent_whenWebMetadataCveSelected_loadsItsRegisteredDetector(
@@ -731,3 +733,55 @@ def testProcess_whenCustomCveListContainsSeaweedfsCve_selectsIt() -> None:
         "CVE-2026-133464"
     ]
     assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-133464"]
+
+
+def testProcess_whenCustomCveListContainsAvideoSortInjection_selectsIt() -> None:
+    """The AVideo ORDER BY injection detector survives custom_cve_list."""
+    with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
+        definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
+    settings = runtime_definitions.AgentSettings(
+        key="agent/ostorlab/asteroid",
+        bus_url="NA",
+        bus_exchange_topic="NA",
+        args=[
+            utils_definitions.Arg(
+                name="custom_cve_list",
+                type="array",
+                value=json.dumps(["CVE-2026-145040"]).encode(),
+            )
+        ],
+        healthcheck_port=0,
+        redis_url="redis://guest:guest@localhost:6379",
+    )
+    agent = asteroid_module.AsteroidAgent(definition, settings)
+
+    assert [exploit.metadata.reference for exploit in agent.exploits] == [
+        "CVE-2026-145040"
+    ]
+    assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-145040"]
+
+
+def testProcess_whenCustomCveListContainsChronoFrameCve_selectsIt() -> None:
+    """The ChronoFrame secret-setting detector survives custom_cve_list."""
+    with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
+        definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
+    settings = runtime_definitions.AgentSettings(
+        key="agent/ostorlab/asteroid",
+        bus_url="NA",
+        bus_exchange_topic="NA",
+        args=[
+            utils_definitions.Arg(
+                name="custom_cve_list",
+                type="array",
+                value=json.dumps(["CVE-2026-145191"]).encode(),
+            )
+        ],
+        healthcheck_port=0,
+        redis_url="redis://guest:guest@localhost:6379",
+    )
+    agent = asteroid_module.AsteroidAgent(definition, settings)
+
+    assert [exploit.metadata.reference for exploit in agent.exploits] == [
+        "CVE-2026-145191"
+    ]
+    assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-145191"]
