@@ -204,15 +204,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 680 remote checks with the 85 inventory-only assessments:
-**765 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 689 remote checks with the 85 inventory-only assessments:
+**774 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 383 | 63 | 446 |
+| 2026 | 392 | 63 | 455 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -227,9 +227,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **680** | **85** | **765** |
+| **Total** | **689** | **85** | **774** |
 
-<details><summary><b>2026 — 446 CVEs</b></summary>
+<details><summary><b>2026 — 455 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -669,12 +669,12 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-140405](agent/exploits/cve_2026_140405.py) | [Ghost Content API member-gated content disclosure](docs/cve-2026-140405.md) | Remote |
 | [CVE-2026-140992](agent/exploits/cve_2026_140992.py) | [Flexify PHP object injection (advertised-release exposure)](docs/cve-2026-140992.md) | Remote |
 | [CVE-2026-141047](agent/exploits/cve_2026_141047.py) | [Newsletters PHP object injection (advertised-release exposure)](docs/cve-2026-141047.md) | Remote |
-| [CVE-2026-141328](agent/exploits/cve_2026_141328.py) | [MeepleStats unauthenticated player records and password hashes disclosure](docs/cve-2026-141328.md) | Remote |
-| [CVE-2026-141380](agent/exploits/cve_2026_141380.py) | [netkit telnetd pre-authentication environment injection](docs/cve-2026-141380.md) | Remote |
-| [CVE-2026-141455](agent/exploits/cve_2026_141455.py) | [WP Event Aggregator shortcode-injection remote code execution (advertised-release exposure)](docs/cve-2026-141455.md) | Remote |
 | [CVE-2026-141050](agent/exploits/cve_2026_141050.py) | [Loops & Logic unauthenticated local file inclusion (advertised-release exposure)](docs/cve-2026-141050.md) | Remote |
 | [CVE-2026-141056](agent/exploits/cve_2026_141056.py) | [Quiz And Survey Master PHP object injection (advertised-release exposure)](docs/cve-2026-141056.md) | Remote |
 | [CVE-2026-141060](agent/exploits/cve_2026_141060.py) | [WooCommerce Multilingual code injection (advertised-release exposure)](docs/cve-2026-141060.md) | Remote |
+| [CVE-2026-141328](agent/exploits/cve_2026_141328.py) | [MeepleStats unauthenticated player records and password hashes disclosure](docs/cve-2026-141328.md) | Remote |
+| [CVE-2026-141380](agent/exploits/cve_2026_141380.py) | [netkit telnetd pre-authentication environment injection](docs/cve-2026-141380.md) | Remote |
+| [CVE-2026-141455](agent/exploits/cve_2026_141455.py) | [WP Event Aggregator shortcode-injection remote code execution (advertised-release exposure)](docs/cve-2026-141455.md) | Remote |
 | [CVE-2026-142181](agent/exploits/cve_2026_142181.py) | [Dgraph Zero unauthenticated debug command-line disclosure](docs/cve-2026-142181.md) | Remote |
 | [CVE-2026-142241](agent/exploits/cve_2026_142241.py) | [Mercury unauthenticated notebook contents disclosure](docs/cve-2026-142241.md) | Remote |
 | [CVE-2026-142260](agent/exploits/cve_2026_142260.py) | [Calibre-Web unauthenticated book metadata disclosure via /ajax/book LIKE pattern](docs/cve-2026-142260.md) | Remote |
