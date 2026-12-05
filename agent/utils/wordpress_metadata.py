@@ -210,7 +210,10 @@ def _index_base(
 
 
 def read_installation_base(
-    session: requests.Session, target: definitions.Target
+    session: requests.Session,
+    target: definitions.Target,
+    *,
+    max_index_bytes: int = defensive_metadata.MAX_RESPONSE_BYTES,
 ) -> str | None:
     """Bind a real REST index to its home and same-origin WordPress core directory."""
     if target.scheme not in ("http", "https"):
@@ -220,7 +223,12 @@ def read_installation_base(
     if candidate not in (None, ""):
         bases.insert(0, candidate)
     for base in bases:
-        record = defensive_metadata.read_json(session, target, base + "/wp-json/")
+        record = defensive_metadata.read_json(
+            session,
+            target,
+            base + "/wp-json/",
+            max_response_bytes=max_index_bytes,
+        )
         if record is not None:
             site_base = _index_base(record, target, base)
             if site_base is not None:
@@ -251,9 +259,11 @@ def read_advertised_release(
     readme_path: str,
     headings: tuple[str, ...],
     allow_section_headings: bool = False,
+    *,
+    max_index_bytes: int = defensive_metadata.MAX_RESPONSE_BYTES,
 ) -> tuple[str, str] | None:
     """Read only the selected static readme after independently corroborating WordPress."""
-    base = read_installation_base(session, target)
+    base = read_installation_base(session, target, max_index_bytes=max_index_bytes)
     if base is None:
         return None
     path = base + readme_path
