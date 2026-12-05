@@ -30,9 +30,9 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 680 |
+| CVEs checked automatically during an `oxo` scan | 689 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **765** |
+| **Unique CVEs covered** | **774** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 4 |
 
@@ -48,7 +48,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (680 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (689 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -635,6 +635,8 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-135641](agent/exploits/cve_2026_135641.py) | [WP Job Portal unauthenticated socialid-cookie authentication bypass](docs/cve-2026-135641.md) | Remote |
 | [CVE-2026-135688](agent/exploits/cve_2026_135688.py) | [Idno webmention source SSRF](docs/cve-2026-135688.md) | Remote |
 | [CVE-2026-135697](agent/exploits/cve_2026_135697.py) | [CleverReach WP unauthenticated non-public post disclosure](docs/cve-2026-135697.md) | Remote |
+| [CVE-2026-136049](agent/exploits/cve_2026_136049.py) | [Mobile App for WooCommerce weak authentication (advertised-release exposure)](docs/cve-2026-136049.md) | Remote |
+| [CVE-2026-136071](agent/exploits/cve_2026_136071.py) | [Tim's Nextcloud SSO OAuth2 privilege escalation (advertised-release exposure)](docs/cve-2026-136071.md) | Remote |
 | [CVE-2026-136113](agent/exploits/cve_2026_136113.py) | [Hello Clever Gateway for WooCommerce unauthenticated SQL injection](docs/cve-2026-136113.md) | Remote |
 | [CVE-2026-136132](agent/exploits/cve_2026_136132.py) | [Pangolin path-based access-rule bypass through encoded slashes](docs/cve-2026-136132.md) | Remote |
 | [CVE-2026-136177](agent/exploits/cve_2026_136177.py) | [Gitea Mirror unauthenticated connection-test server-side request forgery](docs/cve-2026-136177.md) | Remote |
@@ -654,6 +656,8 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-138113](agent/exploits/cve_2026_138113.py) | [Synaplan legacy API unauthenticated account actions](docs/cve-2026-138113.md) | Remote |
 | [CVE-2026-138294](agent/exploits/cve_2026_138294.py) | [GPAC httpout unauthenticated path traversal and file read](docs/cve-2026-138294.md) | Remote |
 | [CVE-2026-138331](agent/exploits/cve_2026_138331.py) | [Gopeed unauthenticated web proxy server-side request forgery](docs/cve-2026-138331.md) | Remote |
+| [CVE-2026-138520](agent/exploits/cve_2026_138520.py) | [VikBooking unauthenticated local file inclusion (advertised-release exposure)](docs/cve-2026-138520.md) | Remote |
+| [CVE-2026-138545](agent/exploits/cve_2026_138545.py) | [Contact Form Entries unauthenticated blind SQL injection (advertised-release exposure)](docs/cve-2026-138545.md) | Remote |
 | [CVE-2026-139893](agent/exploits/cve_2026_139893.py) | [blocky unauthenticated pprof debug endpoints](docs/cve-2026-139893.md) | Remote |
 | [CVE-2026-139990](agent/exploits/cve_2026_139990.py) | [GLPI planning unauthenticated time-based SQL injection](docs/cve-2026-139990.md) | Remote |
 | [CVE-2026-140097](agent/exploits/cve_2026_140097.py) | [Vite dev-server virtual-module injection out-of-root file read](docs/cve-2026-140097.md) | Remote |
@@ -663,9 +667,14 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-140348](agent/exploits/cve_2026_140348.py) | [PraisonAIUI unprefixed API routes bypass authentication enforcement](docs/cve-2026-140348.md) | Remote |
 | [CVE-2026-140400](agent/exploits/cve_2026_140400.py) | [Ghost deleted and hidden comment content disclosure](docs/cve-2026-140400.md) | Remote |
 | [CVE-2026-140405](agent/exploits/cve_2026_140405.py) | [Ghost Content API member-gated content disclosure](docs/cve-2026-140405.md) | Remote |
+| [CVE-2026-140992](agent/exploits/cve_2026_140992.py) | [Flexify PHP object injection (advertised-release exposure)](docs/cve-2026-140992.md) | Remote |
+| [CVE-2026-141047](agent/exploits/cve_2026_141047.py) | [Newsletters PHP object injection (advertised-release exposure)](docs/cve-2026-141047.md) | Remote |
 | [CVE-2026-141328](agent/exploits/cve_2026_141328.py) | [MeepleStats unauthenticated player records and password hashes disclosure](docs/cve-2026-141328.md) | Remote |
 | [CVE-2026-141380](agent/exploits/cve_2026_141380.py) | [netkit telnetd pre-authentication environment injection](docs/cve-2026-141380.md) | Remote |
 | [CVE-2026-141455](agent/exploits/cve_2026_141455.py) | [WP Event Aggregator shortcode-injection remote code execution (advertised-release exposure)](docs/cve-2026-141455.md) | Remote |
+| [CVE-2026-141050](agent/exploits/cve_2026_141050.py) | [Loops & Logic unauthenticated local file inclusion (advertised-release exposure)](docs/cve-2026-141050.md) | Remote |
+| [CVE-2026-141056](agent/exploits/cve_2026_141056.py) | [Quiz And Survey Master PHP object injection (advertised-release exposure)](docs/cve-2026-141056.md) | Remote |
+| [CVE-2026-141060](agent/exploits/cve_2026_141060.py) | [WooCommerce Multilingual code injection (advertised-release exposure)](docs/cve-2026-141060.md) | Remote |
 | [CVE-2026-142181](agent/exploits/cve_2026_142181.py) | [Dgraph Zero unauthenticated debug command-line disclosure](docs/cve-2026-142181.md) | Remote |
 | [CVE-2026-142241](agent/exploits/cve_2026_142241.py) | [Mercury unauthenticated notebook contents disclosure](docs/cve-2026-142241.md) | Remote |
 | [CVE-2026-142260](agent/exploits/cve_2026_142260.py) | [Calibre-Web unauthenticated book metadata disclosure via /ajax/book LIKE pattern](docs/cve-2026-142260.md) | Remote |
