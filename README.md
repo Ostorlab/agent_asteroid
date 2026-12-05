@@ -676,6 +676,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-144233](agent/exploits/ghsa_cfvg_5q96_8mhm.py) | [RabbitMQ management OAuth2 token-endpoint proxy unauthenticated token relay](docs/cve-2026-144233.md) | Remote |
 | [CVE-2026-68548](agent/exploits/cve_2026_68548.py) | [Algernon case-insensitive path authorization bypass](docs/cve-2026-68548.md) | Remote |
 | [CVE-2026-142209](agent/exploits/cve_2026_142209.py) | [sabre/dav unauthenticated path traversal via percent-encoded dot segments](docs/cve-2026-142209.md) | Remote |
+| [CVE-2026-145040](agent/exploits/cve_2026_145040.py) | [AVideo unauthenticated SQL expression injection in the public video-list ORDER BY](docs/cve-2026-145040.md) | Remote |
 
 </details>
 
