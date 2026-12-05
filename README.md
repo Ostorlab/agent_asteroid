@@ -671,7 +671,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-141047](agent/exploits/cve_2026_141047.py) | [Newsletters PHP object injection (advertised-release exposure)](docs/cve-2026-141047.md) | Remote |
 | [CVE-2026-141050](agent/exploits/cve_2026_141050.py) | [Loops & Logic unauthenticated local file inclusion (advertised-release exposure)](docs/cve-2026-141050.md) | Remote |
 | [CVE-2026-141056](agent/exploits/cve_2026_141056.py) | [Quiz And Survey Master PHP object injection (advertised-release exposure)](docs/cve-2026-141056.md) | Remote |
-| [CVE-2026-141060](agent/exploits/cve_2026_141060.py) | [WooCommerce Multilingual code injection (advertised-release exposure)](docs/cve-2026-141060.md) | Remote |
+| [CVE-2026-141060](agent/exploits/cve_2026_141060.py) | [WooCommerce Multilingual & Multicurrency (WPML) code injection (advertised-release exposure)](docs/cve-2026-141060.md) | Remote |
 | [CVE-2026-141328](agent/exploits/cve_2026_141328.py) | [MeepleStats unauthenticated player records and password hashes disclosure](docs/cve-2026-141328.md) | Remote |
 | [CVE-2026-141380](agent/exploits/cve_2026_141380.py) | [netkit telnetd pre-authentication environment injection](docs/cve-2026-141380.md) | Remote |
 | [CVE-2026-141455](agent/exploits/cve_2026_141455.py) | [WP Event Aggregator shortcode-injection remote code execution (advertised-release exposure)](docs/cve-2026-141455.md) | Remote |
