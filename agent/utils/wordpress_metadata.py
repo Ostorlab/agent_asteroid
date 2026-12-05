@@ -139,6 +139,63 @@ def parse_readme(
     return stable_tags[0]
 
 
+_THEME_HEADER = re.compile(r"\A\s*/\*(?P<body>.*?)\*/", re.DOTALL)
+_THEME_VERSION_FIELD = re.compile(r"Version[ \t]*:[ \t]*(.*)", re.IGNORECASE)
+
+
+def parse_theme_style(content: bytes, theme_names: tuple[str, ...]) -> str | None:
+    """Read the canonical Version header from a theme's initial style.css comment.
+
+    A theme whose distributed readme is a license file carries its version in
+    style.css instead. Only the first comment block is a header; a Version field
+    anywhere else, a duplicate field, a child theme (``Template:``), a different
+    Theme Name or a non-canonical version is rejected.
+    """
+    try:
+        text = content.decode("utf-8-sig")
+    except UnicodeError:
+        return None
+    if (
+        _DOCUMENT_HTML.search(text) is not None
+        or any(ord(char) < 32 and char not in "\t\r\n" for char in text) is True
+    ):
+        return None
+    header = _THEME_HEADER.match(text)
+    if header is None:
+        return None
+    theme_fields: list[str] = []
+    version_fields: list[str] = []
+    template_seen = False
+    for line in header.group("body").splitlines():
+        stripped = line.strip(_ASCII_SPACE)
+        if stripped == "":
+            continue
+        name, separator, value = stripped.partition(":")
+        if separator != ":":
+            continue
+        field = re.sub(r"[ \t]+", " ", name.strip(_ASCII_SPACE)).casefold()
+        if field == "theme name":
+            theme_fields.append(value.strip(_ASCII_SPACE))
+        elif field == "version":
+            match = _THEME_VERSION_FIELD.fullmatch(stripped)
+            if match is None:
+                return None
+            version_fields.append(match.group(1).strip(_ASCII_SPACE))
+        elif field == "template":
+            template_seen = True
+    if (
+        template_seen is True
+        or len(theme_fields) != 1
+        or theme_fields[0] not in theme_names
+        or len(version_fields) != 1
+    ):
+        return None
+    release = parse_release(version_fields[0])
+    if release is None:
+        return None
+    return version_fields[0]
+
+
 def _canonical_path(path: str) -> str | None:
     """Limit base paths to literal, unambiguous directory segments."""
     if re.fullmatch(r"(?:/[A-Za-z0-9_.~-]+)*/?", path) is None:
@@ -271,6 +328,31 @@ def read_advertised_release(
     if content is None:
         return None
     release = parse_readme(content, headings, allow_section_headings)
+    if (
+        release is None
+        or _missing_static_path(session, target, path.rsplit("/", 1)[0]) is False
+    ):
+        return None
+    return release, path
+
+
+def read_advertised_theme_release(
+    session: requests.Session,
+    target: definitions.Target,
+    style_path: str,
+    theme_names: tuple[str, ...],
+    *,
+    max_index_bytes: int = defensive_metadata.MAX_RESPONSE_BYTES,
+) -> tuple[str, str] | None:
+    """Read only the selected theme style.css after corroborating WordPress."""
+    base = read_installation_base(session, target, max_index_bytes=max_index_bytes)
+    if base is None:
+        return None
+    path = base + style_path
+    content = defensive_metadata.read_bytes(session, target, path)
+    if content is None:
+        return None
+    release = parse_theme_style(content, theme_names)
     if (
         release is None
         or _missing_static_path(session, target, path.rsplit("/", 1)[0]) is False
