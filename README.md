@@ -30,9 +30,9 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 682 |
+| CVEs checked automatically during an `oxo` scan | 683 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **767** |
+| **Unique CVEs covered** | **768** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 4 |
 
@@ -48,7 +48,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (682 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (683 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -204,15 +204,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 682 remote checks with the 85 inventory-only assessments:
-**767 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 683 remote checks with the 85 inventory-only assessments:
+**768 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 385 | 63 | 448 |
+| 2026 | 386 | 63 | 449 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -227,9 +227,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **682** | **85** | **767** |
+| **Total** | **683** | **85** | **768** |
 
-<details><summary><b>2026 — 448 CVEs</b></summary>
+<details><summary><b>2026 — 449 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -672,6 +672,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-142260](agent/exploits/cve_2026_142260.py) | [Calibre-Web unauthenticated book metadata disclosure via /ajax/book LIKE pattern](docs/cve-2026-142260.md) | Remote |
 | [CVE-2026-143958](agent/exploits/cve_2026_143958.py) | [SigNoz MCP server unauthenticated caller-controlled backend SSRF](docs/cve-2026-143958.md) | Remote |
 | [CVE-2026-144211](agent/exploits/cve_2026_144211.py) | [SiYuan Publish Service unauthenticated raw document disclosure](docs/cve-2026-144211.md) | Remote |
+| [CVE-2026-145028](agent/exploits/cve_2026_145028.py) | [AVideo unauthenticated Roku feed exposes password-protected videos](docs/cve-2026-145028.md) | Remote |
 | [CVE-2026-145178](agent/exploits/cve_2026_145178.py) | [Members Private Site content disclosure through the BuddyPress registration exemption](docs/cve-2026-145178.md) | Remote |
 | [CVE-2026-25137](agent/exploits/cve_2026_25137.py) | [Odoo database manager exposed without authentication](docs/cve-2026-25137.md) | Remote |
 | [CVE-2026-144233](agent/exploits/ghsa_cfvg_5q96_8mhm.py) | [RabbitMQ management OAuth2 token-endpoint proxy unauthenticated token relay](docs/cve-2026-144233.md) | Remote |
