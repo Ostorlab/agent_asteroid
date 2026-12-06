@@ -30,13 +30,13 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 682 |
+| CVEs checked automatically during an `oxo` scan | 683 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **767** |
+| **Unique CVEs covered** | **768** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 4 |
 
-_Coverage snapshot: 5 December 2026._
+_Coverage snapshot: 6 December 2026._
 
 Counts deduplicate CVE IDs from the registered remote detectors and inventory
 assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
@@ -48,7 +48,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (682 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (683 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -204,15 +204,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 682 remote checks with the 85 inventory-only assessments:
-**767 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 683 remote checks with the 85 inventory-only assessments:
+**768 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 385 | 63 | 448 |
+| 2026 | 386 | 63 | 449 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -227,9 +227,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **682** | **85** | **767** |
+| **Total** | **683** | **85** | **768** |
 
-<details><summary><b>2026 — 448 CVEs</b></summary>
+<details><summary><b>2026 — 449 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -380,6 +380,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-44338](agent/exploits/cve_2026_44338.py) | PraisonAI legacy API authentication bypass (CVE-2026-44338) | Remote |
 | [CVE-2026-44343](agent/exploits/cve_2026_44343.py) | WGDashboard < 4.3.2 unauthenticated path traversal to arbitrary file read (CVE-2026-44343) | Remote |
 | [CVE-2026-45674](agent/exploits/cve_2026_45674.py) | assessment of Netty DNS CVE-2026-45674, without target I/O | Offline inventory |
+| [CVE-2026-45693](agent/exploits/cve_2026_45693.py) | FacturaScripts static-file path traversal allows unauthenticated file read (CVE-2026-45693) | Remote |
 | [CVE-2026-45695](agent/exploits/cve_2026_45695.py) | Kopia CVE-2026-45695 SSH command injection | Remote |
 | [CVE-2026-46339](agent/exploits/cve_2026_46339.py) | 9Router CVE-2026-46339 MCP command execution | Remote |
 | [CVE-2026-46442](agent/exploits/cve_2026_46442.py) | Flowise CVE-2026-46442 authenticated Custom Function RCE | Remote |
