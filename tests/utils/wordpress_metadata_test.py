@@ -50,6 +50,26 @@ def testParseReadme_whenConsistentExplicitVersion_keepsStableTag(header: str) ->
     assert wordpress_metadata.parse_readme(body, ("Canto",)) == "3.0.4"
 
 
+@pytest.mark.parametrize(
+    "field",
+    [
+        "Text Domain: events-manager",
+        "Domain Path: /languages",
+        "Requires Plugins: woocommerce",
+    ],
+)
+def testParseReadme_whenStandardHeaderFieldBeforeStableTag_accepts(
+    field: str,
+) -> None:
+    body = f"=== Events Manager ===\n{field}\nStable tag: 7.4.10\n".encode()
+    assert wordpress_metadata.parse_readme(body, ("Events Manager",)) == "7.4.10"
+
+
+def testParseReadme_whenUnknownHeaderFieldBeforeStableTag_returnsNone() -> None:
+    body = b"=== Events Manager ===\nUnknown Field: value\nStable tag: 7.4.10\n"
+    assert wordpress_metadata.parse_readme(body, ("Events Manager",)) is None
+
+
 def testParseReadme_whenNonUtf8_returnsNone() -> None:
     assert (
         wordpress_metadata.parse_readme(
