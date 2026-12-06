@@ -30,9 +30,9 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 696 |
+| CVEs checked automatically during an `oxo` scan | 697 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **781** |
+| **Unique CVEs covered** | **782** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 4 |
 
@@ -212,7 +212,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 399 | 63 | 462 |
+| 2026 | 400 | 63 | 463 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -227,9 +227,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **696** | **85** | **781** |
+| **Total** | **697** | **85** | **782** |
 
-<details><summary><b>2026 — 462 CVEs</b></summary>
+<details><summary><b>2026 — 463 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -686,6 +686,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-144211](agent/exploits/cve_2026_144211.py) | [SiYuan Publish Service unauthenticated raw document disclosure](docs/cve-2026-144211.md) | Remote |
 | [CVE-2026-145028](agent/exploits/cve_2026_145028.py) | [AVideo unauthenticated Roku feed exposes password-protected videos](docs/cve-2026-145028.md) | Remote |
 | [CVE-2026-145594](agent/exploits/cve_2026_145594.py) | [AVideo unauthenticated comment replies on restricted videos](docs/cve-2026-145594.md) | Remote |
+| [CVE-2026-145258](agent/exploits/cve_2026_145258.py) | [ag-ui-adk /agents/state bypasses the FastAPI route dependency](docs/cve-2026-145258.md) | Remote |
 | [CVE-2026-145178](agent/exploits/cve_2026_145178.py) | [Members Private Site content disclosure through the BuddyPress registration exemption](docs/cve-2026-145178.md) | Remote |
 | [CVE-2026-25137](agent/exploits/cve_2026_25137.py) | [Odoo database manager exposed without authentication](docs/cve-2026-25137.md) | Remote |
 | [CVE-2026-144233](agent/exploits/ghsa_cfvg_5q96_8mhm.py) | [RabbitMQ management OAuth2 token-endpoint proxy unauthenticated token relay](docs/cve-2026-144233.md) | Remote |
