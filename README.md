@@ -683,10 +683,10 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-142640](agent/exploits/cve_2026_142640.py) | [FireBox shortcode fallback-callback privilege escalation (advertised-release exposure)](docs/cve-2026-142640.md) | Remote |
 | [CVE-2026-142685](agent/exploits/cve_2026_142685.py) | [Essential Widgets shortcode callback privilege escalation (advertised-release exposure)](docs/cve-2026-142685.md) | Remote |
 | [CVE-2026-143958](agent/exploits/cve_2026_143958.py) | [SigNoz MCP server unauthenticated caller-controlled backend SSRF](docs/cve-2026-143958.md) | Remote |
-| [CVE-2026-144916](agent/exploits/cve_2026_144916.py) | [DB-GPT connector API is reachable without authentication](docs/cve-2026-144916.md) | Remote |
 | [CVE-2026-144211](agent/exploits/cve_2026_144211.py) | [SiYuan Publish Service unauthenticated raw document disclosure](docs/cve-2026-144211.md) | Remote |
 | [CVE-2026-145028](agent/exploits/cve_2026_145028.py) | [AVideo unauthenticated Roku feed exposes password-protected videos](docs/cve-2026-145028.md) | Remote |
 | [CVE-2026-145594](agent/exploits/cve_2026_145594.py) | [AVideo unauthenticated comment replies on restricted videos](docs/cve-2026-145594.md) | Remote |
+| [CVE-2026-144916](agent/exploits/cve_2026_144916.py) | [DB-GPT connector API is reachable without authentication](docs/cve-2026-144916.md) | Remote |
 | [CVE-2026-145258](agent/exploits/cve_2026_145258.py) | [ag-ui-adk /agents/state bypasses the FastAPI route dependency](docs/cve-2026-145258.md) | Remote |
 | [CVE-2026-145178](agent/exploits/cve_2026_145178.py) | [Members Private Site content disclosure through the BuddyPress registration exemption](docs/cve-2026-145178.md) | Remote |
 | [CVE-2026-25137](agent/exploits/cve_2026_25137.py) | [Odoo database manager exposed without authentication](docs/cve-2026-25137.md) | Remote |
