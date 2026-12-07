@@ -16,3 +16,4 @@ psycopg[binary]
 tld
 pwntools
 paramiko
+Pyro5>=5.15,<6.0.0
