@@ -150,7 +150,12 @@ def _parse_and_yield_url_target(
     scheme = parsed_url.scheme or "https"
 
     if host is not None and port is not None and scheme is not None:
-        yield definitions.Target(host=host, port=port, scheme=scheme)
+        yield definitions.Target(
+            host=host,
+            port=port,
+            scheme=scheme,
+            path=parsed_url.path or "/",
+        )
     else:
         logger.warning(
             "Incomplete target configuration: host, port, and scheme must all be provided."
