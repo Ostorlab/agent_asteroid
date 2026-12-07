@@ -2,6 +2,7 @@
 
 import json
 import pathlib
+import re
 from unittest import mock
 
 import pytest
@@ -811,3 +812,110 @@ def testProcess_whenCustomCveListContainsChronoFrameCve_selectsIt() -> None:
         "CVE-2026-145191"
     ]
     assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-145191"]
+
+
+def _asteroid_with_scope(scope_urls_regex: str) -> asteroid_module.AsteroidAgent:
+    """Build an AsteroidAgent whose ``scope_urls_regex`` arg is set, exercising __init__ wiring."""
+    with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
+        definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
+    settings = runtime_definitions.AgentSettings(
+        key="agent/ostorlab/asteroid",
+        bus_url="NA",
+        bus_exchange_topic="NA",
+        args=[
+            utils_definitions.Arg(
+                name="scope_urls_regex",
+                type="string",
+                value=json.dumps(scope_urls_regex).encode(),
+            )
+        ],
+        healthcheck_port=0,
+        redis_url="redis://guest:guest@localhost:6379",
+    )
+    return asteroid_module.AsteroidAgent(definition, settings)
+
+
+def testProcess_whenLinkOutOfScope_runsNoExploit(
+    asteroid_agent_instance: asteroid_module.AsteroidAgent,
+    scan_message_link: message.Message,
+    mocker: plugin.MockerFixture,
+) -> None:
+    mocker.patch("agent.reachability.is_target_reachable", return_value=True)
+    asteroid_agent_instance._scope_urls_regex = (
+        r"[a-zA-Z0-9]+://(www\.)?example\.com/?.*"
+    )
+    asteroid_agent_instance._scope_urls_re = re.compile(
+        asteroid_agent_instance._scope_urls_regex
+    )
+    exploit = mock.MagicMock()
+    asteroid_agent_instance.exploits = [exploit]
+
+    asteroid_agent_instance.process(scan_message_link)
+
+    exploit.accept.assert_not_called()
+
+
+def testProcess_whenLinkInScope_runsTheExploits(
+    asteroid_agent_instance: asteroid_module.AsteroidAgent,
+    scan_message_link: message.Message,
+    mocker: plugin.MockerFixture,
+) -> None:
+    mocker.patch("agent.reachability.is_target_reachable", return_value=True)
+    asteroid_agent_instance._scope_urls_regex = (
+        r"[a-zA-Z0-9]+://(www\.)?google\.com/?.*"
+    )
+    asteroid_agent_instance._scope_urls_re = re.compile(
+        asteroid_agent_instance._scope_urls_regex
+    )
+    exploit = mock.MagicMock()
+    exploit.accept.return_value = False
+    asteroid_agent_instance.exploits = [exploit]
+
+    asteroid_agent_instance.process(scan_message_link)
+
+    exploit.accept.assert_called_once()
+
+
+def testProcess_whenScopeSetAndAssetIsDomain_runsTheExploits(
+    asteroid_agent_instance: asteroid_module.AsteroidAgent,
+    scan_message_domain_name: message.Message,
+    mocker: plugin.MockerFixture,
+) -> None:
+    """A URL scope never constrains a domain asset: it carries no URL to match."""
+    mocker.patch("agent.reachability.is_target_reachable", return_value=True)
+    asteroid_agent_instance._scope_urls_regex = (
+        r"[a-zA-Z0-9]+://(www\.)?example\.com/?.*"
+    )
+    asteroid_agent_instance._scope_urls_re = re.compile(
+        asteroid_agent_instance._scope_urls_regex
+    )
+    exploit = mock.MagicMock()
+    exploit.accept.return_value = False
+    asteroid_agent_instance.exploits = [exploit]
+
+    asteroid_agent_instance.process(scan_message_domain_name)
+
+    exploit.accept.assert_called_once()
+
+
+def testInit_whenScopeRegexValid_compilesIt() -> None:
+    agent = _asteroid_with_scope(r"[a-zA-Z0-9]+://(www\.)?example\.com/?.*")
+
+    assert agent._scope_urls_re is not None
+    assert agent._scope_urls_re.search("https://www.example.com/login") is not None
+
+
+def testProcess_whenScopeRegexInvalid_runsNoExploitOnUrlAsset(
+    scan_message_link: message.Message,
+    mocker: plugin.MockerFixture,
+) -> None:
+    """An invalid pattern fails closed: no URL asset is scanned."""
+    mocker.patch("agent.reachability.is_target_reachable", return_value=True)
+    agent = _asteroid_with_scope(r"(unclosed")
+    exploit = mock.MagicMock()
+    agent.exploits = [exploit]
+
+    assert agent._scope_urls_re is None
+    agent.process(scan_message_link)
+
+    exploit.accept.assert_not_called()
