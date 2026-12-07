@@ -30,13 +30,13 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 703 |
+| CVEs checked automatically during an `oxo` scan | 704 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **788** |
+| **Unique CVEs covered** | **789** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 4 |
 
-_Coverage snapshot: 6 December 2026._
+_Coverage snapshot: 7 December 2026._
 
 Counts deduplicate CVE IDs from the registered remote detectors and inventory
 assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
@@ -48,7 +48,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (703 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (704 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -204,15 +204,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 703 remote checks with the 85 inventory-only assessments:
-**788 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 704 remote checks with the 85 inventory-only assessments:
+**789 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 406 | 63 | 469 |
+| 2026 | 407 | 63 | 470 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -227,9 +227,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **703** | **85** | **788** |
+| **Total** | **704** | **85** | **789** |
 
-<details><summary><b>2026 — 469 CVEs</b></summary>
+<details><summary><b>2026 — 470 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -702,6 +702,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-145808](agent/exploits/cve_2026_145808.py) | [Hugging Face Transformers serve does not enforce the pinned model on /load_model](docs/cve-2026-145808.md) | Remote |
 | [CVE-2026-145811](agent/exploits/cve_2026_145811.py) | [Mycodo unauthenticated daemon Pyro5 RPC](docs/cve-2026-145811.md) | Remote |
 | [CVE-2026-145825](agent/exploits/cve_2026_145825.py) | [Memphis default root password](docs/cve-2026-145825.md) | Remote |
+| [CVE-2026-146430](agent/exploits/cve_2026_146430.py) | [Lookyloo private-capture access-seed disclosure](docs/cve-2026-146430.md) | Remote |
 
 </details>
 
