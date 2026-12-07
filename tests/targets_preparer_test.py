@@ -3,7 +3,9 @@
 import pytest
 from ostorlab.agent.message import message
 
+from agent import definitions as agent_definitions
 from agent import targets_preparer
+from agent.exploits import cve_2024_11639
 
 
 def testPrepareTargets_whenDomainAsset_returnResult(
@@ -48,6 +50,7 @@ def testPrepareTargets_whenLinkAsset_returnResult(
         assert target.host == "www.google.com"
         assert target.scheme == "https"
         assert target.port == 443
+        assert target.path == "/"
 
 
 def testPrepareTargets_whenApiSchemaAsset_returnResult(
@@ -59,6 +62,8 @@ def testPrepareTargets_whenApiSchemaAsset_returnResult(
         assert target.host == "api.example.com"
         assert target.scheme == "https"
         assert target.port == 443
+        assert target.path == "/"
+        assert target.scanned_path == "/v1/users"
 
 
 def testPrepareTargets_whenNmapHttpPortService_derivesHttpScheme(
@@ -182,3 +187,41 @@ def testPrepareTargets_whenBadApiSchemaMessage_returnEmptyTargets(
     targets = targets_preparer.prepare_targets(scan_bad_api_schema_message)
 
     assert any(targets) is False
+
+
+def testPrepareTargets_whenLinkHasPath_preservesThePath() -> None:
+    selector = "v3.asset.link"
+    msg_data = {"url": "https://www.google.com/app/login", "method": "GET"}
+    scan_message_link = message.Message.from_data(selector, data=msg_data)
+
+    targets = list(targets_preparer.prepare_targets(scan_message_link))
+
+    assert len(targets) == 1
+    assert targets[0].path == "/"
+    assert targets[0].scanned_path == "/app/login"
+    assert targets[0].url == "https://www.google.com:443/"
+
+
+@pytest.mark.parametrize(
+    ("selector", "url_field"),
+    [("v3.asset.link", "url"), ("v3.asset.file.api_schema", "endpoint_url")],
+)
+def testPrepareTargets_whenUrlHasPath_preservesLegacyFindingIdentity(
+    selector: str, url_field: str
+) -> None:
+    data = {url_field: "https://example.com/m/notebooks/demo.ipynb"}
+    data["method" if url_field == "url" else "schema_type"] = (
+        "GET" if url_field == "url" else "openapi"
+    )
+    asset = message.Message.from_data(selector, data=data)
+    target = next(targets_preparer.prepare_targets(asset))
+    exploit = cve_2024_11639.CVE202411639Exploit()
+    historical = exploit.create_vulnerability(
+        agent_definitions.Target("https", "example.com", 443)
+    )
+    observed = exploit.create_vulnerability(target)
+
+    assert observed.dna == historical.dna
+    assert observed.vulnerability_location == historical.vulnerability_location
+    assert target.url == "https://example.com:443/"
+    assert target.scanned_path == "/m/notebooks/demo.ipynb"

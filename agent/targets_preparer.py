@@ -142,7 +142,9 @@ def _parse_and_yield_url_target(
         message (m.Message): The input message for fallback port/scheme values.
 
     Yields:
-        Target: A target containing host, port, and scheme information.
+        Target: An origin-scoped target with the input path in scanned_path.
+            Mercury uses that context for deployment discovery; other detectors
+            retain their existing path and finding identity.
     """
     parsed_url = urlparse(url)
     host = parsed_url.hostname
@@ -150,7 +152,12 @@ def _parse_and_yield_url_target(
     scheme = parsed_url.scheme or "https"
 
     if host is not None and port is not None and scheme is not None:
-        yield definitions.Target(host=host, port=port, scheme=scheme)
+        yield definitions.Target(
+            host=host,
+            port=port,
+            scheme=scheme,
+            scanned_path=parsed_url.path or "/",
+        )
     else:
         logger.warning(
             "Incomplete target configuration: host, port, and scheme must all be provided."
