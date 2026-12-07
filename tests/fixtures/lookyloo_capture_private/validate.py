@@ -12,6 +12,7 @@ import json
 import subprocess
 import sys
 import typing
+import uuid
 from pathlib import Path
 
 from agent import definitions
@@ -19,14 +20,6 @@ from agent.exploits import cve_2026_146430
 
 HERE = Path(__file__).resolve().parent
 SERVER = HERE / "server.py"
-BOUNDARY = "----asteroid-boundary"
-BODY = (
-    f"--{BOUNDARY}\r\n"
-    'Content-Disposition: form-data; name="har_file"; filename="0.har"\r\n'
-    "Content-Type: application/json\r\n\r\n"
-    '{"log":{"version":"1.2"}}\r\n'
-    f"--{BOUNDARY}--\r\n"
-).encode()
 
 
 class Fixture:
@@ -56,7 +49,7 @@ def _request(
     connection = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
     headers = {}
     if body is not None:
-        headers["Content-Type"] = f"multipart/form-data; boundary={BOUNDARY}"
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
         headers["Content-Length"] = str(len(body))
     connection.request(method, path, body=body, headers=headers)
     response = connection.getresponse()
@@ -68,40 +61,24 @@ def _request(
 
 def oracle(port: int, mode: str) -> dict[str, typing.Any]:
     """Assert the raw behaviour independently of the detector."""
-    status, headers, body = _request(port, "GET", "/")
+    status, _, body = _request(port, "GET", "/")
     assert status == 200 and b"lk-footer-version" in body
-    status, headers, _ = _request(port, "POST", "/submit_capture", BODY)
-    assert status == 302
-    location = headers.get("location", "")
-    assert location.startswith("/tree/")
-    capture_uuid = location.rsplit("/", 1)[-1]
-
+    capture_uuid = str(uuid.uuid4())
     status, _, body = _request(port, "POST", f"/admin/{capture_uuid}/private", b"")
-    assert status == 200
-    first = json.loads(body)["seed"]
-    assert first
-
-    status, headers, body = _request(
-        port, "POST", f"/admin/{capture_uuid}/private", b""
-    )
     if mode == "vulnerable":
-        assert status == 200
-        second = json.loads(body)["seed"]
-        assert second and second != first
+        assert status == 400
+        error = json.loads(body)["error"]
+        assert "Unable to make capture private" in error
+        assert capture_uuid in error
         return {
             "mode": mode,
             "capture": capture_uuid,
-            "second_status": status,
-            "disclosed": True,
+            "status": status,
+            "pre_fix": True,
         }
-    assert status == 302
-    assert "seed" not in body.decode()
-    return {
-        "mode": mode,
-        "capture": capture_uuid,
-        "second_status": status,
-        "disclosed": False,
-    }
+    assert status == 500
+    assert b"Unable to make capture private" not in body
+    return {"mode": mode, "capture": capture_uuid, "status": status, "pre_fix": False}
 
 
 def detector(port: int, mode: str) -> dict[str, typing.Any]:

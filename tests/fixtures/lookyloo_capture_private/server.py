@@ -123,6 +123,11 @@ class Handler(server.BaseHTTPRequestHandler):
         with _STATE.lock:
             capture = _STATE.captures.get(capture_uuid)
             if capture is None:
+                if _STATE.mode == "fixed":
+                    # The fixed handler raises UUIDMissingInCache outside its
+                    # error path; the application returns a generic 500.
+                    self._send(500, b"Internal Server Error")
+                    return
                 self._json(
                     400,
                     {
