@@ -48,6 +48,7 @@ def testPrepareTargets_whenLinkAsset_returnResult(
         assert target.host == "www.google.com"
         assert target.scheme == "https"
         assert target.port == 443
+        assert target.path == "/"
 
 
 def testPrepareTargets_whenApiSchemaAsset_returnResult(
@@ -59,6 +60,7 @@ def testPrepareTargets_whenApiSchemaAsset_returnResult(
         assert target.host == "api.example.com"
         assert target.scheme == "https"
         assert target.port == 443
+        assert target.path == "/v1/users"
 
 
 def testPrepareTargets_whenNmapHttpPortService_derivesHttpScheme(
@@ -182,3 +184,15 @@ def testPrepareTargets_whenBadApiSchemaMessage_returnEmptyTargets(
     targets = targets_preparer.prepare_targets(scan_bad_api_schema_message)
 
     assert any(targets) is False
+
+
+def testPrepareTargets_whenLinkHasPath_preservesThePath() -> None:
+    selector = "v3.asset.link"
+    msg_data = {"url": "https://www.google.com/app/login", "method": "GET"}
+    scan_message_link = message.Message.from_data(selector, data=msg_data)
+
+    targets = list(targets_preparer.prepare_targets(scan_message_link))
+
+    assert len(targets) == 1
+    assert targets[0].path == "/app/login"
+    assert targets[0].url == "https://www.google.com:443/app/login"
