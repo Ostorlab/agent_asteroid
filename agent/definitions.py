@@ -18,12 +18,18 @@ MAX_REDIRECTS = 2
 
 @dataclasses.dataclass
 class Target:
-    """Target dataclass."""
+    """Target with an optional input path for explicit deployment discovery.
+
+    ``path`` retains its request/reporting semantics; ``scanned_path`` carries
+    URL-asset context without changing the historical finding identity.
+    """
 
     scheme: str
     host: str
     port: int
     path: str = "/"
+    # Keep discovery context separate from the historical reporting URL.
+    scanned_path: str | None = None
 
     @property
     def url(self) -> str:
