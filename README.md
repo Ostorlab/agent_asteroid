@@ -690,6 +690,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-145594](agent/exploits/cve_2026_145594.py) | [AVideo unauthenticated comment replies on restricted videos](docs/cve-2026-145594.md) | Remote |
 | [CVE-2026-144916](agent/exploits/cve_2026_144916.py) | [DB-GPT connector API is reachable without authentication](docs/cve-2026-144916.md) | Remote |
 | [CVE-2026-145866](agent/exploits/cve_2026_145866.py) | [DB-GPT datasource API discloses plaintext database credentials](docs/cve-2026-145866.md) | Remote |
+| [CVE-2026-146750](agent/exploits/cve_2026_146750.py) | [GuppY upload editor authentication bypass](docs/cve-2026-146750.md) | Remote |
 | [CVE-2026-146752](agent/exploits/cve_2026_146752.py) | [Fab-manager products API SQL injection via the sort parameter](docs/cve-2026-146752.md) | Remote |
 | [CVE-2026-145258](agent/exploits/cve_2026_145258.py) | [ag-ui-adk /agents/state bypasses the FastAPI route dependency](docs/cve-2026-145258.md) | Remote |
 | [CVE-2026-145178](agent/exploits/cve_2026_145178.py) | [Members Private Site content disclosure through the BuddyPress registration exemption](docs/cve-2026-145178.md) | Remote |
