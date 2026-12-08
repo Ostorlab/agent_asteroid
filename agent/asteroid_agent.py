@@ -4,6 +4,7 @@ messages of type `v3.report.vulnerability` with a technical report."""
 
 import ipaddress
 import logging
+import re
 from concurrent import futures
 
 from ostorlab.agent import agent
@@ -67,6 +68,19 @@ class AsteroidAgent(
         self._skip_unreachable_targets: bool = (
             self.args.get("skip_unreachable_targets", True) is True
         )
+        self._scope_urls_regex: str | None = self.args.get("scope_urls_regex")
+        self._scope_urls_re: re.Pattern[str] | None = None
+        if self._scope_urls_regex is not None:
+            try:
+                self._scope_urls_re = re.compile(self._scope_urls_regex)
+            except re.error as error:
+                # Compile once at startup: an invalid pattern must not crash every message. Fail closed so no
+                # URL asset is scanned when the scope cannot be evaluated.
+                logger.warning(
+                    "Invalid scope_urls_regex %r: %s; no URL asset is considered in scope.",
+                    self._scope_urls_regex,
+                    error,
+                )
         custom_cve_list: list[str] = self.args.get("custom_cve_list") or []
 
         self.exploits: list[definitions.Exploit] = []
@@ -87,6 +101,23 @@ class AsteroidAgent(
                     result_exploit.add(cve_exploit_dict[cve])
 
             self.exploits = list(result_exploit)
+
+    def _is_in_scope(self, message: m.Message) -> bool:
+        """Whether the asset is within ``scope_urls_regex``.
+
+        The scope constrains URL assets only (a link's ``url`` or an API schema's ``endpoint_url``). IP and domain
+        assets carry no URL and are never constrained by it. When no scope is configured, every asset is in scope.
+        """
+        url = message.data.get("url") or message.data.get("endpoint_url")
+        if url is None:
+            return True
+        if self._scope_urls_re is None:
+            # A URL asset with a scope configured but no usable pattern: either none was set (in scope) or an
+            # invalid one was already logged at startup (fail closed, out of scope).
+            return self._scope_urls_regex is None
+        # `re.search`, not `re.match`: a host pattern may match anywhere in the URL, e.g. `target\.test` in
+        # `https://target.test/path`.
+        return self._scope_urls_re.search(str(url)) is not None
 
     def _is_target_already_processed(self, message: m.Message) -> bool:
         """Checks if the target has already been processed before"""
@@ -136,6 +167,12 @@ class AsteroidAgent(
         Args:
             message: message containing the asset to scan.
         """
+        if self._is_in_scope(message) is False:
+            logger.info(
+                "%s is not in scope.",
+                message.data.get("url") or message.data.get("endpoint_url"),
+            )
+            return
         if self._is_target_already_processed(message) is True:
             return
         logger.info("Preparing targets ...")

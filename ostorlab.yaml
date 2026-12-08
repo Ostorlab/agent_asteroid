@@ -87,3 +87,6 @@ args:
     description: "Skip the targets that don't accept a TCP connection instead of running every exploit against them."
     type: "boolean"
     value: true
+  - name: "scope_urls_regex"
+    description: "Regular expression a URL asset (link or API schema endpoint) must match to be scanned. IP and domain assets are not affected. When unset, every asset is scanned."
+    type: "string"
