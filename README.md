@@ -206,15 +206,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 711 remote checks with the 85 inventory-only assessments:
-**796 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 712 remote checks with the 85 inventory-only assessments:
+**797 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 414 | 63 | 477 |
+| 2026 | 415 | 63 | 478 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -229,12 +229,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **711** | **85** | **796** |
+| **Total** | **712** | **85** | **797** |
 
-<details><summary><b>2026 — 477 CVEs</b></summary>
+<details><summary><b>2026 — 478 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-133538](agent/exploits/cve_2026_133538.py) | Komodo Core default JWT secret token forgery | Remote |
 | [CVE-2026-62970](agent/exploits/cve_2026_62970.py) | Nextcloud MCP Server user-management Basic-auth bypass | Remote |
 | [CVE-2026-0263](agent/exploits/cve_2026_0263.py) | PAN-OS IKEv2 CVE-2026-0263 | Offline inventory |
 | [CVE-2026-0264](agent/exploits/cve_2026_0264.py) | PAN-OS DNS CVE-2026-0264 | Offline inventory |
