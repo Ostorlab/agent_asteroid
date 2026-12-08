@@ -697,6 +697,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-146750](agent/exploits/cve_2026_146750.py) | [GuppY upload editor authentication bypass](docs/cve-2026-146750.md) | Remote |
 | [CVE-2026-146752](agent/exploits/cve_2026_146752.py) | [Fab-manager products API SQL injection via the sort parameter](docs/cve-2026-146752.md) | Remote |
 | [CVE-2026-146756](agent/exploits/cve_2026_146756.py) | [ser2net admin interface format-string injection](docs/cve-2026-146756.md) | Remote |
+| [CVE-2026-145762](agent/exploits/cve_2026_145762.py) | [SureMembers feed and archive content-restriction bypass](docs/cve-2026-145762.md) | Remote |
 | [CVE-2026-145258](agent/exploits/cve_2026_145258.py) | [ag-ui-adk /agents/state bypasses the FastAPI route dependency](docs/cve-2026-145258.md) | Remote |
 | [CVE-2026-145178](agent/exploits/cve_2026_145178.py) | [Members Private Site content disclosure through the BuddyPress registration exemption](docs/cve-2026-145178.md) | Remote |
 | [CVE-2026-25137](agent/exploits/cve_2026_25137.py) | [Odoo database manager exposed without authentication](docs/cve-2026-25137.md) | Remote |
