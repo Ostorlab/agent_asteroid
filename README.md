@@ -16,7 +16,8 @@ which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
 
 A credential-bypass check that confirms a public in-product secret is accepted
 submits only locally minted bearer tokens for a fabricated identity to
-non-sensitive identity or RBAC endpoints. A detector that proves an elevated
+non-sensitive identity, RBAC or version-metadata endpoints (such as the read-only
+`GetVersion` method). A detector that proves an elevated
 role mints that role's claims (for example `roles: [public, admin]` with
 `options.showSettings: true`) and exercises them only against the identity
 endpoint and a non-existent-resource lookup that cannot succeed; it never
@@ -1151,10 +1152,12 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 - Remote checks use read-only service metadata. Some findings explicitly leave
   exploitability unconfirmed.
 - Credential-bypass checks that mint a token from a public in-product secret
-  confirm it is accepted using non-sensitive identity or RBAC endpoints. These
+  confirm it is accepted using non-sensitive identity, RBAC or version-metadata
+  endpoints. These
   checks do not read user records, API tokens or per-user data and do not
   change state. The inspected bodies are limited to the forged token's own
-  echoed claims, the non-sensitive RBAC role listing (checked only for shape
+  echoed claims, non-sensitive release metadata (such as `GetVersion`), the
+  non-sensitive RBAC role listing (checked only for shape
   and never reported), and, for an elevated-role proof, a missing-resource
   response envelope that cannot contain application data. Default-credential
   checks read the affected account's own metadata and are documented in their
