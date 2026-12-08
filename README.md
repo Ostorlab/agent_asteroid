@@ -235,7 +235,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
-| [CVE-2026-133538](agent/exploits/cve_2026_133538.py) | Komodo Core default JWT secret token forgery | Remote |
+| [CVE-2026-133538](agent/exploits/cve_2026_133538.py) | [Komodo Core default JWT secret token forgery](docs/cve-2026-133538.md) | Remote |
 | [CVE-2026-62970](agent/exploits/cve_2026_62970.py) | Nextcloud MCP Server user-management Basic-auth bypass | Remote |
 | [CVE-2026-0263](agent/exploits/cve_2026_0263.py) | PAN-OS IKEv2 CVE-2026-0263 | Offline inventory |
 | [CVE-2026-0264](agent/exploits/cve_2026_0264.py) | PAN-OS DNS CVE-2026-0264 | Offline inventory |
