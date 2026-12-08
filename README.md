@@ -30,9 +30,9 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 711 |
+| CVEs checked automatically during an `oxo` scan | 712 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **796** |
+| **Unique CVEs covered** | **797** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 5 |
 
@@ -48,7 +48,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (711 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (712 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -229,9 +229,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **711** | **85** | **796** |
+| **Total** | **712** | **85** | **797** |
 
-<details><summary><b>2026 — 477 CVEs</b></summary>
+<details><summary><b>2026 — 478 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -712,6 +712,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-145808](agent/exploits/cve_2026_145808.py) | [Hugging Face Transformers serve does not enforce the pinned model on /load_model](docs/cve-2026-145808.md) | Remote |
 | [CVE-2026-145811](agent/exploits/cve_2026_145811.py) | [Mycodo unauthenticated daemon Pyro5 RPC](docs/cve-2026-145811.md) | Remote |
 | [CVE-2026-145825](agent/exploits/cve_2026_145825.py) | [Memphis default root password](docs/cve-2026-145825.md) | Remote |
+| [CVE-2026-147579](agent/exploits/cve_2026_147579.py) | [AIO Sandbox gateway authentication bypass via a static-file query suffix](docs/cve-2026-147579.md) | Remote |
 
 </details>
 
