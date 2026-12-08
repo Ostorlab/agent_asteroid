@@ -48,7 +48,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (704 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (705 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -623,6 +623,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-133335](agent/exploits/cve_2026_133335.py) | [VirtueMart unauthenticated controller-fallback local file inclusion](docs/cve-2026-133335.md) | Remote |
 | [CVE-2026-133464](agent/exploits/cve_2026_133464.py) | [SeaweedFS SFTP empty-password authentication bypass](docs/cve-2026-133464.md) | Remote |
 | [CVE-2026-133469](agent/exploits/cve_2026_133469.py) | [Xen Orchestra REST API authentication bypass with an empty-object token cookie](docs/cve-2026-133469.md) | Remote |
+| [CVE-2026-133539](agent/exploits/cve_2026_133539.py) | [Komodo Periphery unauthenticated HTTP JSON-RPC router](docs/cve-2026-133539.md) | Remote |
 | [CVE-2026-134167](agent/exploits/cve_2026_134167.py) | [devpi-web unauthenticated documentation path traversal](docs/devpi-2026-134167.md) | Remote |
 | [CVE-2026-134249](agent/exploits/cve_2026_134249.py) | [SiYuan authentication bypass via trusted loopback-proxy forwarded headers](docs/siyuan-2026-134249.md) | Remote |
 | [CVE-2026-134748](agent/exploits/cve_2026_134748.py) | [Members Private Site login-path authorization bypass](docs/members-2026-134748.md) | Remote |
@@ -690,6 +691,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-145594](agent/exploits/cve_2026_145594.py) | [AVideo unauthenticated comment replies on restricted videos](docs/cve-2026-145594.md) | Remote |
 | [CVE-2026-144916](agent/exploits/cve_2026_144916.py) | [DB-GPT connector API is reachable without authentication](docs/cve-2026-144916.md) | Remote |
 | [CVE-2026-145866](agent/exploits/cve_2026_145866.py) | [DB-GPT datasource API discloses plaintext database credentials](docs/cve-2026-145866.md) | Remote |
+| [CVE-2026-146752](agent/exploits/cve_2026_146752.py) | [Fab-manager products API SQL injection via the sort parameter](docs/cve-2026-146752.md) | Remote |
 | [CVE-2026-145258](agent/exploits/cve_2026_145258.py) | [ag-ui-adk /agents/state bypasses the FastAPI route dependency](docs/cve-2026-145258.md) | Remote |
 | [CVE-2026-145178](agent/exploits/cve_2026_145178.py) | [Members Private Site content disclosure through the BuddyPress registration exemption](docs/cve-2026-145178.md) | Remote |
 | [CVE-2026-25137](agent/exploits/cve_2026_25137.py) | [Odoo database manager exposed without authentication](docs/cve-2026-25137.md) | Remote |
