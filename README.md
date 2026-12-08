@@ -48,7 +48,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (704 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (705 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -622,6 +622,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-133335](agent/exploits/cve_2026_133335.py) | [VirtueMart unauthenticated controller-fallback local file inclusion](docs/cve-2026-133335.md) | Remote |
 | [CVE-2026-133464](agent/exploits/cve_2026_133464.py) | [SeaweedFS SFTP empty-password authentication bypass](docs/cve-2026-133464.md) | Remote |
 | [CVE-2026-133469](agent/exploits/cve_2026_133469.py) | [Xen Orchestra REST API authentication bypass with an empty-object token cookie](docs/cve-2026-133469.md) | Remote |
+| [CVE-2026-133539](agent/exploits/cve_2026_133539.py) | [Komodo Periphery unauthenticated HTTP JSON-RPC router](docs/cve-2026-133539.md) | Remote |
 | [CVE-2026-134167](agent/exploits/cve_2026_134167.py) | [devpi-web unauthenticated documentation path traversal](docs/devpi-2026-134167.md) | Remote |
 | [CVE-2026-134249](agent/exploits/cve_2026_134249.py) | [SiYuan authentication bypass via trusted loopback-proxy forwarded headers](docs/siyuan-2026-134249.md) | Remote |
 | [CVE-2026-134748](agent/exploits/cve_2026_134748.py) | [Members Private Site login-path authorization bypass](docs/members-2026-134748.md) | Remote |
