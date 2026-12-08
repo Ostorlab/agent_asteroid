@@ -848,6 +848,7 @@ def testProcess_whenLinkOutOfScope_runsNoExploit(
     exploit.accept.assert_not_called()
 
 
+@pytest.mark.usefixtures("agent_persist_mock")
 def testProcess_whenLinkInScope_runsTheExploits(
     scan_message_link: message.Message,
     mocker: plugin.MockerFixture,
@@ -878,6 +879,7 @@ def testProcess_whenApiSchemaOutOfScope_runsNoExploit(
     exploit.accept.assert_not_called()
 
 
+@pytest.mark.usefixtures("agent_persist_mock")
 def testProcess_whenApiSchemaInScope_runsTheExploits(
     scan_message_api_schema: message.Message,
     mocker: plugin.MockerFixture,
@@ -893,6 +895,7 @@ def testProcess_whenApiSchemaInScope_runsTheExploits(
     exploit.accept.assert_called_once()
 
 
+@pytest.mark.usefixtures("agent_persist_mock")
 def testProcess_whenScopeSetAndAssetIsDomain_runsTheExploits(
     scan_message_domain_name: message.Message,
     mocker: plugin.MockerFixture,
