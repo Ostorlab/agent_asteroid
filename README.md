@@ -30,9 +30,9 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 705 |
+| CVEs checked automatically during an `oxo` scan | 708 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **790** |
+| **Unique CVEs covered** | **793** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 4 |
 
@@ -204,15 +204,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 705 remote checks with the 85 inventory-only assessments:
-**790 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 708 remote checks with the 85 inventory-only assessments:
+**793 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 408 | 63 | 471 |
+| 2026 | 411 | 63 | 474 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -227,9 +227,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **705** | **85** | **790** |
+| **Total** | **708** | **85** | **793** |
 
-<details><summary><b>2026 — 471 CVEs</b></summary>
+<details><summary><b>2026 — 474 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
