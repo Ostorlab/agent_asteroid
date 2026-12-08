@@ -34,7 +34,7 @@ own role document, and changes no configuration.
 | Additional CVEs assessed from owner-supplied inventory | 85 |
 | **Unique CVEs covered** | **794** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
-| Non-CVE exposure checks | 4 |
+| Non-CVE exposure checks | 5 |
 
 _Coverage snapshot: 8 December 2026._
 
@@ -58,10 +58,12 @@ configuration and authenticated-only checks can require local verification.
 - **Ruby GHSA inventory assessments (3).** Native CRuby/Onigmo regexp bugs
   have separate advisory identities while upstream CVE assignment is pending.
   These do not change the CVE totals above.
-- **Non-CVE exposure checks (4).** Unauthenticated ADB, the Docker Registry API,
-  the Jetpack contact-form data exposure, and the Cacti 4HTTP2SHELL
+- **Non-CVE exposure checks (5).** Unauthenticated ADB, the Docker Registry API,
+  the Jetpack contact-form data exposure, the Cacti 4HTTP2SHELL
   guest-profile stored SQL injection (GHSA-5x85-g4vc-gq53; fixed by Cacti's
-  `8910e2a` maintenance patch, shipping in 1.2.32).
+  `8910e2a` maintenance patch, shipping in 1.2.32), and the Apereo CAS
+  7.3.x theme-header SpEL exposure (no CVE; underlying Thymeleaf
+  CVE-2026-41901, fixed in CAS 7.3.8.3).
 
 The ten CVEs covered by both modes are:
 
@@ -1136,6 +1138,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | Exposed Docker Registry API | [exposed_docker_resgistry_api.py](agent/exploits/exposed_docker_resgistry_api.py) |
 | Jetpack contact-form data exposure | [jetpack_version_detection.py](agent/exploits/jetpack_version_detection.py) |
 | Cacti 4HTTP2SHELL guest-profile stored SQL injection | [cacti_guest_settings_exploit.py](agent/exploits/cacti_guest_settings_exploit.py) · [notes](docs/cacti-4http2shell.md) |
+| Apereo CAS 7.3.x theme-header SpEL injection (potential exposure) | [cve_2026_41901_cas.py](agent/exploits/cve_2026_41901_cas.py) · [notes](docs/cve-2026-41901-cas.md) |
 
 ### Coverage notes
 
