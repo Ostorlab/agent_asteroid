@@ -2,8 +2,9 @@
 
 ## HTTP redirects in detections
 
-HTTP read and fingerprint detections follow at most two redirects and report the
-finding on the host that finally served the page.
+HTTP read and fingerprint detections follow at most two redirects (301, 302,
+303, 307, 308) and report the finding on the host that finally served the page.
+Any other status, including other 3xx codes, is returned as the final response.
 
 - Fetch with `defensive_http.send_following_redirects(self.session, url, timeout=...)`.
   It follows up to `MAX_REDIRECT_HOPS` (2) redirects, one anonymous GET per hop,
