@@ -38,13 +38,16 @@ def _check_target(
 ) -> list[definitions.Vulnerability]:
     # Exploits run in one shared pool and their results are read in a single loop: an exception escaping one
     # exploit would abort that loop and drop the findings of every exploit not yet collected for the target.
+    # Only the operational failures seen from exploits in production are caught: closed event loops, socket
+    # descriptors past the `select()` limit, exhausted file descriptors and network errors. Anything else is a
+    # programming error and propagates.
     try:
         if exploit.accept(target) is False:
             return []
 
         logger.info("Checking %s ...", target.host)
         return exploit.check(target)
-    except Exception:
+    except (RuntimeError, ValueError, OSError):
         logger.exception(
             "Exploit `%s` failed on target `%s`.", type(exploit).__name__, target.host
         )

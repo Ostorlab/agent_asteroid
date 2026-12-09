@@ -549,22 +549,45 @@ def testProcess_whenOneExploitRaises_reportsTheOtherExploitsFindings(
     assert agent_mock[0].data["title"] == "test"
 
 
-def testProcess_whenExploitCheckRaises_doesNotRaise(
+@pytest.mark.parametrize(
+    "error",
+    [
+        RuntimeError("Event loop is closed"),
+        ValueError("filedescriptor out of range in select()"),
+        OSError(24, "Too many open files"),
+    ],
+)
+def testProcess_whenExploitCheckRaisesOperationalError_doesNotRaise(
     asteroid_agent_instance: asteroid_module.AsteroidAgent,
     scan_message_domain_name: message.Message,
     agent_mock: list[message.Message],
     mocker: plugin.MockerFixture,
+    error: Exception,
 ) -> None:
     mocker.patch("agent.reachability.is_target_reachable", return_value=True)
     exploit = mock.MagicMock()
     exploit.accept.return_value = True
-    exploit.check.side_effect = ValueError("filedescriptor out of range in select()")
+    exploit.check.side_effect = error
     asteroid_agent_instance.exploits = [exploit]
 
     asteroid_agent_instance.process(scan_message_domain_name)
 
     exploit.check.assert_called_once()
     assert len(agent_mock) == 0
+
+
+def testProcess_whenExploitRaisesProgrammingError_propagatesIt(
+    asteroid_agent_instance: asteroid_module.AsteroidAgent,
+    scan_message_domain_name: message.Message,
+    mocker: plugin.MockerFixture,
+) -> None:
+    mocker.patch("agent.reachability.is_target_reachable", return_value=True)
+    exploit = mock.MagicMock()
+    exploit.accept.side_effect = KeyError("missing")
+    asteroid_agent_instance.exploits = [exploit]
+
+    with pytest.raises(KeyError):
+        asteroid_agent_instance.process(scan_message_domain_name)
 
 
 def testProcess_whenSkippingUnreachableTargetsIsDisabled_runsTheExploits(
