@@ -16,7 +16,8 @@ which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
 
 A credential-bypass check that confirms a public in-product secret is accepted
 submits only locally minted bearer tokens for a fabricated identity to
-non-sensitive identity or RBAC endpoints. A detector that proves an elevated
+non-sensitive identity, RBAC or version-metadata endpoints (such as the read-only
+`GetVersion` method). A detector that proves an elevated
 role mints that role's claims (for example `roles: [public, admin]` with
 `options.showSettings: true`) and exercises them only against the identity
 endpoint and a non-existent-resource lookup that cannot succeed; it never
@@ -30,9 +31,9 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 711 |
+| CVEs checked automatically during an `oxo` scan | 712 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **796** |
+| **Unique CVEs covered** | **797** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 5 |
 
@@ -48,7 +49,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (711 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (712 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -206,15 +207,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 711 remote checks with the 85 inventory-only assessments:
-**796 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 712 remote checks with the 85 inventory-only assessments:
+**797 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 414 | 63 | 477 |
+| 2026 | 415 | 63 | 478 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -229,12 +230,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **711** | **85** | **796** |
+| **Total** | **712** | **85** | **797** |
 
-<details><summary><b>2026 — 477 CVEs</b></summary>
+<details><summary><b>2026 — 478 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-133538](agent/exploits/cve_2026_133538.py) | [Komodo Core default JWT secret token forgery](docs/cve-2026-133538.md) | Remote |
 | [CVE-2026-62970](agent/exploits/cve_2026_62970.py) | Nextcloud MCP Server user-management Basic-auth bypass | Remote |
 | [CVE-2026-0263](agent/exploits/cve_2026_0263.py) | PAN-OS IKEv2 CVE-2026-0263 | Offline inventory |
 | [CVE-2026-0264](agent/exploits/cve_2026_0264.py) | PAN-OS DNS CVE-2026-0264 | Offline inventory |
@@ -1150,10 +1152,12 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 - Remote checks use read-only service metadata. Some findings explicitly leave
   exploitability unconfirmed.
 - Credential-bypass checks that mint a token from a public in-product secret
-  confirm it is accepted using non-sensitive identity or RBAC endpoints. These
+  confirm it is accepted using non-sensitive identity, RBAC or version-metadata
+  endpoints. These
   checks do not read user records, API tokens or per-user data and do not
   change state. The inspected bodies are limited to the forged token's own
-  echoed claims, the non-sensitive RBAC role listing (checked only for shape
+  echoed claims, non-sensitive release metadata (such as `GetVersion`), the
+  non-sensitive RBAC role listing (checked only for shape
   and never reported), and, for an elevated-role proof, a missing-resource
   response envelope that cannot contain application data. Default-credential
   checks read the affected account's own metadata and are documented in their
