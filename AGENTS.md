@@ -7,17 +7,23 @@ finding on the host that finally served the page.
 
 - Fetch with `defensive_http.send_following_redirects(self.session, url, timeout=...)`.
   It follows up to `MAX_REDIRECT_HOPS` (2) redirects, one anonymous GET per hop,
-  never reads redirect bodies, and returns `None` past the hop limit or on a
-  missing, malformed or non-http(s) `Location`. The caller closes the response.
+  and never reads redirect bodies. It returns `None` past the hop limit, or when
+  `Location` is missing, malformed, or not http(s). The caller closes the
+  response.
 - Report on the serving host: build the target with
   `defensive_http.target_from_url(response.url)` and pass it to
   `self.create_vulnerability(...)`. When it differs from the scanned target, say
   in the technical detail which URL served the evidence and which one redirected.
-- Do not follow redirects when the redirect itself is the signal (default
-  credential and authentication bypass checks where a redirect to a login page
-  means "not vulnerable", open redirect checks), for exploit requests other than
-  GET, and for non-HTTP checks. Use a single `send_anonymous` call or
-  `allow_redirects=False`, with a comment stating why.
-- Tests for a detection that follows redirects cover: a cross-host redirect
-  reported on the final host, a third redirect returning no finding, and a
-  missing `Location` returning no finding.
+- Do not follow redirects when:
+  - the redirect itself is the signal: default credential and authentication
+    bypass checks where a redirect to a login page means "not vulnerable", and
+    open redirect checks;
+  - the exploit request is not GET;
+  - the check is non-HTTP.
+
+  Use a single `send_anonymous` call or `allow_redirects=False`, with a comment
+  stating why.
+- Tests for a detection that follows redirects cover:
+  - a cross-host redirect reported on the final host;
+  - a third redirect returning no finding;
+  - a missing `Location` returning no finding.
