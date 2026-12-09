@@ -16,13 +16,14 @@ finding on the host that finally served the page.
   in the technical detail which URL served the evidence and which one redirected.
 - Do not follow redirects when:
   - the redirect itself is the signal: default credential and authentication
-    bypass checks where a redirect to a login page means "not vulnerable", and
-    open redirect checks;
+    bypass checks (a redirect to a login page means "not vulnerable");
+  - the redirect itself is the signal: open redirect checks;
   - the exploit request is not GET;
   - the check is non-HTTP.
 
-  Use a single `send_anonymous` call or `allow_redirects=False`, with a comment
-  stating why.
+  For the HTTP cases above, send one request with `send_anonymous`, which never
+  follows redirects, or pass `allow_redirects=False` to a `self.session` call.
+  Add a comment stating why.
 - Tests for a detection that follows redirects cover:
   - a cross-host redirect reported on the final host;
   - a third redirect returning no finding;
