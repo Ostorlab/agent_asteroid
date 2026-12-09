@@ -236,7 +236,6 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
-| [CVE-2026-104071](agent/exploits/cve_2026_104071.py) | [SPIP ACS plugin unauthenticated PHP file inclusion via the wrap action](docs/cve-2026-104071.md) | Remote |
 | [CVE-2026-133538](agent/exploits/cve_2026_133538.py) | [Komodo Core default JWT secret token forgery](docs/cve-2026-133538.md) | Remote |
 | [CVE-2026-62970](agent/exploits/cve_2026_62970.py) | Nextcloud MCP Server user-management Basic-auth bypass | Remote |
 | [CVE-2026-0263](agent/exploits/cve_2026_0263.py) | PAN-OS IKEv2 CVE-2026-0263 | Offline inventory |
@@ -533,6 +532,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-102894](agent/exploits/cve_2026_102894.py) | GPUStack CVE-2026-102894 unauthenticated SAML callback account takeover | Remote |
 | [CVE-2026-102895](agent/exploits/cve_2026_102895.py) | GPUStack CVE-2026-102895 unauthenticated administrator bypass | Remote |
 | [CVE-2026-103956](agent/exploits/cve_2026_103956.py) | Loom CVE-2026-103956 authentication bypass | Remote |
+| [CVE-2026-104071](agent/exploits/cve_2026_104071.py) | [SPIP ACS plugin unauthenticated PHP file inclusion via the wrap action](docs/cve-2026-104071.md) | Remote |
 | [CVE-2026-104203](agent/exploits/cve_2026_104203.py) | Traccar CVE-2026-104203 media authentication bypass via semicolon path parameter | Remote |
 | [CVE-2026-104608](agent/exploits/cve_2026_104608.py) | GitHub Enterprise Server CVE-2026-104608 (babeld use-after-free RCE) and CVE-2026-110288 (ChatOps CSRF); exploitability unconfirmed | Remote |
 | [CVE-2026-104935](agent/exploits/cve_2026_104935.py) | Ivanti Connect Secure CVE-2026-104935 | Remote |
