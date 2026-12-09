@@ -714,6 +714,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-145808](agent/exploits/cve_2026_145808.py) | [Hugging Face Transformers serve does not enforce the pinned model on /load_model](docs/cve-2026-145808.md) | Remote |
 | [CVE-2026-145811](agent/exploits/cve_2026_145811.py) | [Mycodo unauthenticated daemon Pyro5 RPC](docs/cve-2026-145811.md) | Remote |
 | [CVE-2026-145825](agent/exploits/cve_2026_145825.py) | [Memphis default root password](docs/cve-2026-145825.md) | Remote |
+| [CVE-2026-147579](agent/exploits/cve_2026_147579.py) | [AIO Sandbox gateway authentication bypass via a static-file query suffix](docs/cve-2026-147579.md) | Remote |
 
 </details>
 
