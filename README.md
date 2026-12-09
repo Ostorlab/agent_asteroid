@@ -31,9 +31,9 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 716 |
+| CVEs checked automatically during an `oxo` scan | 717 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **801** |
+| **Unique CVEs covered** | **802** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 5 |
 
@@ -49,7 +49,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (716 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (717 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -207,15 +207,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 716 remote checks with the 85 inventory-only assessments:
-**801 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 717 remote checks with the 85 inventory-only assessments:
+**802 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 419 | 63 | 482 |
+| 2026 | 420 | 63 | 483 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -230,9 +230,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **716** | **85** | **801** |
+| **Total** | **717** | **85** | **802** |
 
-<details><summary><b>2026 — 482 CVEs</b></summary>
+<details><summary><b>2026 — 483 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -698,6 +698,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-145594](agent/exploits/cve_2026_145594.py) | [AVideo unauthenticated comment replies on restricted videos](docs/cve-2026-145594.md) | Remote |
 | [CVE-2026-144916](agent/exploits/cve_2026_144916.py) | [DB-GPT connector API is reachable without authentication](docs/cve-2026-144916.md) | Remote |
 | [CVE-2026-145866](agent/exploits/cve_2026_145866.py) | [DB-GPT datasource API discloses plaintext database credentials](docs/cve-2026-145866.md) | Remote |
+| [CVE-2026-145867](agent/exploits/cve_2026_145867.py) | [DB-GPT datasource listing SQL injection through the db_name parameter](docs/cve-2026-145867.md) | Remote |
 | [CVE-2026-146692](agent/exploits/cve_2026_146692.py) | [DB-GPT scheduled-task management API is reachable without authentication](docs/cve-2026-146692.md) | Remote |
 | [CVE-2026-146750](agent/exploits/cve_2026_146750.py) | [GuppY upload editor authentication bypass](docs/cve-2026-146750.md) | Remote |
 | [CVE-2026-146752](agent/exploits/cve_2026_146752.py) | [Fab-manager products API SQL injection via the sort parameter](docs/cve-2026-146752.md) | Remote |
