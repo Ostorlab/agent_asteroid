@@ -547,6 +547,13 @@ def testProcess_whenOneExploitRaises_reportsTheOtherExploitsFindings(
     assert len(agent_mock) == 1
     assert agent_mock[0].selector == "v3.report.vulnerability"
     assert agent_mock[0].data["title"] == "test"
+    assert (
+        asteroid_agent_instance.set_is_member(
+            key=asteroid_module.ASTEROID_AGENT_KEY,
+            value=scan_message_domain_name.data["name"],
+        )
+        is True
+    )
 
 
 @pytest.mark.parametrize(
@@ -574,6 +581,13 @@ def testProcess_whenExploitCheckRaisesOperationalError_doesNotRaise(
 
     exploit.check.assert_called_once()
     assert len(agent_mock) == 0
+    assert (
+        asteroid_agent_instance.set_is_member(
+            key=asteroid_module.ASTEROID_AGENT_KEY,
+            value=scan_message_domain_name.data["name"],
+        )
+        is True
+    )
 
 
 def testProcess_whenExploitRaisesProgrammingError_propagatesIt(
