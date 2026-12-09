@@ -527,6 +527,46 @@ def testProcess_whenTargetIsReachable_runsTheExploits(
     exploit.accept.assert_called_once()
 
 
+def testProcess_whenOneExploitRaises_reportsTheOtherExploitsFindings(
+    asteroid_agent_instance: asteroid_module.AsteroidAgent,
+    exploit_instance_with_report: type[target_definitions.Exploit],
+    scan_message_domain_name: message.Message,
+    agent_mock: list[message.Message],
+    mocker: plugin.MockerFixture,
+) -> None:
+    mocker.patch("agent.reachability.is_target_reachable", return_value=True)
+    crashing_exploit = mock.MagicMock()
+    crashing_exploit.accept.side_effect = RuntimeError("Event loop is closed")
+    asteroid_agent_instance.exploits = [
+        crashing_exploit,
+        exploit_instance_with_report(),
+    ]
+
+    asteroid_agent_instance.process(scan_message_domain_name)
+
+    assert len(agent_mock) == 1
+    assert agent_mock[0].selector == "v3.report.vulnerability"
+    assert agent_mock[0].data["title"] == "test"
+
+
+def testProcess_whenExploitCheckRaises_doesNotRaise(
+    asteroid_agent_instance: asteroid_module.AsteroidAgent,
+    scan_message_domain_name: message.Message,
+    agent_mock: list[message.Message],
+    mocker: plugin.MockerFixture,
+) -> None:
+    mocker.patch("agent.reachability.is_target_reachable", return_value=True)
+    exploit = mock.MagicMock()
+    exploit.accept.return_value = True
+    exploit.check.side_effect = ValueError("filedescriptor out of range in select()")
+    asteroid_agent_instance.exploits = [exploit]
+
+    asteroid_agent_instance.process(scan_message_domain_name)
+
+    exploit.check.assert_called_once()
+    assert len(agent_mock) == 0
+
+
 def testProcess_whenSkippingUnreachableTargetsIsDisabled_runsTheExploits(
     asteroid_agent_instance: asteroid_module.AsteroidAgent,
     scan_message_domain_name: message.Message,

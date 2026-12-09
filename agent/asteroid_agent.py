@@ -36,11 +36,19 @@ logger = logging.getLogger(__name__)
 def _check_target(
     exploit: definitions.Exploit, target: definitions.Target
 ) -> list[definitions.Vulnerability]:
-    if exploit.accept(target) is False:
-        return []
+    # Exploits run in one shared pool and their results are read in a single loop: an exception escaping one
+    # exploit would abort that loop and drop the findings of every exploit not yet collected for the target.
+    try:
+        if exploit.accept(target) is False:
+            return []
 
-    logger.info("Checking %s ...", target.host)
-    return exploit.check(target)
+        logger.info("Checking %s ...", target.host)
+        return exploit.check(target)
+    except Exception:
+        logger.exception(
+            "Exploit `%s` failed on target `%s`.", type(exploit).__name__, target.host
+        )
+        return []
 
 
 ASTEROID_AGENT_KEY = b"agent_asteroid_asset"
