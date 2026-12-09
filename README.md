@@ -30,13 +30,13 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 711 |
+| CVEs checked automatically during an `oxo` scan | 712 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **796** |
+| **Unique CVEs covered** | **797** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 5 |
 
-_Coverage snapshot: 8 December 2026._
+_Coverage snapshot: 9 December 2026._
 
 Counts deduplicate CVE IDs from the registered remote detectors and inventory
 assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
@@ -48,7 +48,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (711 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (712 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -214,7 +214,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 414 | 63 | 477 |
+| 2026 | 415 | 63 | 478 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -229,9 +229,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **711** | **85** | **796** |
+| **Total** | **712** | **85** | **797** |
 
-<details><summary><b>2026 — 477 CVEs</b></summary>
+<details><summary><b>2026 — 478 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -609,6 +609,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-128050](agent/exploits/cve_2026_128050.py) | [Mirth Connect / Open Integration Engine default administrative credentials](docs/cve-2026-128050.md) | Remote |
 | [CVE-2026-129171](agent/exploits/cve_2026_129171.py) | NginxPulse unauthenticated SQL injection via /api/stats/:type (CVE-2026-129171) | Remote |
 | [CVE-2026-129243](agent/exploits/cve_2026_129243.py) | [GeoServer prefixed-service authorization bypass](docs/cve-2026-129243.md) | Remote |
+| [CVE-2026-129244](agent/exploits/cve_2026_129244.py) | [GeoServer WFS stored query error discloses data directory path](docs/cve-2026-129244.md) | Remote |
 | [CVE-2026-129448](agent/exploits/cve_2026_129448.py) | [Apache Roller unauthenticated XML-RPC extension-type deserialization (CVE-2026-129448 / CVE-2026-82384)](docs/cve-2026-129448.md) | Remote |
 | [CVE-2026-129485](agent/exploits/cve_2026_129485.py) | Kroki BlockDiag unauthenticated server-side request forgery (CVE-2026-129485) | Remote |
 | [CVE-2026-129493](agent/exploits/cve_2026_129493.py) | Bolo (bolo-solo) unauthenticated article view-password disclosure (CVE-2026-129493) | Remote |
