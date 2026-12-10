@@ -663,6 +663,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-137330](agent/exploits/cve_2026_137330.py) | [vBulletin contententry_editor PHP object injection RCE](docs/cve-2026-137330.md) | Remote |
 | [CVE-2026-137497](agent/exploits/cve_2026_137497.py) | [Budibase public settings endpoint discloses LiteLLM credentials](docs/cve-2026-137497.md) | Remote |
 | [CVE-2026-137826](agent/exploits/cve_2026_137826.py) | [Lookyloo unauthenticated remote-capture pull server-side request forgery](docs/cve-2026-137826.md) | Remote |
+| [CVE-2026-137827](agent/exploits/cve_2026_137827.py) | [Apache HTTP Server mod_http2 host-name lookup race (potential exposure)](docs/cve-2026-137827.md) | Remote |
 | [CVE-2026-137953](agent/exploits/cve_2026_137953.py) | [DeepResearch agent API accessible without authentication](docs/cve-2026-137953.md) | Remote |
 | [CVE-2026-137955](agent/exploits/cve_2026_137955.py) | [PlantUML Server unauthenticated local file access through @startdot](docs/cve-2026-137955.md) | Remote |
 | [CVE-2026-138026](agent/exploits/cve_2026_138026.py) | [Crypto APIs MCP servers unauthenticated Streamable HTTP transport](docs/cve-2026-138026.md) | Remote |
