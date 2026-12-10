@@ -37,7 +37,7 @@ own role document, and changes no configuration.
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 5 |
 
-_Coverage snapshot: 9 December 2026._
+_Coverage snapshot: 10 December 2026._
 
 Counts deduplicate CVE IDs from the registered remote detectors and inventory
 assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
@@ -722,6 +722,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-145825](agent/exploits/cve_2026_145825.py) | [Memphis default root password](docs/cve-2026-145825.md) | Remote |
 | [CVE-2026-146405](agent/exploits/cve_2026_146405.py) | [Local Operator unauthenticated agent-edit workspace confinement bypass](docs/cve-2026-146405.md) | Remote |
 | [CVE-2026-147579](agent/exploits/cve_2026_147579.py) | [AIO Sandbox gateway authentication bypass via a static-file query suffix](docs/cve-2026-147579.md) | Remote |
+| [CVE-2026-142748](agent/exploits/cve_2026_142748.py) | [NemesIIS IIS/ASP.NET pre-authentication RCE, confirmed by marker-only VB injection](docs/cve-2026-142748.md) | Remote |
 
 </details>
 
