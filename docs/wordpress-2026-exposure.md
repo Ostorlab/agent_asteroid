@@ -1,6 +1,6 @@
 # WordPress plugin potential exposure checks added in the 2026 gap batch
 
-Verified 2026-11-05, extended 2026-11-06. This batch adds **23 independent remote
+Verified 2026-11-05, extended 2026-11-06, 2026-12-02 and 2026-12-10. This batch adds **23 independent remote
 CVE checks across 20 plugin slugs**, plus **one owner-inventory-only Avada
 Builder assessment** (21 slugs and 24 CVEs total). The CVE year is not the batch
 year: the first 19 remote templates appeared on Nuclei main during 2026, while
@@ -111,7 +111,7 @@ key, so `custom_cve_list` selects exactly one CVE even for shared plugin slugs.
 | CVE-2026-65555 | `uncanny-learndash-toolkit` | `<= 3.8.2` | Critical | Advertised readme release | [CVEProject CNA record](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/65xxx/CVE-2026-65555.json) | — (NVD/advisory discovery) |
 | CVE-2026-100109 | `ultimate-security-for-woocommerce` | `>= 1.0.10 and <= 1.0.16` | Critical | Advertised readme release | [WPScan CNA](https://wpscan.com/vulnerability/b4d26eb3-ab32-456e-9f69-9ab300fdf44c/) | — (NVD/advisory discovery) |
 | CVE-2026-126756 | `listdom` | `<= 6.4.0` | Critical | Advertised readme release | [Wordfence CNA](https://www.cve.org/CVERecord?id=CVE-2026-126756) | — (NVD/advisory discovery) |
-| CVE-2026-130636 | `infocob-crm-forms` | `<= 2.7.0` | Critical | Advertised readme release | [Wordfence CNA](https://nvd.nist.gov/vuln/detail/CVE-2026-130636) | — (NVD/advisory discovery) |
+| CVE-2026-130636 | `infocob-crm-forms` | `<= 2.7.0` | Critical | Advertised readme release | [Wordfence CNA](https://www.cve.org/CVERecord?id=CVE-2026-130636) | — (NVD/advisory discovery) |
 
 CNA severity is retained except CVE-2024-5333 and CVE-2025-12841, whose Medium
 5.3 ratings come from CISA ADP enrichment in their CVE records. Meta Box
