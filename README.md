@@ -31,13 +31,13 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 718 |
+| CVEs checked automatically during an `oxo` scan | 727 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **803** |
+| **Unique CVEs covered** | **812** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 5 |
 
-_Coverage snapshot: 9 December 2026._
+_Coverage snapshot: 10 December 2026._
 
 Counts deduplicate CVE IDs from the registered remote detectors and inventory
 assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
@@ -49,7 +49,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (718 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (727 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -207,15 +207,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 718 remote checks with the 85 inventory-only assessments:
-**803 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 727 remote checks with the 85 inventory-only assessments:
+**812 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 421 | 63 | 484 |
+| 2026 | 430 | 63 | 493 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -230,9 +230,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **718** | **85** | **803** |
+| **Total** | **727** | **85** | **812** |
 
-<details><summary><b>2026 — 484 CVEs</b></summary>
+<details><summary><b>2026 — 493 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -499,6 +499,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-82078](agent/exploits/cve_2026_82078.py) | PaperCut NG/MF CVE-2026-82078 | Remote |
 | [CVE-2026-82329](agent/exploits/cve_2026_82329.py) | JFrog Artifactory blank join-key authentication bypass (CVE-2026-82329) | Remote |
 | [CVE-2026-82489](agent/exploits/cve_2026_82489.py) | openIMIS ReportBro preview unauthenticated arbitrary file read | Remote |
+| [CVE-2026-83804](agent/exploits/cve_2026_83804.py) | [MagnusBilling call0800Web CRLF call-file injection](docs/cve-2026-83804.md) | Remote |
 | [CVE-2026-84411](agent/exploits/cve_2026_84411.py) | RouterOS web-management CVE-2026-84411 | Offline inventory |
 | [CVE-2026-85595](agent/exploits/cve_2026_85595.py) | Traefik CVE-2026-85595 digestAuth bypass | Remote |
 | [CVE-2026-85706](agent/exploits/cve_2026_85706.py) | GitLab unauthenticated arbitrary file read (CVE-2026-85706) | Remote |
@@ -532,6 +533,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-102894](agent/exploits/cve_2026_102894.py) | GPUStack CVE-2026-102894 unauthenticated SAML callback account takeover | Remote |
 | [CVE-2026-102895](agent/exploits/cve_2026_102895.py) | GPUStack CVE-2026-102895 unauthenticated administrator bypass | Remote |
 | [CVE-2026-103956](agent/exploits/cve_2026_103956.py) | Loom CVE-2026-103956 authentication bypass | Remote |
+| [CVE-2026-104071](agent/exploits/cve_2026_104071.py) | [SPIP ACS plugin unauthenticated PHP file inclusion via the wrap action](docs/cve-2026-104071.md) | Remote |
 | [CVE-2026-104203](agent/exploits/cve_2026_104203.py) | Traccar CVE-2026-104203 media authentication bypass via semicolon path parameter | Remote |
 | [CVE-2026-104608](agent/exploits/cve_2026_104608.py) | GitHub Enterprise Server CVE-2026-104608 (babeld use-after-free RCE) and CVE-2026-110288 (ChatOps CSRF); exploitability unconfirmed | Remote |
 | [CVE-2026-104935](agent/exploits/cve_2026_104935.py) | Ivanti Connect Secure CVE-2026-104935 | Remote |
@@ -597,6 +599,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-123910](agent/exploits/cve_2026_123910.py) | [VMware ESXi I/O filter service CVE-2026-123910/123911 POTENTIAL EXPOSURE](docs/cve-2026-123910.md) | Remote |
 | [CVE-2026-123911](agent/exploits/cve_2026_123910.py) | [VMware ESXi I/O filter service CVE-2026-123910/123911 POTENTIAL EXPOSURE](docs/cve-2026-123910.md) | Remote |
 | [CVE-2026-124002](agent/exploits/cve_2026_124002.py) | Copeland/Dixell XWEB EVO pre-authentication OS command injection (CVE-2026-124002) | Remote |
+| [CVE-2026-125057](agent/exploits/cve_2026_125057.py) | [Material Dashboard unauthenticated avatar path traversal](docs/cve-2026-125057.md) | Remote |
 | [CVE-2026-125331](agent/exploits/cve_2026_125331.py) | HarnessRouter console internal-key relay authorization bypass (CVE-2026-125331) | Remote |
 | [CVE-2026-125370](agent/exploits/cve_2026_125370.py) | Kubero public fallback JWT secret authentication bypass (CVE-2026-125370) | Remote |
 | [CVE-2026-125615](agent/exploits/cve_2026_125615.py) | [Movable Type installation wizard still processes configuration after installation](docs/cve-2026-125615.md) | Remote |
@@ -622,6 +625,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-129968](agent/exploits/cve_2026_129968.py) | [LiteSpeed Cache for PrestaShop unauthenticated Smarty template evaluation](docs/cve-2026-129968.md) | Remote |
 | [CVE-2026-130081](agent/exploits/cve_2026_130081.py) | B3log Solo unauthenticated article view-password disclosure (CVE-2026-130081) | Remote |
 | [CVE-2026-130591](agent/exploits/cve_2026_130591.py) | [53AIHub unauthenticated file preview and file-version content access](docs/cve-2026-130591.md) | Remote |
+| [CVE-2026-130636](agent/exploits/wordpress_readme_2026.py) | [Infocob CRM Forms unauthenticated arbitrary file upload (advertised-release exposure)](docs/wordpress-2026-exposure.md) | Remote |
 | [CVE-2026-130841](agent/exploits/cve_2026_130841.py) | [ioBroker.lovelace unauthenticated static-route path traversal](docs/iobroker-lovelace-2026-130841.md) | Remote |
 | [CVE-2026-130860](agent/exploits/cve_2026_130860.py) | Flagr default basic-auth whitelist exposes the flag-management write API (CVE-2026-130860) | Remote |
 | [CVE-2026-130867](agent/exploits/cve_2026_130867.py) | [GreaterWMS static route serves files outside the public asset directory to unauthenticated requesters](docs/greaterwms-2026-130867.md) | Remote + inventory |
@@ -661,6 +665,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-137330](agent/exploits/cve_2026_137330.py) | [vBulletin contententry_editor PHP object injection RCE](docs/cve-2026-137330.md) | Remote |
 | [CVE-2026-137497](agent/exploits/cve_2026_137497.py) | [Budibase public settings endpoint discloses LiteLLM credentials](docs/cve-2026-137497.md) | Remote |
 | [CVE-2026-137826](agent/exploits/cve_2026_137826.py) | [Lookyloo unauthenticated remote-capture pull server-side request forgery](docs/cve-2026-137826.md) | Remote |
+| [CVE-2026-137827](agent/exploits/cve_2026_137827.py) | [Apache HTTP Server mod_http2 host-name lookup race (potential exposure)](docs/cve-2026-137827.md) | Remote |
 | [CVE-2026-137953](agent/exploits/cve_2026_137953.py) | [DeepResearch agent API accessible without authentication](docs/cve-2026-137953.md) | Remote |
 | [CVE-2026-137955](agent/exploits/cve_2026_137955.py) | [PlantUML Server unauthenticated local file access through @startdot](docs/cve-2026-137955.md) | Remote |
 | [CVE-2026-138026](agent/exploits/cve_2026_138026.py) | [Crypto APIs MCP servers unauthenticated Streamable HTTP transport](docs/cve-2026-138026.md) | Remote |
@@ -721,6 +726,10 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-145825](agent/exploits/cve_2026_145825.py) | [Memphis default root password](docs/cve-2026-145825.md) | Remote |
 | [CVE-2026-146405](agent/exploits/cve_2026_146405.py) | [Local Operator unauthenticated agent-edit workspace confinement bypass](docs/cve-2026-146405.md) | Remote |
 | [CVE-2026-147579](agent/exploits/cve_2026_147579.py) | [AIO Sandbox gateway authentication bypass via a static-file query suffix](docs/cve-2026-147579.md) | Remote |
+| [CVE-2026-142748](agent/exploits/cve_2026_142748.py) | [NemesIIS IIS/ASP.NET pre-authentication RCE, confirmed by marker-only VB injection](docs/cve-2026-142748.md) | Remote |
+| [CVE-2026-149068](agent/exploits/cve_2026_149068.py) | [Algernon dot-prefixed Host header document-root escape](docs/cve-2026-149068.md) | Remote |
+| [CVE-2026-112196](agent/exploits/cve_2026_112196.py) | [ISC Stork unauthenticated SSE event stream disclosure](docs/cve-2026-112196.md) | Remote |
+| [CVE-2026-147791](agent/exploits/cve_2026_147791.py) | [OpenL Studio unauthenticated table-editor EL injection](docs/cve-2026-147791.md) | Remote |
 
 </details>
 
