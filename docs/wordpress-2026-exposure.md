@@ -1,8 +1,8 @@
 # WordPress plugin potential exposure checks added in the 2026 gap batch
 
-Verified 2026-11-05, extended 2026-11-06, 2026-12-02 and 2026-12-10. This batch adds **23 independent remote
-CVE checks across 20 plugin slugs**, plus **one owner-inventory-only Avada
-Builder assessment** (21 slugs and 24 CVEs total). The CVE year is not the batch
+Verified 2026-11-05, extended 2026-11-06, 2026-12-02 and 2026-12-10. This batch adds **24 independent remote
+CVE checks across 21 plugin slugs**, plus **one owner-inventory-only Avada
+Builder assessment** (22 slugs and 25 CVEs total). The CVE year is not the batch
 year: the first 19 remote templates appeared on Nuclei main during 2026, while
 the 2026-11-06 extension (CVE-2026-119481, CVE-2026-65555 and CVE-2026-100109)
 was selected from the 2026-11-04T01:20Z–2026-11-06T01:20Z NVD window and the
@@ -171,7 +171,8 @@ Its minimum WordPress role is unresolved.
 - **Infocob CRM Forms CVE-2026-130636:** the Wordfence CNA describes
   unauthenticated arbitrary file upload through **2.7.0**, fixed in **2.7.1**
   (CWE-434, CVSS 3.1 9.8). The check reports only the advertised readme release;
-  it never uploads a file or calls the form/retry endpoint. Actual code
+  it never uploads a file or invokes the vulnerable submission handler that
+  reaches `SubmissionLog::persistOneFile`. Actual code
   execution additionally depends on a reachable upload path, a served upload
   directory and web-server execution (the plugin's Apache `.htaccess` deny rule
   is ineffective on nginx, IIS or Apache with `AllowOverride None`).
