@@ -599,6 +599,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-123910](agent/exploits/cve_2026_123910.py) | [VMware ESXi I/O filter service CVE-2026-123910/123911 POTENTIAL EXPOSURE](docs/cve-2026-123910.md) | Remote |
 | [CVE-2026-123911](agent/exploits/cve_2026_123910.py) | [VMware ESXi I/O filter service CVE-2026-123910/123911 POTENTIAL EXPOSURE](docs/cve-2026-123910.md) | Remote |
 | [CVE-2026-124002](agent/exploits/cve_2026_124002.py) | Copeland/Dixell XWEB EVO pre-authentication OS command injection (CVE-2026-124002) | Remote |
+| [CVE-2026-125057](agent/exploits/cve_2026_125057.py) | [Material Dashboard unauthenticated avatar path traversal](docs/cve-2026-125057.md) | Remote |
 | [CVE-2026-125331](agent/exploits/cve_2026_125331.py) | HarnessRouter console internal-key relay authorization bypass (CVE-2026-125331) | Remote |
 | [CVE-2026-125370](agent/exploits/cve_2026_125370.py) | Kubero public fallback JWT secret authentication bypass (CVE-2026-125370) | Remote |
 | [CVE-2026-125615](agent/exploits/cve_2026_125615.py) | [Movable Type installation wizard still processes configuration after installation](docs/cve-2026-125615.md) | Remote |
