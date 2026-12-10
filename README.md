@@ -31,9 +31,9 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 731 |
+| CVEs checked automatically during an `oxo` scan | 735 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **816** |
+| **Unique CVEs covered** | **820** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 5 |
 
@@ -49,7 +49,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (731 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (735 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -215,7 +215,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 434 | 63 | 497 |
+| 2026 | 438 | 63 | 501 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -230,12 +230,16 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **731** | **85** | **816** |
+| **Total** | **735** | **85** | **820** |
 
-<details><summary><b>2026 — 497 CVEs</b></summary>
+<details><summary><b>2026 — 501 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-118158](agent/exploits/cve_2026_118158.py) | [Exchange Server Subscription Edition use-after-free RCE (potential exposure)](docs/cve-2026-118158.md) | Remote |
+| [CVE-2026-132575](agent/exploits/cve_2026_118158.py) | [Exchange Server Subscription Edition use-after-free RCE (potential exposure)](docs/cve-2026-118158.md) | Remote |
+| [CVE-2026-130196](agent/exploits/cve_2026_130196.py) | [SharePoint Server Subscription Edition deserialization RCE (potential exposure)](docs/cve-2026-130196.md) | Remote |
+| [CVE-2026-136562](agent/exploits/cve_2026_130196.py) | [SharePoint Server Subscription Edition heap overflow RCE (potential exposure)](docs/cve-2026-130196.md) | Remote |
 | [CVE-2026-133538](agent/exploits/cve_2026_133538.py) | [Komodo Core default JWT secret token forgery](docs/cve-2026-133538.md) | Remote |
 | [CVE-2026-62970](agent/exploits/cve_2026_62970.py) | Nextcloud MCP Server user-management Basic-auth bypass | Remote |
 | [CVE-2026-0263](agent/exploits/cve_2026_0263.py) | PAN-OS IKEv2 CVE-2026-0263 | Offline inventory |
