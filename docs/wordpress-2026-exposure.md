@@ -1,13 +1,14 @@
 # WordPress plugin potential exposure checks added in the 2026 gap batch
 
-Verified 2026-11-05, extended 2026-11-06. This batch adds **23 independent remote
-CVE checks across 20 plugin slugs**, plus **one owner-inventory-only Avada
-Builder assessment** (21 slugs and 24 CVEs total). The CVE year is not the batch
+Verified 2026-11-05, extended 2026-11-06, 2026-12-02 and 2026-12-10. This batch adds **24 independent remote
+CVE checks across 21 plugin slugs**, plus **one owner-inventory-only Avada
+Builder assessment** (22 slugs and 25 CVEs total). The CVE year is not the batch
 year: the first 19 remote templates appeared on Nuclei main during 2026, while
 the 2026-11-06 extension (CVE-2026-119481, CVE-2026-65555 and CVE-2026-100109)
 was selected from the 2026-11-04T01:20Z–2026-11-06T01:20Z NVD window and the
 Patchstack, CVEProject and WPScan CNA records. The 2026-12-02 extension adds
-CVE-2026-126756 (Listdom) from the Wordfence CNA record. Nuclei established
+CVE-2026-126756 (Listdom) and CVE-2026-130636 (Infocob CRM Forms) from the
+Wordfence CNA records. Nuclei established
 candidate scope only for the first batch; the primary advisory and vendor
 readmes establish every policy.
 
@@ -110,6 +111,7 @@ key, so `custom_cve_list` selects exactly one CVE even for shared plugin slugs.
 | CVE-2026-65555 | `uncanny-learndash-toolkit` | `<= 3.8.2` | Critical | Advertised readme release | [CVEProject CNA record](https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2026/65xxx/CVE-2026-65555.json) | — (NVD/advisory discovery) |
 | CVE-2026-100109 | `ultimate-security-for-woocommerce` | `>= 1.0.10 and <= 1.0.16` | Critical | Advertised readme release | [WPScan CNA](https://wpscan.com/vulnerability/b4d26eb3-ab32-456e-9f69-9ab300fdf44c/) | — (NVD/advisory discovery) |
 | CVE-2026-126756 | `listdom` | `<= 6.4.0` | Critical | Advertised readme release | [Wordfence CNA](https://www.cve.org/CVERecord?id=CVE-2026-126756) | — (NVD/advisory discovery) |
+| CVE-2026-130636 | `infocob-crm-forms` | `<= 2.7.0` | Critical | Advertised readme release | [Wordfence CNA](https://www.cve.org/CVERecord?id=CVE-2026-130636) | — (NVD/advisory discovery) |
 
 CNA severity is retained except CVE-2024-5333 and CVE-2025-12841, whose Medium
 5.3 ratings come from CISA ADP enrichment in their CVE records. Meta Box
@@ -166,6 +168,14 @@ Its minimum WordPress role is unresolved.
   serialized gadget chain in `post_content`; none of those are probed. The check
   reports only the advertised readme release and never calls `lsd_ajax_search`,
   registers an account, uploads a file or sends a serialized payload.
+- **Infocob CRM Forms CVE-2026-130636:** the Wordfence CNA describes
+  unauthenticated arbitrary file upload through **2.7.0**, fixed in **2.7.1**
+  (CWE-434, CVSS 3.1 9.8). The check reports only the advertised readme release;
+  it never uploads a file or invokes the vulnerable submission handler that
+  reaches `SubmissionLog::persistOneFile`. Actual code
+  execution additionally depends on a reachable upload path, a served upload
+  directory and web-server execution (the plugin's Apache `.htaccess` deny rule
+  is ineffective on nginx, IIS or Apache with `AllowOverride None`).
 - Data/configuration prerequisites remain unknown: password-protected Events
   Calendar events; SureForms notification metadata; WPBookit customer records;
   Bookit payment options; WooCommerce document/template processing; GEO my WP
@@ -239,6 +249,7 @@ is [Nuclei fef763cd6e1da264eca8668741edef52faa743f6](https://github.com/projectd
 - **CVE-2026-65555 / `uncanny-learndash-toolkit`:** [trunk](https://plugins.svn.wordpress.org/uncanny-learndash-toolkit/trunk/readme.txt); [tags/3.8.2](https://plugins.svn.wordpress.org/uncanny-learndash-toolkit/tags/3.8.2/readme.txt).
 - **CVE-2026-100109 / `ultimate-security-for-woocommerce`:** [trunk](https://plugins.svn.wordpress.org/ultimate-security-for-woocommerce/trunk/readme.txt); [tags/1.0.16](https://plugins.svn.wordpress.org/ultimate-security-for-woocommerce/tags/1.0.16/readme.txt); [tags/1.0.10](https://plugins.svn.wordpress.org/ultimate-security-for-woocommerce/tags/1.0.10/readme.txt).
 - **CVE-2026-126756 / `listdom`:** [trunk](https://plugins.svn.wordpress.org/listdom/trunk/readme.txt); [tags/6.4.0](https://plugins.svn.wordpress.org/listdom/tags/6.4.0/readme.txt).
+- **CVE-2026-130636 / `infocob-crm-forms`:** [trunk](https://plugins.svn.wordpress.org/infocob-crm-forms/trunk/readme.txt); [tags/2.7.0](https://plugins.svn.wordpress.org/infocob-crm-forms/tags/2.7.0/readme.txt); [changeset 3810990](https://plugins.trac.wordpress.org/changeset/3810990/infocob-crm-forms/trunk/admin/classes/SubmissionLog.php).
 
 ## Deferred candidates
 
