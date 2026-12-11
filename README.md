@@ -31,13 +31,13 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 735 |
+| CVEs checked automatically during an `oxo` scan | 736 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **820** |
+| **Unique CVEs covered** | **821** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 5 |
 
-_Coverage snapshot: 10 December 2026._
+_Coverage snapshot: 11 December 2026._
 
 Counts deduplicate CVE IDs from the registered remote detectors and inventory
 assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
@@ -49,7 +49,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (735 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (736 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -207,15 +207,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 731 remote checks with the 85 inventory-only assessments:
-**816 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 736 remote checks with the 85 inventory-only assessments:
+**821 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 438 | 63 | 501 |
+| 2026 | 439 | 63 | 502 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -230,9 +230,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **735** | **85** | **820** |
+| **Total** | **736** | **85** | **821** |
 
-<details><summary><b>2026 — 501 CVEs</b></summary>
+<details><summary><b>2026 — 502 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -733,6 +733,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-146405](agent/exploits/cve_2026_146405.py) | [Local Operator unauthenticated agent-edit workspace confinement bypass](docs/cve-2026-146405.md) | Remote |
 | [CVE-2026-147579](agent/exploits/cve_2026_147579.py) | [AIO Sandbox gateway authentication bypass via a static-file query suffix](docs/cve-2026-147579.md) | Remote |
 | [CVE-2026-142748](agent/exploits/cve_2026_142748.py) | [NemesIIS IIS/ASP.NET pre-authentication RCE, confirmed by marker-only VB injection](docs/cve-2026-142748.md) | Remote |
+| [CVE-2026-145783](agent/exploits/cve_2026_145783.py) | [pgAdmin 4 Kerberos login accepts a non-Negotiate Authorization scheme](docs/cve-2026-145783.md) | Remote |
 | [CVE-2026-149068](agent/exploits/cve_2026_149068.py) | [Algernon dot-prefixed Host header document-root escape](docs/cve-2026-149068.md) | Remote |
 | [CVE-2026-112196](agent/exploits/cve_2026_112196.py) | [ISC Stork unauthenticated SSE event stream disclosure](docs/cve-2026-112196.md) | Remote |
 | [CVE-2026-147791](agent/exploits/cve_2026_147791.py) | [OpenL Studio unauthenticated table-editor EL injection](docs/cve-2026-147791.md) | Remote |
