@@ -29,3 +29,31 @@ Any other status, including other 3xx codes, is returned as the final response.
   - a cross-host redirect reported on the final host;
   - a third redirect returning no finding;
   - a missing `Location` returning no finding.
+
+### Version and banner readers
+
+A redirect is not evidence that a product or version is absent. A fingerprint
+detection that reads a product release from a response header (`Server`,
+`X-Powered-By`, `MicrosoftSharePointTeamServices`, `X-OWA-Version`, ...) must
+read that header from the final serving response, never treat the redirect
+itself as "no banner".
+
+- Call the shared reader with `follow_redirects=True`; keep the non-following
+  default only for callers where the redirect itself is the signal.
+- Return `None` on `response.is_redirect` only when the redirect is the signal.
+  For a banner reader this silently discards every host that canonicalises
+  `https://host/` to another path, hostname or scheme. That is a
+  false-negative bug: CVE-2026-137827 was missed on
+  `rexel-energysolutions.at` and `schaecke-energysolutions.at` because the
+  reader returned `None` on a `301` whose `Server` header already carried
+  `Apache/2.4.71`.
+- Build the finding with `defensive_http.target_from_url(banner.origin)` so the
+  asset is the origin that served the evidence, and name both origins in the
+  technical detail.
+- When the prerequisite is TLS-only (TLS ALPN for nginx or mod_ssl), reject a
+  cleartext serving origin explicitly and comment why. When a cleartext hop
+  still counts (`Upgrade: h2c` for mod_http2), accept it only when the header
+  is present.
+- Every banner reader that starts following redirects needs the cross-host
+  redirect test above, plus a test that a redirect to a host without the
+  expected header produces no finding.
