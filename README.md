@@ -31,9 +31,9 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 737 |
+| CVEs checked automatically during an `oxo` scan | 740 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **822** |
+| **Unique CVEs covered** | **825** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 5 |
 
@@ -49,7 +49,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (737 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (740 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -207,15 +207,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 737 remote checks with the 85 inventory-only assessments:
-**822 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 740 remote checks with the 85 inventory-only assessments:
+**825 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 440 | 63 | 503 |
+| 2026 | 443 | 63 | 506 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -230,9 +230,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **737** | **85** | **822** |
+| **Total** | **740** | **85** | **825** |
 
-<details><summary><b>2026 — 503 CVEs</b></summary>
+<details><summary><b>2026 — 506 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
