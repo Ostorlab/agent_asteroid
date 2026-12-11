@@ -88,7 +88,26 @@ class VulnerabilityMetadata:
         return refs
 
 
-class SSLAdapter(requests.adapters.HTTPAdapter):
+class _CloseConnectionAdapter(requests.adapters.HTTPAdapter):
+    """Adapter that asks every connection to close after its response.
+
+    The exploit sessions live for the whole process, and several code paths
+    send requests that bypass the session header merge (``session.send`` with a
+    self-prepared request, and direct ``session.get_adapter(url).send(...)``
+    calls, as in ``defensive_http.send_anonymous`` and about twenty exploits),
+    so the ``Connection: close`` on the session headers never reaches those
+    requests and every distinct host keeps one idle keep-alive socket in the
+    never-closed session's adapter pool forever. The adapter is the one point
+    every request the session sends must pass through, so forcing the header
+    here closes each response's socket whatever path prepared the request.
+    """
+
+    def add_headers(self, request: requests.PreparedRequest, **kwargs: Any) -> None:
+        request.headers["Connection"] = "close"
+        super().add_headers(request, **kwargs)
+
+
+class SSLAdapter(_CloseConnectionAdapter):
     def init_poolmanager(
         self, connections: int, maxsize: int, block: bool = False, **pool_kwargs: Any
     ) -> None:
@@ -119,11 +138,15 @@ class HttpSession(cloudscraper.CloudScraper):  # type:ignore[no-any-unimported,m
         super().__init__()
         self.max_redirects = MAX_REDIRECTS
         self.verify = False
+        # Both schemes use adapters that force ``Connection: close`` on every
+        # request they send. The header is set here for requests that go
+        # through the session header merge, and on the adapter for the paths
+        # that bypass it (``session.send`` with a self-prepared request and
+        # direct ``session.get_adapter(url).send(...)`` calls), so no response
+        # keeps an idle keep-alive socket in the never-closed, process-lifetime
+        # exploit session's pool.
+        self.mount("http://", _CloseConnectionAdapter())
         self.mount("https://", SSLAdapter())
-        # Request each connection be closed after the response instead of keeping
-        # it alive in the pool: the exploit sessions live for the whole process,
-        # and every distinct host one of them contacts would otherwise hold an
-        # idle keep-alive socket open forever, exhausting the file descriptors.
         self.headers["Connection"] = "close"
 
 
