@@ -7,6 +7,7 @@ from collections.abc import Generator
 from typing import Self
 
 import pytest
+import requests
 from ostorlab.agent.mixins import agent_report_vulnerability_mixin
 
 from agent import definitions
@@ -120,6 +121,59 @@ def testHttpSession_whenContactingManyHosts_doesNotLeakFileDescriptors(
 
     # A handful of transient sockets (e.g. the server listeners) can show up; anything
     # near session_count * host_count means the keep-alive sockets were retained.
+    assert held < session_count
+
+
+def testHttpSession_whenRequestBypassesHeaderMerge_doesNotLeakFileDescriptors(
+    keep_alive_servers: list[_KeepAliveServer],
+) -> None:
+    """Requests sent outside the session header merge must still release sockets.
+
+    Regression for the residual os-43286 leak that kept recording after PR #678
+    and #721: requests prepared with ``requests.Request(...).prepare()`` and sent
+    through ``session.send`` or ``session.get_adapter(url).send(...)`` bypass the
+    session header merge, so the ``Connection: close`` on ``HttpSession.headers``
+    never reaches the wire, and every distinct host keeps one idle keep-alive
+    socket in the never-closed process-lifetime session's adapter pool forever.
+    The adapters mounted by ``HttpSession`` now force the header on every
+    request they send, whatever path prepared it.
+    """
+    if os.path.exists("/proc/self/fd") is False:
+        pytest.skip("open-fd counting needs /proc/self/fd")
+
+    session_count = 40
+    baseline = _open_socket_fd_count()
+    sessions: list[definitions.HttpSession] = []
+    try:
+        for _ in range(session_count):
+            session = definitions.HttpSession()
+            sessions.append(session)
+            for server in keep_alive_servers:
+                url = f"http://127.0.0.1:{server.port}/"
+                # ``send_anonymous`` (defensive_http) hands the adapter a request
+                # it prepared itself; ``session.send`` and a direct adapter send
+                # are the other bypass paths (e.g. cve_2024_9634, cve_2014_0780,
+                # aio_sandbox_gateway). All must carry ``Connection: close``.
+                prepared = requests.Request("GET", url).prepare()
+                with session.send(prepared, timeout=5):
+                    pass
+                adapter_prepared = requests.Request("GET", url).prepare()
+                response = session.get_adapter(url).send(
+                    adapter_prepared,
+                    timeout=5,
+                    stream=True,
+                    verify=False,
+                    cert=None,
+                )
+                list(response.iter_content(chunk_size=8192))
+                response.close()
+        # The exploit sessions are never closed in the agent, so count while they
+        # are still alive: that is where the keep-alive sockets would be retained.
+        held = _open_socket_fd_count() - baseline
+    finally:
+        for session in sessions:
+            session.close()
+
     assert held < session_count
 
 
