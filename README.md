@@ -237,6 +237,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-149710](agent/exploits/cve_2026_149710.py) | [XWiki Platform guest remote code execution via the EditTranslations panel](docs/cve-2026-149710.md) | Remote |
+| [CVE-2026-149799](agent/exploits/cve_2026_149799.py) | [XX-Net web control unauthenticated path traversal](docs/cve-2026-149799.md) | Remote |
 | [CVE-2026-118158](agent/exploits/cve_2026_118158.py) | [Exchange Server Subscription Edition use-after-free RCE (potential exposure)](docs/cve-2026-118158.md) | Remote |
 | [CVE-2026-132575](agent/exploits/cve_2026_118158.py) | [Exchange Server Subscription Edition use-after-free RCE (potential exposure)](docs/cve-2026-118158.md) | Remote |
 | [CVE-2026-130196](agent/exploits/cve_2026_130196.py) | [SharePoint Server Subscription Edition deserialization RCE (potential exposure)](docs/cve-2026-130196.md) | Remote |
