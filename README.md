@@ -740,6 +740,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-112196](agent/exploits/cve_2026_112196.py) | [ISC Stork unauthenticated SSE event stream disclosure](docs/cve-2026-112196.md) | Remote |
 | [CVE-2026-147791](agent/exploits/cve_2026_147791.py) | [OpenL Studio unauthenticated table-editor EL injection](docs/cve-2026-147791.md) | Remote |
 | [CVE-2026-149209](agent/exploits/cve_2026_149209.py) | [KiwiFS /raw file route bypasses configured authentication](docs/cve-2026-149209.md) | Remote |
+| [CVE-2026-149771](agent/exploits/cve_2026_149771.py) | [OpenNMS Hawtio console accepts anonymous JMX access](docs/cve-2026-149771.md) | Remote |
 
 </details>
 
