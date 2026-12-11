@@ -207,8 +207,8 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 731 remote checks with the 85 inventory-only assessments:
-**816 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 736 remote checks with the 85 inventory-only assessments:
+**821 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
@@ -230,9 +230,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **735** | **85** | **820** |
+| **Total** | **736** | **85** | **821** |
 
-<details><summary><b>2026 — 501 CVEs</b></summary>
+<details><summary><b>2026 — 502 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
