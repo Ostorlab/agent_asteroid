@@ -31,7 +31,7 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 742 |
+| CVEs checked automatically during an `oxo` scan | 743 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
 | **Unique CVEs covered** | **828** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
@@ -49,7 +49,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (742 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (743 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
