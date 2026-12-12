@@ -31,9 +31,9 @@ Only anonymous GETs are sent. The finding confirms predicate injection and a row
 
 The vulnerable side is a **real MapServer 8.4.0** CGI binary from the Debian `cgi-mapserver` package, built with `SUPPORTS=OGCAPI_SERVER` and backed by a local PostgreSQL 17 + PostGIS 3.5 table. Against it, the random id returned `404 NotFound`, the true predicate returned `200` with a GeoJSON feature, and the false predicate returned `404`; the detector reported one CRITICAL finding. The vulnerable SQL trace was `... WHERE ("id" ~ 'zzz' OR 1=1 OR '1'='1') ...`.
 
-The fixed side is a protocol-faithful shim over the same real binary that doubles single quotes in the item id before invoking MapServer, reproducing the 8.6.7 escaping. Against it the true predicate stayed a literal, `404` was returned and the detector emitted nothing. The full 8.6.7 build was not available in the sandbox, so the fixed side is **mock-validated** and real-8.6.7 validation remains pending.
+The fixed side is a protocol-faithful shim over the same real binary that doubles single quotes in the item id before invoking MapServer, reproducing the 8.6.7 escaping. Against it, the true predicate stayed a literal: the endpoint returned `404` and the detector emitted nothing. The full 8.6.7 build was not available in the sandbox, so the fixed side is **mock-validated** and real-8.6.7 validation remains pending.
 
-The packaged test suite adds a Python OGC API fixture for the vulnerable, fixed, lookalike, catch-all and proxied-document cases:
+The packaged test suite adds Python OGC API fixtures for six curated scenarios — vulnerable, fixed, lookalike, catch-all, proxied-document and non-OGC-API-path — plus accept/check, `_is_feature` and truncated-feature unit tests (15 tests total):
 
 ```sh
 python -m pytest tests/exploits/mapserver_ogcapi_sqli_test.py
@@ -43,7 +43,7 @@ Conclusive on the curated cases: **TP 2 / TN 4 / FP 0 / FN 0 / inconclusive 0**.
 
 ## What are the detection limitations?
 
-- A deployment that proxies the OGC API document and renames the CGI binary so neither `mapserv`/`mapserver` appears in the document nor the CGI error page is reachable is not attributed.
+- A deployment that proxies the OGC API document and renames the CGI binary — so the document names neither `mapserv` nor `mapserver` and the CGI error page is unreachable — is not attributed.
 - A layer with a mapfile `FILTER` does not take the vulnerable branch and is not reported.
 - The MSSQL `PropertyIsLike` path (GHSA-5w5w-2385-fggq) and the classic `mode=itemquery` path are not exercised; this detector covers the OGC API Features path.
 - A reverse proxy that blocks `items/` or validates feature ids hides the probe.
