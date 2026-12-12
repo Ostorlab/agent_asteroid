@@ -4,13 +4,17 @@
 
 ## Which versions are affected?
 
-Affected builds are MapServer 8.0 through 8.6.6 with OGC API Features enabled. The layer must be an OGR layer whose data source dialect is PostgreSQL/PostGIS, SpatiaLite or GeoPackage, and the layer must not define a mapfile `FILTER`. The fix is in **MapServer 8.6.7**, which escapes the filter item and string in `src/mapogr.cpp`, `src/mapmssql2008.c` and `src/maporaclespatial.c`.
+Affected builds are MapServer 8.0 through 8.6.6 with OGC API Features enabled. The layer must be an OGR layer whose data source dialect is PostgreSQL/PostGIS, SpatiaLite or GeoPackage, and the layer must not define a mapfile `FILTER`. The fix is in **MapServer 8.6.7**.
 
-The same 8.6.7 release fixes the MSSQL `PropertyIsLike` literal SQL injection ([GHSA-5w5w-2385-fggq](https://github.com/MapServer/MapServer/security/advisories/GHSA-5w5w-2385-fggq)), the `mode=itemquery` path and several high and medium issues. The MSSQL check is not exercised by this detector; the OGC API path is.
+The same 8.6.7 release fixes the MSSQL `PropertyIsLike` literal SQL injection ([GHSA-5w5w-2385-fggq](https://github.com/MapServer/MapServer/security/advisories/GHSA-5w5w-2385-fggq)), the `mode=itemquery` path, and the other fixes listed in the [8.6.7 release notes](https://github.com/MapServer/MapServer/releases/tag/rel-8-6-7). The MSSQL check is not exercised by this detector; the OGC API path is.
 
 ## How does the injection work?
 
-`src/mapogcapi.cpp` copies the matched `featureId` path value into `filter.string` and sets `filter.type` to `MS_STRING`. When the layer has no mapfile `FILTER`, `src/mapogr.cpp` builds a native SQL predicate by wrapping the layer's feature-id column and the request value in quotes and concatenating them. A value such as `zzz' OR 1=1 OR '1'='1` closes the literal and adds a predicate that is true for every row, so the single-item endpoint returns a feature that the requested id does not name. The 8.6.7 fix doubles quotes and backslashes before the literal is embedded, so the same value stays a string and returns no feature.
+`src/mapogcapi.cpp` copies the matched `featureId` path value into `filter.string` and sets `filter.type` to `MS_STRING`. When the layer has no mapfile `FILTER`, `src/mapogr.cpp` builds a native SQL predicate by wrapping the layer's feature-id column and the request value in quotes and concatenating them. A value such as `zzz' OR 1=1 OR '1'='1` closes the literal and adds a predicate that is true for every row, so the single-item endpoint returns a feature that the requested id does not name.
+
+## How does the 8.6.7 fix work?
+
+MapServer 8.6.7 escapes the filter item and string in `src/mapogr.cpp`, `src/mapmssql2008.c` and `src/maporaclespatial.c`. It doubles quotes and backslashes before the value is embedded in the literal, so the same `zzz' OR 1=1 OR '1'='1` value stays a string and returns no feature.
 
 ## How does the detector verify the exposure?
 
@@ -47,6 +51,10 @@ Conclusive on the curated cases: **TP 2 / TN 4 / FP 0 / FN 0 / inconclusive 0**.
 - A server that returns a feature for any id (catch-all) is rejected, even if it is otherwise affected.
 - Network errors, timeouts, oversized bodies and malformed JSON are inconclusive.
 
+## Why is there a MapServer fingerprint?
+
+The MapServer CGI error page is a landing marker, so the companion WhatWeb plugin `plugins/mapserver.rb` identifies the product from `<TITLE>MapServer Message</TITLE>`, `msCGILoadMap()` or `loadParams()`. It was validated with WhatWeb 0.5.5 against the real 8.4.0 CGI and the public 8.6.7 demo; `example.com` and the OGC API JSON landing did not match. Version extraction is a gap: the error page does not advertise the release, and the OGC API document's `info.version` is the OGC API version, not MapServer's. The detector reads the OGC API endpoint itself, so the finding does not depend on the fingerprint.
+
 ## Run the check
 
 ```shell
@@ -55,10 +63,6 @@ oxo scan run --install --agent agent/ostorlab/asteroid \
 ```
 
 This detector has no CVE id, so it runs in a normal scan when the scanned path names a MapServer OGC API endpoint. The README's [Run selected CVEs](../README.md#run-selected-cves) section covers the general syntax.
-
-## Why is there a MapServer fingerprint?
-
-The MapServer CGI error page is a landing marker, so the companion WhatWeb plugin `plugins/mapserver.rb` identifies the product from `<TITLE>MapServer Message</TITLE>`, `msCGILoadMap()` or `loadParams()`. It was validated with WhatWeb 0.5.5 against the real 8.4.0 CGI and the public 8.6.7 demo; `example.com` and the OGC API JSON landing did not match. Version extraction is a gap: the error page does not advertise the release, and the OGC API document's `info.version` is the OGC API version, not MapServer's. The detector reads the OGC API endpoint itself, so the finding does not depend on the fingerprint.
 
 ## References
 
