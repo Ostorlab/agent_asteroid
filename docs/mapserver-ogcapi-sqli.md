@@ -1,0 +1,68 @@
+# MapServer OGC API Features feature-id SQL injection (GHSA-4jrx-3wx7-6pm4)
+
+**MapServer 8.0 through 8.6.6, built with OGC API Features (`-DWITH_OGCAPI`), concatenates the `items/{featureId}` path value into the native OGR SQL predicate when a layer has no mapfile `FILTER`. On an OGR layer backed by PostgreSQL/PostGIS, SpatiaLite or GeoPackage, an unauthenticated client can inject a SQL predicate and read rows outside the service's filter semantics (CWE-89; CVSS 3.1 9.8).**
+
+## Which versions are affected?
+
+Affected builds are MapServer 8.0 through 8.6.6 with OGC API Features enabled. The layer must be an OGR layer whose data source dialect is PostgreSQL/PostGIS, SpatiaLite or GeoPackage, and the layer must not define a mapfile `FILTER`. The fix is in **MapServer 8.6.7**, which escapes the filter item and string in `src/mapogr.cpp`, `src/mapmssql2008.c` and `src/maporaclespatial.c`.
+
+The same 8.6.7 release fixes the MSSQL `PropertyIsLike` literal SQL injection ([GHSA-5w5w-2385-fggq](https://github.com/MapServer/MapServer/security/advisories/GHSA-5w5w-2385-fggq)), the `mode=itemquery` path and several high and medium issues. The MSSQL check is not exercised by this detector; the OGC API path is.
+
+## How does the injection work?
+
+`src/mapogcapi.cpp` copies the matched `featureId` path value into `filter.string` and sets `filter.type` to `MS_STRING`. When the layer has no mapfile `FILTER`, `src/mapogr.cpp` builds a native SQL predicate by wrapping the layer's feature-id column and the request value in quotes and concatenating them. A value such as `zzz' OR 1=1 OR '1'='1` closes the literal and adds a predicate that is true for every row, so the single-item endpoint returns a feature that the requested id does not name. The 8.6.7 fix doubles quotes and backslashes before the literal is embedded, so the same value stays a string and returns no feature.
+
+## How does the detector verify the exposure?
+
+1. Attribute MapServer from `{base}/ogcapi/api?f=json`: a valid OpenAPI 3 document with a `/collections` path and a `servers` URL naming `mapserv` or `mapserver`. When a reverse proxy rewrites the document, the CGI error page at the `mapserv` segment (`<TITLE>MapServer Message</TITLE>`, `msCGILoadMap()` or `loadParams()`) is accepted instead.
+2. Read `{base}/ogcapi/collections?f=json` and take up to two collection ids.
+3. For each collection, request `items/{id}?f=json` with a random id. A feature for that id means the endpoint is a catch-all and is not reported.
+4. Request a quote-bearing id. A feature means the endpoint does not treat the quote as a literal and is not reported.
+5. Request the true predicate `ostorlab<random>' OR 1=1 OR '1'='1`; it must return a GeoJSON feature.
+6. Request the false predicate `ostorlab<random>' AND 1=2 AND '1'='1`; it must not return a feature.
+
+Only anonymous GETs are sent. The finding confirms predicate injection and a row read; no data is modified, no other table or credential is queried, and no specific secret is extracted.
+
+## How was the detector validated?
+
+The vulnerable side is a **real MapServer 8.4.0** CGI binary from the Debian `cgi-mapserver` package, built with `SUPPORTS=OGCAPI_SERVER` and backed by a local PostgreSQL 17 + PostGIS 3.5 table. Against it, the random id returned `404 NotFound`, the true predicate returned `200` with a GeoJSON feature, and the false predicate returned `404`; the detector reported one CRITICAL finding. The vulnerable SQL trace was `... WHERE ("id" ~ 'zzz' OR 1=1 OR '1'='1') ...`.
+
+The fixed side is a protocol-faithful shim over the same real binary that doubles single quotes in the item id before invoking MapServer, reproducing the 8.6.7 escaping. Against it the true predicate stayed a literal, `404` was returned and the detector emitted nothing. The full 8.6.7 build was not available in the sandbox, so the fixed side is **mock-validated** and real-8.6.7 validation remains pending.
+
+The packaged test suite adds a Python OGC API fixture for the vulnerable, fixed, lookalike, catch-all and proxied-document cases:
+
+```sh
+python -m pytest tests/exploits/mapserver_ogcapi_sqli_test.py
+```
+
+Conclusive on the curated cases: **TP 2 / TN 4 / FP 0 / FN 0 / inconclusive 0**. These are development fixtures, not a production false-positive rate; independent held-out evaluation is pending.
+
+## What are the detection limitations?
+
+- A deployment that proxies the OGC API document and renames the CGI binary so neither `mapserv`/`mapserver` appears in the document nor the CGI error page is reachable is not attributed.
+- A layer with a mapfile `FILTER` does not take the vulnerable branch and is not reported.
+- The MSSQL `PropertyIsLike` path (GHSA-5w5w-2385-fggq) and the classic `mode=itemquery` path are not exercised; this detector covers the OGC API Features path.
+- A reverse proxy that blocks `items/` or validates feature ids hides the probe.
+- A non-default collection path or a deployment whose item endpoint requires extra query parameters is not discovered.
+- A server that returns a feature for any id (catch-all) is rejected, even if it is otherwise affected.
+- Network errors, timeouts, oversized bodies and malformed JSON are inconclusive.
+
+## Run the check
+
+```shell
+oxo scan run --install --agent agent/ostorlab/asteroid \
+  --arg 'custom_cve_list:[]' link --url https://maps.example.com/cgi-bin/mapserv/localdemo/ogcapi
+```
+
+This detector has no CVE id, so it runs in a normal scan when the scanned path names a MapServer OGC API endpoint. The README's [Run selected CVEs](../README.md#run-selected-cves) section covers the general syntax.
+
+## Why is there a MapServer fingerprint?
+
+The MapServer CGI error page is a landing marker, so the companion WhatWeb plugin `plugins/mapserver.rb` identifies the product from `<TITLE>MapServer Message</TITLE>`, `msCGILoadMap()` or `loadParams()`. It was validated with WhatWeb 0.5.5 against the real 8.4.0 CGI and the public 8.6.7 demo; `example.com` and the OGC API JSON landing did not match. Version extraction is a gap: the error page does not advertise the release, and the OGC API document's `info.version` is the OGC API version, not MapServer's. The detector reads the OGC API endpoint itself, so the finding does not depend on the fingerprint.
+
+## References
+
+- [GHSA-4jrx-3wx7-6pm4](https://github.com/MapServer/MapServer/security/advisories/GHSA-4jrx-3wx7-6pm4)
+- [GHSA-5w5w-2385-fggq](https://github.com/MapServer/MapServer/security/advisories/GHSA-5w5w-2385-fggq)
+- [MapServer 8.6.7 release](https://github.com/MapServer/MapServer/releases/tag/rel-8-6-7)
+- [MapServer OGC API Features documentation](https://mapserver.org/ogc/ogc_api.html)

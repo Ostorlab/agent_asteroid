@@ -35,9 +35,9 @@ own role document, and changes no configuration.
 | Additional CVEs assessed from owner-supplied inventory | 85 |
 | **Unique CVEs covered** | **827** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
-| Non-CVE exposure checks | 5 |
+| Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 11 December 2026._
+_Coverage snapshot: 12 December 2026._
 
 Counts deduplicate CVE IDs from the registered remote detectors and inventory
 assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
@@ -59,12 +59,13 @@ configuration and authenticated-only checks can require local verification.
 - **Ruby GHSA inventory assessments (3).** Native CRuby/Onigmo regexp bugs
   have separate advisory identities while upstream CVE assignment is pending.
   These do not change the CVE totals above.
-- **Non-CVE exposure checks (5).** Unauthenticated ADB, the Docker Registry API,
+- **Non-CVE exposure checks (6).** Unauthenticated ADB, the Docker Registry API,
   the Jetpack contact-form data exposure, the Cacti 4HTTP2SHELL
   guest-profile stored SQL injection (GHSA-5x85-g4vc-gq53; fixed by Cacti's
-  `8910e2a` maintenance patch, shipping in 1.2.32), and the Apereo CAS
+  `8910e2a` maintenance patch, shipping in 1.2.32), the Apereo CAS
   7.3.x theme-header SpEL exposure (no CVE; underlying Thymeleaf
-  CVE-2026-41901, fixed in CAS 7.3.8.3).
+  CVE-2026-41901, fixed in CAS 7.3.8.3), and the MapServer OGC API
+  Features feature-id SQL injection (GHSA-4jrx-3wx7-6pm4; fixed in 8.6.7).
 
 The ten CVEs covered by both modes are:
 
@@ -1173,6 +1174,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | Jetpack contact-form data exposure | [jetpack_version_detection.py](agent/exploits/jetpack_version_detection.py) |
 | Cacti 4HTTP2SHELL guest-profile stored SQL injection | [cacti_guest_settings_exploit.py](agent/exploits/cacti_guest_settings_exploit.py) · [notes](docs/cacti-4http2shell.md) |
 | Apereo CAS 7.3.x theme-header SpEL injection (potential exposure) | [cve_2026_41901_cas.py](agent/exploits/cve_2026_41901_cas.py) · [notes](docs/cve-2026-41901-cas.md) |
+| MapServer OGC API Features feature-id SQL injection | [mapserver_ogcapi_sqli.py](agent/exploits/mapserver_ogcapi_sqli.py) · [notes](docs/mapserver-ogcapi-sqli.md) |
 
 ### Coverage notes
 
