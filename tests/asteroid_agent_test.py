@@ -1029,3 +1029,27 @@ def testProcess_whenScopeRegexInvalid_runsNoExploitOnUrlAsset(
     agent.process(scan_message_link)
 
     exploit.accept.assert_not_called()
+
+
+def testAgent_whenAerospikeUdfGetCveRequested_loadsTheDetector() -> None:
+    """The Aerospike udf-get traversal detector survives custom_cve_list."""
+    with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
+        definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
+    settings = runtime_definitions.AgentSettings(
+        key="agent/ostorlab/asteroid",
+        bus_url="NA",
+        bus_exchange_topic="NA",
+        args=[
+            utils_definitions.Arg(
+                name="custom_cve_list",
+                type="array",
+                value=json.dumps(["CVE-2026-55702"]).encode(),
+            )
+        ],
+        healthcheck_port=0,
+        redis_url="redis://guest:guest@localhost:6379",
+    )
+    agent = asteroid_module.AsteroidAgent(definition, settings)
+
+    assert len(agent.exploits) == 1
+    assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-55702"]
