@@ -31,9 +31,9 @@ Only anonymous GETs are sent. The finding confirms predicate injection and a row
 
 The vulnerable side is a **real MapServer 8.4.0** CGI binary from the Debian `cgi-mapserver` package, built with `SUPPORTS=OGCAPI_SERVER` and backed by a local PostgreSQL 17 + PostGIS 3.5 table. Against it, the random id returned `404 NotFound`, the true predicate returned `200` with a GeoJSON feature, and the false predicate returned `404`; the detector reported one CRITICAL finding. The vulnerable SQL trace was `... WHERE ("id" ~ 'zzz' OR 1=1 OR '1'='1') ...`.
 
-The fixed side is a protocol-faithful shim over the same real binary that doubles single quotes in the item id before invoking MapServer, reproducing the 8.6.7 escaping. Against it, the true predicate stayed a literal: the endpoint returned `404` and the detector emitted nothing. The full 8.6.7 build was not available in the sandbox, so the fixed side is **mock-validated** and real-8.6.7 validation remains pending.
+The fixed side is a protocol-faithful shim over the same real binary that doubles single quotes in the item id before invoking MapServer, reproducing the quote-escaping half of the 8.6.7 fix (the injected payloads contain no backslashes). Against it, the true predicate stayed a literal: the endpoint returned `404` and the detector emitted nothing. The full 8.6.7 build was not available in the sandbox, so the fixed side is **mock-validated** and real-8.6.7 validation remains pending.
 
-The packaged test suite adds Python OGC API fixtures for six curated scenarios — vulnerable, fixed, lookalike, catch-all, proxied-document and non-OGC-API-path — plus accept/check, `_is_feature` and truncated-feature unit tests (15 tests total):
+The packaged test suite adds Python OGC API fixtures for six curated scenarios — vulnerable, fixed, lookalike, catch-all, proxied-document and non-OGC-API-path — plus accept/check and truncated-feature unit tests (13 tests total):
 
 ```sh
 python -m pytest tests/exploits/mapserver_ogcapi_sqli_test.py
@@ -62,7 +62,7 @@ oxo scan run --install --agent agent/ostorlab/asteroid \
   --arg 'custom_cve_list:[]' link --url https://maps.example.com/cgi-bin/mapserv/localdemo/ogcapi
 ```
 
-This detector has no CVE id, so it runs in a normal scan when the scanned path names a MapServer OGC API endpoint. The README's [Run selected CVEs](../README.md#run-selected-cves) section covers the general syntax.
+This detector has no CVE id — GHSA-4jrx-3wx7-6pm4 has none assigned — so it cannot be selected via the CVE list and runs in any normal scan of an http/https target. The probe is sent to the standard OGC API roots (`{base}/ogcapi/api?f=json`), so a bare-origin IP/domain asset is probed there just like an explicit `mapserv` URL. The README's [Run selected CVEs](../README.md#run-selected-cves) section covers the general syntax.
 
 ## References
 
