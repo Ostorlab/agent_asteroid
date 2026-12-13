@@ -756,6 +756,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-147791](agent/exploits/cve_2026_147791.py) | [OpenL Studio unauthenticated table-editor EL injection](docs/cve-2026-147791.md) | Remote |
 | [CVE-2026-149209](agent/exploits/cve_2026_149209.py) | [KiwiFS /raw file route bypasses configured authentication](docs/cve-2026-149209.md) | Remote |
 | [CVE-2026-149771](agent/exploits/cve_2026_149771.py) | [OpenNMS Hawtio console accepts anonymous JMX access](docs/cve-2026-149771.md) | Remote |
+| [CVE-2026-150705](agent/exploits/cve_2026_150705.py) | [goshs `?bulk` download bypasses a fail-closed directory ACL](docs/cve-2026-150705.md) | Remote |
 | [CVE-2026-141126](agent/exploits/cve_2026_141126.py) | [Eclipse Hono device registry management API answers without authentication](docs/cve-2026-141126.md) | Remote |
 | [CVE-2026-96779](agent/exploits/cve_2026_96779.py) | [NewClaw dashboard session-token signature fallback](docs/cve-2026-96779.md) | Remote |
 | [CVE-2026-150650](agent/exploits/cve_2026_82489.py) | openIMIS ReportBro preview arbitrary file read (same flaw as CVE-2026-82489) | Remote |
