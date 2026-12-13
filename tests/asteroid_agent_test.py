@@ -94,6 +94,12 @@ from agent.exploits import cve_2025_22457
         ("CVE-2026-145783", "CVE2026145783Exploit"),
         ("CVE-2026-129747", "CVE2026129747Exploit"),
         ("CVE-2026-56164", "CVE202656164Exploit"),
+        ("CVE-2026-150705", "CVE2026150705Exploit"),
+        ("CVE-2026-150687", "CVE2026150687Exploit"),
+        ("CVE-2026-77279", "CVE202677279Exploit"),
+        ("CVE-2026-95858", "CVE202695858Exploit"),
+        ("CVE-2026-149986", "CVE2026149986Exploit"),
+        ("CVE-2026-149799", "CVE2026149799Exploit"),
         ("CVE-2026-92696", "CVE202692696Exploit"),
         ("CVE-2026-102288", "CVE2026102288Exploit"),
     ],
@@ -1031,3 +1037,27 @@ def testProcess_whenScopeRegexInvalid_runsNoExploitOnUrlAsset(
     agent.process(scan_message_link)
 
     exploit.accept.assert_not_called()
+
+
+def testAgent_whenAerospikeUdfGetCveRequested_loadsTheDetector() -> None:
+    """The Aerospike udf-get traversal detector survives custom_cve_list."""
+    with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
+        definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
+    settings = runtime_definitions.AgentSettings(
+        key="agent/ostorlab/asteroid",
+        bus_url="NA",
+        bus_exchange_topic="NA",
+        args=[
+            utils_definitions.Arg(
+                name="custom_cve_list",
+                type="array",
+                value=json.dumps(["CVE-2026-55702"]).encode(),
+            )
+        ],
+        healthcheck_port=0,
+        redis_url="redis://guest:guest@localhost:6379",
+    )
+    agent = asteroid_module.AsteroidAgent(definition, settings)
+
+    assert len(agent.exploits) == 1
+    assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-55702"]
