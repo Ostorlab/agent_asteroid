@@ -29,7 +29,7 @@ Only anonymous GETs are sent. The finding confirms predicate injection and a row
 
 ## How was the detector validated?
 
-The vulnerable side is a **real MapServer 8.4.0** CGI binary from the Debian `cgi-mapserver` package, built with `SUPPORTS=OGCAPI_SERVER` and backed by a local PostgreSQL 17 + PostGIS 3.5 table. Against it, the random id returned `404 NotFound`, the true predicate returned `200` with a GeoJSON feature, and the false predicate returned `404`; the detector reported one CRITICAL finding. The vulnerable SQL trace was `... WHERE ("id" ~ 'zzz' OR 1=1 OR '1'='1') ...`.
+The vulnerable side is a **real MapServer 8.4.0** CGI binary from the Debian `cgi-mapserver` package, built with OGC API Features enabled (`SUPPORTS=OGCAPI_SERVER` — the Debian build of the same `-DWITH_OGCAPI` capability) and backed by a local PostgreSQL 17 + PostGIS 3.5 table. Against it, the random id returned `404 NotFound`, the true predicate returned `200` with a GeoJSON feature, and the false predicate returned `404`; the detector reported one CRITICAL finding. The vulnerable SQL trace was `... WHERE ("id" ~ 'zzz' OR 1=1 OR '1'='1') ...`.
 
 The fixed side is a protocol-faithful shim over the same real binary that doubles single quotes in the item id before invoking MapServer, reproducing the quote-escaping half of the 8.6.7 fix (the injected payloads contain no backslashes). Against it, the true predicate stayed a literal: the endpoint returned `404` and the detector emitted nothing. The full 8.6.7 build was not available in the sandbox, so the fixed side is **mock-validated** and real-8.6.7 validation remains pending.
 
@@ -57,7 +57,7 @@ Conclusive on the curated cases: **TP 2 / TN 4 / FP 0 / FN 0 / inconclusive 0**.
 
 ## Why is there a MapServer fingerprint?
 
-The MapServer CGI error page is a landing marker, so the companion WhatWeb plugin `plugins/mapserver.rb` identifies the product from `<TITLE>MapServer Message</TITLE>`, `msCGILoadMap()` or `loadParams()`. It was validated with WhatWeb 0.5.5 against the real 8.4.0 CGI and the public 8.6.7 demo; `example.com` and the OGC API JSON landing did not match. Version extraction is a gap: the error page does not advertise the release, and the OGC API document's `info.version` is the OGC API version, not MapServer's. The detector reads the OGC API endpoint itself, so the finding does not depend on the fingerprint.
+The MapServer CGI error page is identified by its own stack markers — `<TITLE>MapServer Message</TITLE>`, `msCGILoadMap()` and `loadParams()` — so the companion WhatWeb plugin `plugins/mapserver.rb` matches those concrete markers on the landing response. It was validated with WhatWeb 0.5.5 against the real 8.4.0 CGI and the public 8.6.7 demo; `example.com` and the OGC API JSON landing did not match. Version extraction is a gap: the error page does not advertise the release, and the OGC API document's `info.version` is the OGC API version, not MapServer's. The detector reads the OGC API endpoint itself, so the finding does not depend on the fingerprint.
 
 ## Run the check
 
