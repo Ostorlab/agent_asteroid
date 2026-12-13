@@ -201,6 +201,7 @@ These trusted-inventory assessments are additional to the CVE totals.
 
 | Advisory | What is assessed | Mode |
 | --- | --- | --- |
+| [CVE-2026-150687](agent/exploits/cve_2026_150687.py) | [Blinko unauthenticated link-preview server-side request forgery (loopback/internal fetch)](docs/cve-2026-150687.md) | Remote |
 | [CVE-2026-150706](agent/exploits/cve_2026_150706.py) | [goshs ?goshs-info webroot ACL bypass](docs/cve-2026-150706.md) | Remote |
 | [CVE-2026-97393](agent/exploits/cve_2026_97393.py) | [Horilla unauthenticated protected-media path traversal](docs/cve-2026-97393.md) | Remote |
 | [CVE-2026-95858](agent/exploits/cve_2026_95858.py) | [CircleCI MCP Server unauthenticated remote transport](docs/cve-2026-95858.md) | Remote |
