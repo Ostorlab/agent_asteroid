@@ -242,6 +242,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | --- | --- | --- |
 | [CVE-2026-102288](agent/exploits/cve_2026_102288.py) | [fastCRW unauthenticated metrics and breaker-state routes](docs/cve-2026-102288.md) | Remote |
 | [CVE-2026-149710](agent/exploits/cve_2026_149710.py) | [XWiki Platform guest remote code execution via the EditTranslations panel](docs/cve-2026-149710.md) | Remote |
+| [CVE-2026-150649](agent/exploits/cve_2026_150649.py) | [Letta default PostgreSQL superuser credentials (full data compromise and OS command execution via COPY ... FROM PROGRAM)](docs/cve-2026-150649.md) | Remote |
 | [CVE-2026-77279](agent/exploits/cve_2026_77279.py) | [OpenDJ DSML gateway server-side anyURI dereference](docs/cve-2026-77279.md) | Remote |
 | [CVE-2026-55702](agent/exploits/cve_2026_55702.py) | [Aerospike Database Server unauthenticated udf-get path traversal](docs/cve-2026-55702.md) | Remote |
 | [CVE-2026-149986](agent/exploits/cve_2026_149986.py) | [Mailu internal DKIM route authorization bypass](docs/cve-2026-149986.md) | Remote |
