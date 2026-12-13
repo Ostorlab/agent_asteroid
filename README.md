@@ -506,7 +506,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-82329](agent/exploits/cve_2026_82329.py) | JFrog Artifactory blank join-key authentication bypass (CVE-2026-82329) | Remote |
 | [CVE-2026-82384](agent/exploits/cve_2026_129448.py) | Apache Roller XML-RPC deserialization (same flaw as CVE-2026-129448) | Remote |
 | [CVE-2026-82489](agent/exploits/cve_2026_82489.py) | openIMIS ReportBro preview unauthenticated arbitrary file read | Remote |
-| [CVE-2026-150650](agent/exploits/cve_2026_82489.py) | openIMIS ReportBro preview arbitrary file read (CVE-2026-150650) | Remote |
+| [CVE-2026-150650](agent/exploits/cve_2026_82489.py) | openIMIS ReportBro preview arbitrary file read (same flaw as CVE-2026-82489) | Remote |
 | [CVE-2026-83804](agent/exploits/cve_2026_83804.py) | [MagnusBilling call0800Web CRLF call-file injection](docs/cve-2026-83804.md) | Remote |
 | [CVE-2026-84411](agent/exploits/cve_2026_84411.py) | RouterOS web-management CVE-2026-84411 | Offline inventory |
 | [CVE-2026-85595](agent/exploits/cve_2026_85595.py) | Traefik CVE-2026-85595 digestAuth bypass | Remote |
