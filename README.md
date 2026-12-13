@@ -31,7 +31,7 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 746 |
+| CVEs checked automatically during an `oxo` scan | 757 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
 | **Unique CVEs covered** | **831** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
@@ -49,7 +49,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (746 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (757 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -201,10 +201,6 @@ These trusted-inventory assessments are additional to the CVE totals.
 
 | Advisory | What is assessed | Mode |
 | --- | --- | --- |
-| [CVE-2026-150687](agent/exploits/cve_2026_150687.py) | [Blinko unauthenticated link-preview server-side request forgery (loopback/internal fetch)](docs/cve-2026-150687.md) | Remote |
-| [CVE-2026-150706](agent/exploits/cve_2026_150706.py) | [goshs ?goshs-info webroot ACL bypass](docs/cve-2026-150706.md) | Remote |
-| [CVE-2026-97393](agent/exploits/cve_2026_97393.py) | [Horilla unauthenticated protected-media path traversal](docs/cve-2026-97393.md) | Remote |
-| [CVE-2026-95858](agent/exploits/cve_2026_95858.py) | [CircleCI MCP Server unauthenticated remote transport](docs/cve-2026-95858.md) | Remote |
 | [GHSA-gfj3-8wj9-qx8p](agent/exploits/ruby_regex.py) | Native Ruby regexp parser double free | Offline inventory |
 | [GHSA-22mf-ggw7-pxfx](agent/exploits/ruby_regex.py) | Native Ruby compiled-pattern size overflow | Offline inventory |
 | [GHSA-qm4g-8pfh-6996](agent/exploits/ruby_regex.py) | Native Ruby regexp internal-ID overflow | Offline inventory |
@@ -214,14 +210,14 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 ### Detected CVEs
 
 The table combines the 746 remote checks with the 85 inventory-only assessments:
-**831 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+**842 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 449 | 63 | 512 |
+| 2026 | 460 | 63 | 523 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -236,12 +232,16 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **746** | **85** | **831** |
+| **Total** | **757** | **85** | **842** |
 
-<details><summary><b>2026 — 512 CVEs</b></summary>
+<details><summary><b>2026 — 523 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-150687](agent/exploits/cve_2026_150687.py) | [Blinko unauthenticated link-preview server-side request forgery (loopback/internal fetch)](docs/cve-2026-150687.md) | Remote |
+| [CVE-2026-150706](agent/exploits/cve_2026_150706.py) | [goshs ?goshs-info webroot ACL bypass](docs/cve-2026-150706.md) | Remote |
+| [CVE-2026-97393](agent/exploits/cve_2026_97393.py) | [Horilla unauthenticated protected-media path traversal](docs/cve-2026-97393.md) | Remote |
+| [CVE-2026-95858](agent/exploits/cve_2026_95858.py) | [CircleCI MCP Server unauthenticated remote transport](docs/cve-2026-95858.md) | Remote |
 | [CVE-2026-102288](agent/exploits/cve_2026_102288.py) | [fastCRW unauthenticated metrics and breaker-state routes](docs/cve-2026-102288.md) | Remote |
 | [CVE-2026-149710](agent/exploits/cve_2026_149710.py) | [XWiki Platform guest remote code execution via the EditTranslations panel](docs/cve-2026-149710.md) | Remote |
 | [CVE-2026-150649](agent/exploits/cve_2026_150649.py) | [Letta default PostgreSQL superuser credentials (full data compromise and OS command execution via COPY ... FROM PROGRAM)](docs/cve-2026-150649.md) | Remote |
