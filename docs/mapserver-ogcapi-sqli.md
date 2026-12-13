@@ -36,7 +36,7 @@ The fixed side is a protocol-faithful shim over the same real binary that double
 The packaged test suite adds Python OGC API fixtures for six curated scenarios and ten unit tests (16 tests total):
 
 - **Curated:** vulnerable, fixed, lookalike (serves the same OGC API shape without executing the injected predicate), catch-all, proxied-document and non-OGC-API-path.
-- **Unit:** scanned-path (base derived from the scanned URL carrying the OGC API root), accept/check, bare-origin accept, probe-confirmed accept, CGI-only attribution, OpenAPI-only attribution, fixed-fixture positive control and truncated-feature (a feature body larger than the bounded item read).
+- **Unit:** scanned-path (base derived from the scanned URL carrying the OGC API root), accept/check (three cases), bare-origin accept, probe-confirmed accept (the gate passes on the probe result alone), CGI-only attribution, OpenAPI-only attribution, fixed-fixture positive control (the fixed fixture still returns the feature for an existing id, proving the fixed TN is not vacuous) and truncated-feature (a feature body larger than the bounded item read).
 
 
 ```sh
