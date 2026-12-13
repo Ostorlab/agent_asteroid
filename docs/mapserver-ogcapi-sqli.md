@@ -25,7 +25,7 @@ MapServer 8.6.7 escapes the filter item and string in `src/mapogr.cpp`, `src/map
 5. Request the true predicate `ostorlab<random>' OR 1=1 OR '1'='1`; it must return a GeoJSON feature.
 6. Request the false predicate `ostorlab<random>' AND 1=2 AND '1'='1`; it must not return a feature.
 
-Only anonymous GETs are sent. The finding confirms predicate injection and a row read; no data is modified, no other table or credential is queried, and no specific secret is extracted.
+Only anonymous GETs are sent. The finding confirms predicate injection and a row read; no data is modified, no credential is used, no other table or collection is queried, and no specific secret is extracted.
 
 ## How was the detector validated?
 
@@ -33,7 +33,7 @@ The vulnerable side is a **real MapServer 8.4.0** CGI binary from the Debian `cg
 
 The fixed side is a protocol-faithful shim over the same real binary that doubles single quotes in the item id before invoking MapServer, reproducing the quote-escaping half of the 8.6.7 fix (the injected payloads contain no backslashes). Against it, the true predicate stayed a literal: the endpoint returned `404` and the detector emitted nothing. The full 8.6.7 build was not available in the sandbox, so the fixed side is **mock-validated** and real-8.6.7 validation remains pending.
 
-The packaged test suite adds Python OGC API fixtures for six curated scenarios — vulnerable, fixed, lookalike (a server that serves the same OGC API shape without executing the injected predicate), catch-all, proxied-document and non-OGC-API-path — plus accept/check, bare-origin/path-hint accept and truncated-feature (a feature body larger than the bounded item read) unit tests (13 tests total):
+The packaged test suite adds Python OGC API fixtures for six curated scenarios — vulnerable, fixed, lookalike (serves the same OGC API shape without executing the injected predicate), catch-all, proxied-document and non-OGC-API-path — plus accept/check, bare-origin accept, path-hint accept, CGI-only attribution and truncated-feature (a feature body larger than the bounded item read) unit tests (14 tests total):
 
 ```sh
 python -m pytest tests/exploits/mapserver_ogcapi_sqli_test.py
