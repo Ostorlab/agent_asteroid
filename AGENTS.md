@@ -42,11 +42,8 @@ itself as "no banner".
   default only for callers where the redirect itself is the signal.
 - Return `None` on `response.is_redirect` only when the redirect is the signal.
   For a banner reader this silently discards every host that canonicalises
-  `https://host/` to another path, hostname or scheme. That is a
-  false-negative bug: CVE-2026-137827 was missed on
-  `rexel-energysolutions.at` and `schaecke-energysolutions.at` because the
-  reader returned `None` on a `301` whose `Server` header already carried
-  `Apache/2.4.71`.
+  `https://host/` to another path, hostname or scheme. Read the final serving
+  response before deciding whether a version banner is present.
 - Build the finding with `defensive_http.target_from_url(banner.origin)` so the
   asset is the origin that served the evidence, and name both origins in the
   technical detail.
@@ -57,3 +54,12 @@ itself as "no banner".
 - Every banner reader that starts following redirects needs the cross-host
   redirect test above, plus a test that a redirect to a host without the
   expected header produces no finding.
+
+## Public data hygiene
+
+Use synthetic examples in committed files, PR descriptions, review comments,
+logs, screenshots and validation reports. Use reserved `.example` or `.invalid`
+domains and documentation-only IP addresses for asset examples. Never publish
+real customer or third-party asset identifiers, scan output, or response evidence
+that links an identifiable asset to a vulnerability. Keep private scan evidence
+in approved private systems; describe the general failure mode in public.
