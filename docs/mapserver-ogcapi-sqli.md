@@ -6,7 +6,7 @@
 
 Affected builds are MapServer 8.0 through 8.6.6 with OGC API Features enabled. The layer must be an OGR layer whose data source dialect is PostgreSQL/PostGIS, SpatiaLite or GeoPackage, and the layer must not define a mapfile `FILTER`. The fix is in **MapServer 8.6.7**.
 
-The same 8.6.7 release fixes the MSSQL `PropertyIsLike` literal SQL injection ([GHSA-5w5w-2385-fggq](https://github.com/MapServer/MapServer/security/advisories/GHSA-5w5w-2385-fggq)), the `mode=itemquery` path, and the other fixes listed in the [8.6.7 release notes](https://github.com/MapServer/MapServer/releases/tag/rel-8-6-7). The MSSQL check is not exercised by this detector; the OGC API path is.
+The same 8.6.7 release fixes the MSSQL `PropertyIsLike` literal SQL injection ([GHSA-5w5w-2385-fggq](https://github.com/MapServer/MapServer/security/advisories/GHSA-5w5w-2385-fggq)), the `mode=itemquery` path, and the other fixes listed in the [8.6.7 release notes](https://github.com/MapServer/MapServer/releases/tag/rel-8-6-7). This detector exercises the OGC API Features path, not the MSSQL `PropertyIsLike` path or the classic `mode=itemquery` path.
 
 ## How does the injection work?
 
@@ -14,7 +14,7 @@ The same 8.6.7 release fixes the MSSQL `PropertyIsLike` literal SQL injection ([
 
 ## How does the 8.6.7 fix work?
 
-MapServer 8.6.7 escapes the filter item and string in `src/mapogr.cpp`, `src/mapmssql2008.c` and `src/maporaclespatial.c`. It doubles quotes and backslashes before the value is embedded in the literal, so the same `zzz' OR 1=1 OR '1'='1` value stays a string and returns no feature.
+MapServer 8.6.7 escapes the filter item and string in `src/mapogr.cpp`, `src/mapmssql2008.c` and `src/maporaclespatial.c`. In the OGR path, `mapogr.cpp` doubles single quotes — and backslashes where the dialect treats them as escape characters — before embedding the value in the literal; `mapmssql2008.c` and `maporaclespatial.c` receive the matching escape for their dialects. An injected value such as `zzz' OR 1=1 OR '1'='1` stays a string and returns no feature.
 
 ## How does the detector verify the exposure?
 
