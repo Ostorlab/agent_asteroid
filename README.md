@@ -236,7 +236,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
-| [CVE-2026-150706](agent/exploits/cve_2026_150706.py) | [goshs ?goshs-info bypasses webroot .goshs authentication](docs/cve-2026-150706.md) | Remote |
+| [CVE-2026-150706](agent/exploits/cve_2026_150706.py) | [goshs ?goshs-info webroot ACL bypass](docs/cve-2026-150706.md) | Remote |
 | [CVE-2026-149710](agent/exploits/cve_2026_149710.py) | [XWiki Platform guest remote code execution via the EditTranslations panel](docs/cve-2026-149710.md) | Remote |
 | [CVE-2026-118158](agent/exploits/cve_2026_118158.py) | [Exchange Server Subscription Edition use-after-free RCE (potential exposure)](docs/cve-2026-118158.md) | Remote |
 | [CVE-2026-132575](agent/exploits/cve_2026_118158.py) | [Exchange Server Subscription Edition use-after-free RCE (potential exposure)](docs/cve-2026-118158.md) | Remote |
