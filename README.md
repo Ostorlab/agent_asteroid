@@ -31,9 +31,9 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 742 |
+| CVEs checked automatically during an `oxo` scan | 743 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **827** |
+| **Unique CVEs covered** | **828** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 5 |
 
@@ -49,7 +49,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (742 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (743 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -207,15 +207,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 742 remote checks with the 85 inventory-only assessments:
-**827 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 743 remote checks with the 85 inventory-only assessments:
+**828 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 445 | 63 | 508 |
+| 2026 | 446 | 63 | 509 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -230,9 +230,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **742** | **85** | **827** |
+| **Total** | **743** | **85** | **828** |
 
-<details><summary><b>2026 — 508 CVEs</b></summary>
+<details><summary><b>2026 — 509 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -506,6 +506,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-82329](agent/exploits/cve_2026_82329.py) | JFrog Artifactory blank join-key authentication bypass (CVE-2026-82329) | Remote |
 | [CVE-2026-82384](agent/exploits/cve_2026_129448.py) | Apache Roller XML-RPC deserialization (same flaw as CVE-2026-129448) | Remote |
 | [CVE-2026-82489](agent/exploits/cve_2026_82489.py) | openIMIS ReportBro preview unauthenticated arbitrary file read | Remote |
+| [CVE-2026-150650](agent/exploits/cve_2026_82489.py) | openIMIS ReportBro preview arbitrary file read (CVE-2026-150650) | Remote |
 | [CVE-2026-83804](agent/exploits/cve_2026_83804.py) | [MagnusBilling call0800Web CRLF call-file injection](docs/cve-2026-83804.md) | Remote |
 | [CVE-2026-84411](agent/exploits/cve_2026_84411.py) | RouterOS web-management CVE-2026-84411 | Offline inventory |
 | [CVE-2026-85595](agent/exploits/cve_2026_85595.py) | Traefik CVE-2026-85595 digestAuth bypass | Remote |
