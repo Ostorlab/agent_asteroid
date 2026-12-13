@@ -10,7 +10,7 @@ The same 8.6.7 release fixes the MSSQL `PropertyIsLike` literal SQL injection ([
 
 ## How does the injection work?
 
-`src/mapogcapi.cpp` copies the matched `featureId` path value into `filter.string` and sets `filter.type` to `MS_STRING`. When the layer has no mapfile `FILTER`, `src/mapogr.cpp` builds a native SQL predicate by wrapping the layer's feature-id column and the request value in quotes and concatenating them. A value such as `zzz' OR 1=1 OR '1'='1` closes the literal and adds a predicate that is true for every row, so the single-item endpoint returns a feature that the requested id does not name.
+`src/mapogcapi.cpp` copies the matched `featureId` path value into `filter.string` and sets `filter.type` to `MS_STRING`. When the layer has no mapfile `FILTER`, `src/mapogr.cpp` builds a native SQL predicate by quoting the layer's feature-id column and the request value, then concatenating them. A value such as `zzz' OR 1=1 OR '1'='1` closes the literal and adds a predicate that is true for every row, so the single-item endpoint returns a feature that the requested id does not name.
 
 ## How does the 8.6.7 fix work?
 
@@ -29,7 +29,7 @@ Only anonymous GETs are sent. The finding confirms predicate injection and a row
 
 ## How was the detector validated?
 
-The vulnerable side is a **real MapServer 8.4.0** CGI binary from the Debian `cgi-mapserver` package, built with OGC API Features enabled (`SUPPORTS=OGCAPI_SERVER` — the Debian build of the same `-DWITH_OGCAPI` capability) and backed by a local PostgreSQL 17 + PostGIS 3.5 table. Against it, the random id returned `404 NotFound`, the true predicate returned `200` with a GeoJSON feature, and the false predicate returned `404`; the detector reported one CRITICAL finding. The vulnerable SQL trace was `... WHERE ("id" ~ 'zzz' OR 1=1 OR '1'='1') ...`.
+The vulnerable side is a **real MapServer 8.4.0** CGI binary from the Debian `cgi-mapserver` package, built with OGC API Features enabled (`SUPPORTS=OGCAPI_SERVER` — the Debian build of the same `-DWITH_OGCAPI` capability) and backed by a local PostgreSQL 17 + PostGIS 3.5 table. Against it, the random id returned `404 NotFound`, the true predicate returned `200` with a GeoJSON feature, and the false predicate returned `404`; the detector reported one CRITICAL finding. The vulnerable SQL trace was `... WHERE ("id" ~ 'ostorlab9f3c' OR 1=1 OR '1'='1') ...`, the detector's own true-predicate payload prefix.
 
 The fixed side is a protocol-faithful shim over the same real binary that doubles single quotes in the item id before invoking MapServer, reproducing the quote-escaping half of the 8.6.7 fix (the injected payloads contain no backslashes). Against it, the true predicate stayed a literal: the endpoint returned `404` and the detector emitted nothing. The full 8.6.7 build was not available in the sandbox, so the fixed side is **mock-validated** and real-8.6.7 validation remains pending.
 
