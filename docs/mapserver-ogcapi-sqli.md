@@ -18,7 +18,7 @@ MapServer 8.6.7 escapes the filter item and string in `src/mapogr.cpp`, `src/map
 
 ## How does the detector verify the exposure?
 
-1. Attribute MapServer from `{base}/ogcapi/api?f=json`: a valid OpenAPI 3 document with a `/collections` path and a `servers` URL naming `mapserv` or `mapserver`. When a reverse proxy rewrites the document, the CGI error page at the `mapserv` segment (`<TITLE>MapServer Message</TITLE>`, `msCGILoadMap()` or `loadParams()`) is accepted instead.
+1. Attribute MapServer from the CGI error page at the `mapserv` segment (`<TITLE>MapServer Message</TITLE>`, `msCGILoadMap()` or `loadParams()`), probed first and sufficient on its own, or from `{base}/ogcapi/api?f=json` when it is a valid OpenAPI 3 document with a `/collections` path and a `servers` URL naming `mapserv` or `mapserver`.
 2. Read `{base}/ogcapi/collections?f=json` and take up to two collection ids.
 3. For each collection, request `items/{id}?f=json` with a random id. A feature for that id means the endpoint is a catch-all and is not reported.
 4. Request a quote-bearing id. A feature means the endpoint does not treat the quote as a literal and is not reported.
@@ -33,7 +33,7 @@ The vulnerable side is a **real MapServer 8.4.0** CGI binary from the Debian `cg
 
 The fixed side is a protocol-faithful shim over the same real binary that doubles single quotes in the item id before invoking MapServer, reproducing the quote-escaping half of the 8.6.7 fix (the injected payloads contain no backslashes). Against it, the true predicate stayed a literal: the endpoint returned `404` and the detector emitted nothing. The full 8.6.7 build was not available in the sandbox, so the fixed side is **mock-validated** and real-8.6.7 validation remains pending.
 
-The packaged test suite adds Python OGC API fixtures for six curated scenarios — vulnerable, fixed, lookalike (serves the same OGC API shape without executing the injected predicate), catch-all, proxied-document and non-OGC-API-path — plus accept/check, bare-origin accept, path-hint accept, CGI-only attribution, OpenAPI-only attribution and truncated-feature (a feature body larger than the bounded item read) unit tests (15 tests total):
+The packaged test suite adds Python OGC API fixtures for six curated scenarios — vulnerable, fixed, lookalike (serves the same OGC API shape without executing the injected predicate), catch-all, proxied-document and non-OGC-API-path — plus scanned-path (base derived from the scanned URL carrying the OGC API root), accept/check, bare-origin accept, path-hint accept, CGI-only attribution, OpenAPI-only attribution and truncated-feature (a feature body larger than the bounded item read) unit tests (15 tests total):
 
 ```sh
 python -m pytest tests/exploits/mapserver_ogcapi_sqli_test.py
