@@ -33,10 +33,10 @@ The vulnerable side is a **real MapServer 8.4.0** CGI binary from the Debian `cg
 
 The fixed side is a protocol-faithful shim over the same real binary that doubles single quotes in the item id before invoking MapServer, reproducing the quote-escaping half of the 8.6.7 fix (the injected payloads contain no backslashes). Against it, the true predicate stayed a literal: the endpoint returned `404` and the detector emitted nothing. The full 8.6.7 build was not available in the sandbox, so the fixed side is **mock-validated** and real-8.6.7 validation remains pending.
 
-The packaged test suite adds Python OGC API fixtures for six curated scenarios and nine unit tests (15 tests total):
+The packaged test suite adds Python OGC API fixtures for six curated scenarios and ten unit tests (16 tests total):
 
 - **Curated:** vulnerable, fixed, lookalike (serves the same OGC API shape without executing the injected predicate), catch-all, proxied-document and non-OGC-API-path.
-- **Unit:** scanned-path (base derived from the scanned URL carrying the OGC API root), accept/check, bare-origin accept, path-hint accept, CGI-only attribution, OpenAPI-only attribution and truncated-feature (a feature body larger than the bounded item read).
+- **Unit:** scanned-path (base derived from the scanned URL carrying the OGC API root), accept/check, bare-origin accept, probe-confirmed accept, CGI-only attribution, OpenAPI-only attribution, fixed-fixture positive control and truncated-feature (a feature body larger than the bounded item read).
 
 
 ```sh
