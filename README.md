@@ -199,6 +199,7 @@ These trusted-inventory assessments are additional to the CVE totals.
 
 | Advisory | What is assessed | Mode |
 | --- | --- | --- |
+| [CVE-2026-95858](agent/exploits/cve_2026_95858.py) | [CircleCI MCP Server unauthenticated remote transport](docs/cve-2026-95858.md) | Remote |
 | [GHSA-gfj3-8wj9-qx8p](agent/exploits/ruby_regex.py) | Native Ruby regexp parser double free | Offline inventory |
 | [GHSA-22mf-ggw7-pxfx](agent/exploits/ruby_regex.py) | Native Ruby compiled-pattern size overflow | Offline inventory |
 | [GHSA-qm4g-8pfh-6996](agent/exploits/ruby_regex.py) | Native Ruby regexp internal-ID overflow | Offline inventory |
