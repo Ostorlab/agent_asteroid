@@ -31,13 +31,13 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 743 |
+| CVEs checked automatically during an `oxo` scan | 745 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **828** |
+| **Unique CVEs covered** | **830** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
-| Non-CVE exposure checks | 5 |
+| Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 11 December 2026._
+_Coverage snapshot: 13 December 2026._
 
 Counts deduplicate CVE IDs from the registered remote detectors and inventory
 assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
@@ -49,7 +49,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (743 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (745 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -59,12 +59,14 @@ configuration and authenticated-only checks can require local verification.
 - **Ruby GHSA inventory assessments (3).** Native CRuby/Onigmo regexp bugs
   have separate advisory identities while upstream CVE assignment is pending.
   These do not change the CVE totals above.
-- **Non-CVE exposure checks (5).** Unauthenticated ADB, the Docker Registry API,
-  the Jetpack contact-form data exposure, the Cacti 4HTTP2SHELL
-  guest-profile stored SQL injection (GHSA-5x85-g4vc-gq53; fixed by Cacti's
-  `8910e2a` maintenance patch, shipping in 1.2.32), and the Apereo CAS
-  7.3.x theme-header SpEL exposure (no CVE; underlying Thymeleaf
-  CVE-2026-41901, fixed in CAS 7.3.8.3).
+- **Non-CVE exposure checks (6).** Unauthenticated ADB, the Docker Registry API
+  and the Jetpack contact-form data exposure, plus:
+  - Cacti 4HTTP2SHELL guest-profile stored SQL injection (GHSA-5x85-g4vc-gq53;
+    fixed by Cacti's `8910e2a` maintenance patch, shipping in 1.2.32)
+  - Apereo CAS 7.3.x theme-header SpEL exposure (no CVE; underlying Thymeleaf
+    CVE-2026-41901, fixed in CAS 7.3.8.3)
+  - MapServer OGC API Features feature-id SQL injection (GHSA-4jrx-3wx7-6pm4;
+    fixed in 8.6.7)
 
 The ten CVEs covered by both modes are:
 
@@ -199,6 +201,10 @@ These trusted-inventory assessments are additional to the CVE totals.
 
 | Advisory | What is assessed | Mode |
 | --- | --- | --- |
+| [CVE-2026-150687](agent/exploits/cve_2026_150687.py) | [Blinko unauthenticated link-preview server-side request forgery (loopback/internal fetch)](docs/cve-2026-150687.md) | Remote |
+| [CVE-2026-150706](agent/exploits/cve_2026_150706.py) | [goshs ?goshs-info webroot ACL bypass](docs/cve-2026-150706.md) | Remote |
+| [CVE-2026-97393](agent/exploits/cve_2026_97393.py) | [Horilla unauthenticated protected-media path traversal](docs/cve-2026-97393.md) | Remote |
+| [CVE-2026-95858](agent/exploits/cve_2026_95858.py) | [CircleCI MCP Server unauthenticated remote transport](docs/cve-2026-95858.md) | Remote |
 | [GHSA-gfj3-8wj9-qx8p](agent/exploits/ruby_regex.py) | Native Ruby regexp parser double free | Offline inventory |
 | [GHSA-22mf-ggw7-pxfx](agent/exploits/ruby_regex.py) | Native Ruby compiled-pattern size overflow | Offline inventory |
 | [GHSA-qm4g-8pfh-6996](agent/exploits/ruby_regex.py) | Native Ruby regexp internal-ID overflow | Offline inventory |
@@ -207,15 +213,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 743 remote checks with the 85 inventory-only assessments:
-**828 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 745 remote checks with the 85 inventory-only assessments:
+**830 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 446 | 63 | 509 |
+| 2026 | 448 | 63 | 511 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -230,19 +236,26 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **743** | **85** | **828** |
+| **Total** | **745** | **85** | **830** |
 
-<details><summary><b>2026 — 509 CVEs</b></summary>
+<details><summary><b>2026 — 511 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-102288](agent/exploits/cve_2026_102288.py) | [fastCRW unauthenticated metrics and breaker-state routes](docs/cve-2026-102288.md) | Remote |
 | [CVE-2026-149710](agent/exploits/cve_2026_149710.py) | [XWiki Platform guest remote code execution via the EditTranslations panel](docs/cve-2026-149710.md) | Remote |
+| [CVE-2026-150649](agent/exploits/cve_2026_150649.py) | [Letta default PostgreSQL superuser credentials (full data compromise and OS command execution via COPY ... FROM PROGRAM)](docs/cve-2026-150649.md) | Remote |
+| [CVE-2026-77279](agent/exploits/cve_2026_77279.py) | [OpenDJ DSML gateway server-side anyURI dereference](docs/cve-2026-77279.md) | Remote |
+| [CVE-2026-55702](agent/exploits/cve_2026_55702.py) | [Aerospike Database Server unauthenticated udf-get path traversal](docs/cve-2026-55702.md) | Remote |
+| [CVE-2026-149986](agent/exploits/cve_2026_149986.py) | [Mailu internal DKIM route authorization bypass](docs/cve-2026-149986.md) | Remote |
+| [CVE-2026-149799](agent/exploits/cve_2026_149799.py) | [XX-Net web control unauthenticated path traversal](docs/cve-2026-149799.md) | Remote |
 | [CVE-2026-118158](agent/exploits/cve_2026_118158.py) | [Exchange Server Subscription Edition use-after-free RCE (potential exposure)](docs/cve-2026-118158.md) | Remote |
 | [CVE-2026-132575](agent/exploits/cve_2026_118158.py) | [Exchange Server Subscription Edition use-after-free RCE (potential exposure)](docs/cve-2026-118158.md) | Remote |
 | [CVE-2026-130196](agent/exploits/cve_2026_130196.py) | [SharePoint Server Subscription Edition deserialization RCE (potential exposure)](docs/cve-2026-130196.md) | Remote |
 | [CVE-2026-136562](agent/exploits/cve_2026_130196.py) | [SharePoint Server Subscription Edition heap overflow RCE (potential exposure)](docs/cve-2026-130196.md) | Remote |
 | [CVE-2026-133538](agent/exploits/cve_2026_133538.py) | [Komodo Core default JWT secret token forgery](docs/cve-2026-133538.md) | Remote |
 | [CVE-2026-62970](agent/exploits/cve_2026_62970.py) | Nextcloud MCP Server user-management Basic-auth bypass | Remote |
+| [CVE-2026-92696](agent/exploits/cve_2026_92696.py) | [HAProxy OpenManager unauthenticated management API routes](docs/cve-2026-92696.md) | Remote |
 | [CVE-2026-0263](agent/exploits/cve_2026_0263.py) | PAN-OS IKEv2 CVE-2026-0263 | Offline inventory |
 | [CVE-2026-0264](agent/exploits/cve_2026_0264.py) | PAN-OS DNS CVE-2026-0264 | Offline inventory |
 | [CVE-2026-0265](agent/exploits/cve_2026_0265.py) | PAN-OS CAS CVE-2026-0265 | Offline inventory |
@@ -745,6 +758,8 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-149771](agent/exploits/cve_2026_149771.py) | [OpenNMS Hawtio console accepts anonymous JMX access](docs/cve-2026-149771.md) | Remote |
 | [CVE-2026-150705](agent/exploits/cve_2026_150705.py) | [goshs `?bulk` download bypasses a fail-closed directory ACL](docs/cve-2026-150705.md) | Remote |
 | [CVE-2026-141126](agent/exploits/cve_2026_141126.py) | [Eclipse Hono device registry management API answers without authentication](docs/cve-2026-141126.md) | Remote |
+| [CVE-2026-96779](agent/exploits/cve_2026_96779.py) | [NewClaw dashboard session-token signature fallback](docs/cve-2026-96779.md) | Remote |
+| [CVE-2026-150650](agent/exploits/cve_2026_82489.py) | openIMIS ReportBro preview arbitrary file read (same flaw as CVE-2026-82489) | Remote |
 
 </details>
 
@@ -1174,6 +1189,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | Jetpack contact-form data exposure | [jetpack_version_detection.py](agent/exploits/jetpack_version_detection.py) |
 | Cacti 4HTTP2SHELL guest-profile stored SQL injection | [cacti_guest_settings_exploit.py](agent/exploits/cacti_guest_settings_exploit.py) · [notes](docs/cacti-4http2shell.md) |
 | Apereo CAS 7.3.x theme-header SpEL injection (potential exposure) | [cve_2026_41901_cas.py](agent/exploits/cve_2026_41901_cas.py) · [notes](docs/cve-2026-41901-cas.md) |
+| MapServer OGC API Features feature-id SQL injection | [mapserver_ogcapi_sqli.py](agent/exploits/mapserver_ogcapi_sqli.py) · [notes](docs/mapserver-ogcapi-sqli.md) |
 
 ### Coverage notes
 
