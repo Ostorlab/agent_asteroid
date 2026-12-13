@@ -21,7 +21,7 @@ MapServer 8.6.7 escapes the filter item and string in `src/mapogr.cpp`, `src/map
 1. Attribute MapServer from the CGI error page at the `mapserv` segment (`<TITLE>MapServer Message</TITLE>`, `msCGILoadMap()` or `loadParams()`), probed first and sufficient on its own, or from `{base}/ogcapi/api?f=json` when it is a valid OpenAPI 3 document with a `/collections` path and a `servers` URL naming `mapserv` or `mapserver`.
 2. Read `{base}/ogcapi/collections?f=json` and take up to two collection ids.
 3. For each collection, request `items/{id}?f=json` with a random id. A feature for that id means the endpoint is a catch-all and is not reported.
-4. Request a quote-bearing id. A feature means the endpoint does not treat the quote as a literal and is not reported.
+4. Request a quote-bearing id (e.g., `zzz'`). A feature for that id means the value was not compared as an opaque string — the endpoint normalizes, strips, or otherwise processes the quote — so the naive predicate concatenation this detector tests does not hold there, and the endpoint is not reported.
 5. Request the true predicate `ostorlab<random>' OR 1=1 OR '1'='1`; it must return a GeoJSON feature.
 6. Request the false predicate `ostorlab<random>' AND 1=2 AND '1'='1`; it must not return a feature.
 
@@ -63,7 +63,7 @@ The MapServer CGI error page is a landing marker, so the companion WhatWeb plugi
 
 ```shell
 oxo scan run --install --agent agent/ostorlab/asteroid \
-  --arg 'custom_cve_list:[]' link --url https://maps.example.com/cgi-bin/mapserv/localdemo/ogcapi
+  link --url https://maps.example.com/cgi-bin/mapserv/localdemo/ogcapi
 ```
 
 This detector has no CVE id — GHSA-4jrx-3wx7-6pm4 has none assigned — so it cannot be selected via the CVE list and runs in any normal scan of an http/https target. The probe is sent to the standard OGC API roots (`{base}/ogcapi/api?f=json`), so a bare-origin IP/domain asset is probed there just like an explicit `mapserv` URL. The README's [Run selected CVEs](../README.md#run-selected-cves) section covers the general syntax.
