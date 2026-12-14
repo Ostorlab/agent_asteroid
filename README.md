@@ -238,6 +238,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-150771](agent/exploits/cve_2026_150771.py) | [OpenBiliClaw unauthenticated Bilibili credential export](docs/cve-2026-150771.md) | Remote |
 | [CVE-2026-150767](agent/exploits/cve_2026_150767.py) | [ConvertX publicly documented default JWT signing secret](docs/cve-2026-150767.md) | Remote |
 | [CVE-2026-150687](agent/exploits/cve_2026_150687.py) | [Blinko unauthenticated link-preview server-side request forgery (loopback/internal fetch)](docs/cve-2026-150687.md) | Remote |
 | [CVE-2026-150706](agent/exploits/cve_2026_150706.py) | [goshs ?goshs-info webroot ACL bypass](docs/cve-2026-150706.md) | Remote |
