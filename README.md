@@ -31,9 +31,9 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 757 |
+| CVEs checked automatically during an `oxo` scan | 758 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **831** |
+| **Unique CVEs covered** | **843** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
@@ -49,7 +49,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (757 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (758 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -209,15 +209,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 746 remote checks with the 85 inventory-only assessments:
-**842 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 758 remote checks with the 85 inventory-only assessments:
+**843 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 460 | 63 | 523 |
+| 2026 | 461 | 63 | 524 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -232,9 +232,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **757** | **85** | **842** |
+| **Total** | **758** | **85** | **843** |
 
-<details><summary><b>2026 — 523 CVEs</b></summary>
+<details><summary><b>2026 — 524 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -757,6 +757,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-149209](agent/exploits/cve_2026_149209.py) | [KiwiFS /raw file route bypasses configured authentication](docs/cve-2026-149209.md) | Remote |
 | [CVE-2026-149771](agent/exploits/cve_2026_149771.py) | [OpenNMS Hawtio console accepts anonymous JMX access](docs/cve-2026-149771.md) | Remote |
 | [CVE-2026-150705](agent/exploits/cve_2026_150705.py) | [goshs `?bulk` download bypasses a fail-closed directory ACL](docs/cve-2026-150705.md) | Remote |
+| [CVE-2026-150734](agent/exploits/cve_2026_150734.py) | [Pinpoint collector actuator endpoints are exposed without authentication](docs/cve-2026-150734.md) | Remote |
 | [CVE-2026-141126](agent/exploits/cve_2026_141126.py) | [Eclipse Hono device registry management API answers without authentication](docs/cve-2026-141126.md) | Remote |
 | [CVE-2026-96779](agent/exploits/cve_2026_96779.py) | [NewClaw dashboard session-token signature fallback](docs/cve-2026-96779.md) | Remote |
 | [CVE-2026-150650](agent/exploits/cve_2026_82489.py) | openIMIS ReportBro preview arbitrary file read (same flaw as CVE-2026-82489) | Remote |
