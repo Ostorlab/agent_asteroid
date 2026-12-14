@@ -37,7 +37,7 @@ own role document, and changes no configuration.
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 13 December 2026._
+_Coverage snapshot: 14 December 2026._
 
 Counts deduplicate CVE IDs from the registered remote detectors and inventory
 assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
@@ -762,6 +762,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-96779](agent/exploits/cve_2026_96779.py) | [NewClaw dashboard session-token signature fallback](docs/cve-2026-96779.md) | Remote |
 | [CVE-2026-150650](agent/exploits/cve_2026_82489.py) | openIMIS ReportBro preview arbitrary file read (same flaw as CVE-2026-82489) | Remote |
 | [CVE-2026-150702](agent/exploits/cve_2026_150702.py) | [LANserve double-decoded path traversal outside the shared directory](docs/cve-2026-150702.md) | Remote |
+| [CVE-2026-150741](agent/exploits/cve_2026_150741.py) | [mcp-tinybird unauthenticated MCP SSE transport exposes the Tinybird tools](docs/cve-2026-150741.md) | Remote |
 
 </details>
 
