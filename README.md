@@ -232,7 +232,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **757** | **85** | **842** |
+| **Total** | **758** | **85** | **843** |
 
 <details><summary><b>2026 — 524 CVEs</b></summary>
 
