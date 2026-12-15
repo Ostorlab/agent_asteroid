@@ -233,7 +233,7 @@ See the [publishing Wordfence advisory](https://www.wordfence.com/blog/2026/06/c
 
 Exact headings were checked at current trunk and representative affected tags,
 not every historical release. The test fixture
-`tests/exploits/fixtures/wordpress_readme_headers.json` preserves all 42 fetched
+`tests/exploits/fixtures/wordpress_readme_headers.json` preserves all 49 fetched
 header excerpts and the SHA-256 of each full source readme. Tests exercise each
 heading through the public detector, including version boundaries and unchanged
 vendor header whitespace. The reviewed source revision for candidate discovery
