@@ -7,8 +7,8 @@ from pytest_mock import plugin
 from agent import definitions, reachability
 
 
-def _target(host: str, port: int = 443) -> definitions.Target:
-    return definitions.Target(scheme="https", host=host, port=port)
+def _target(host: str, port: int = 443, scheme: str = "https") -> definitions.Target:
+    return definitions.Target(scheme=scheme, host=host, port=port)
 
 
 def testIsTargetReachable_whenConnectionOpens_returnsTrue(
@@ -69,3 +69,31 @@ def testFilterReachableTargets_whenSomeTargetsUnreachable_keepsOnlyReachableOnes
 
 def testFilterReachableTargets_whenNoTargets_returnsEmptyList() -> None:
     assert reachability.filter_reachable_targets([]) == []
+
+
+def testIsTargetReachable_whenDatagramScheme_doesNotAttemptTcp(
+    mocker: plugin.MockerFixture,
+) -> None:
+    """A UDP/SNMP target cannot answer a TCP connect but must not be dropped."""
+    connect = mocker.patch("socket.create_connection")
+
+    assert (
+        reachability.is_target_reachable(_target("snmp.example.com", 161, "udp"))
+        is True
+    )
+    assert (
+        reachability.is_target_reachable(_target("snmp.example.com", 161, "snmp"))
+        is True
+    )
+    connect.assert_not_called()
+
+
+def testFilterReachableTargets_whenDatagramTargetIsPresent_keepsIt(
+    mocker: plugin.MockerFixture,
+) -> None:
+    """The TCP reachability gate keeps datagram targets for their own probes."""
+    mocker.patch("socket.create_connection")
+    udp = _target("snmp.example.com", 161, "udp")
+    live = _target("live.example.com")
+
+    assert reachability.filter_reachable_targets([udp, live]) == [udp, live]

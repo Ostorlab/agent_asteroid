@@ -10,6 +10,11 @@ logger = logging.getLogger(__name__)
 
 CONNECT_TIMEOUT_SECONDS = 5
 MAX_WORKERS = 32
+# Datagram services (SNMP/UDP and similar) cannot answer a TCP connect, so the
+# TCP reachability gate can never mark them reachable and would drop every such
+# target before any exploit runs. Their own probes are bounded, so they are
+# passed through instead.
+DATAGRAM_SCHEMES = frozenset({"udp", "snmp"})
 
 
 def is_target_reachable(
@@ -18,7 +23,9 @@ def is_target_reachable(
     """Check that a TCP connection can be opened on the target's host and port.
 
     Only the TCP connection is tested, TLS is deliberately not: legacy devices that only speak old TLS versions
-    are valid targets and a modern handshake would wrongly drop them.
+    are valid targets and a modern handshake would wrongly drop them. Datagram
+    transports cannot answer a TCP connect, so they are treated as reachable and
+    left to the per-exploit bounds.
 
     Args:
         target: Target to probe.
@@ -27,6 +34,8 @@ def is_target_reachable(
     Returns:
         - True if the host accepts the connection, False if it doesn't resolve, refuses it or times out.
     """
+    if target.scheme.lower() in DATAGRAM_SCHEMES:
+        return True
     try:
         with socket.create_connection((target.host, target.port), timeout=timeout):
             return True
