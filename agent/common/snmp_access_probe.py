@@ -30,7 +30,7 @@ import typing
 
 from pysnmp import error as pysnmp_errors
 from pysnmp.hlapi import asyncio as snmp_asyncio
-from pysnmp.proto import rfc1902, rfc1905
+from pysnmp.proto import rfc1902
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +41,6 @@ NS_MODULE_NAME_OID = "1.3.6.1.4.1.8072.1.3.2.3.1.2.1"
 NET_SNMP_LINUX_SYS_OBJECT_ID = "1.3.6.1.4.1.8072.3.2.10"
 DEFAULT_TIMEOUT_SECONDS = 4.0
 COMMUNITY_PREFIX = "ostorlab-snmp-"
-_NO_VALUE_TYPES = (rfc1905.NoSuchObject, rfc1905.NoSuchInstance, rfc1905.EndOfMibView)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -59,10 +58,6 @@ class SnmpAccessProbeResult:
     sys_descr: str | None = None
     sys_object_id: str | None = None
     evidence: str = ""
-
-
-def _is_value(value: object) -> bool:
-    return not isinstance(value, _NO_VALUE_TYPES)
 
 
 def _text(value: object) -> str | None:
