@@ -1,17 +1,10 @@
 # WordPress plugin potential exposure checks added in the 2026 gap batch
 
-Verified 2026-11-05, extended 2026-11-06, 2026-12-02, 2026-12-10 and 2026-12-15. This batch adds **25
-independent remote CVE checks across 22 plugin slugs**, plus **one
-owner-inventory-only Avada Builder assessment** (23 slugs and 26 CVEs total). The CVE year is not the batch
-year: the first 19 remote templates appeared on Nuclei main during 2026, while
-the 2026-11-06 extension (CVE-2026-119481, CVE-2026-65555 and CVE-2026-100109)
-was selected from the 2026-11-04T01:20Z–2026-11-06T01:20Z NVD window and the
-Patchstack, CVEProject and WPScan CNA records. The 2026-12-02 extension adds
-CVE-2026-126756 (Listdom) and CVE-2026-130636 (Infocob CRM Forms) from the
-Wordfence CNA records; the 2026-12-15 extension adds CVE-2026-142461 (Sunshine
-Photo Cart) from the same CNA. Nuclei established
-candidate scope only for the first batch; the primary advisory and vendor
-readmes establish every policy.
+Verified 2026-11-05, extended 2026-11-06, 2026-12-02, 2026-12-10 and 2026-12-15. This batch adds **25 independent remote CVE checks across 22 plugin slugs**, plus **one owner-inventory-only Avada Builder assessment** (23 slugs and 26 CVEs total).
+
+The CVE year is not the batch year: the first 19 remote templates appeared on Nuclei main during 2026, while the 2026-11-06 extension (CVE-2026-119481, CVE-2026-65555 and CVE-2026-100109) was selected from the 2026-11-04T01:20Z–2026-11-06T01:20Z NVD window and the Patchstack, CVEProject and WPScan CNA records.
+
+The 2026-12-02 extension adds CVE-2026-126756 (Listdom) and CVE-2026-130636 (Infocob CRM Forms) from the Wordfence CNA records; the 2026-12-15 extension adds CVE-2026-142461 (Sunshine Photo Cart) from the same CNA. Nuclei established candidate scope only for the first batch; the primary advisory and vendor readmes establish every policy.
 
 ## Independent per-CVE registrations
 
@@ -180,12 +173,13 @@ Its minimum WordPress role is unresolved.
   is ineffective on nginx, IIS or Apache with `AllowOverride None`).
 - **Sunshine Photo Cart CVE-2026-142461:** the Wordfence CNA describes an
   authorization bypass through **3.8.3**, fixed in **3.8.4** (CWE-862, CVSS 3.1
-  7.5). The plugin grants an unscoped `read_private_posts` capability, and the
+  7.5). The plugin grants an unscoped `read_private_posts` capability, so the
   public `/wp/v2/posts` REST endpoint can return private posts and pages to an
-  unauthenticated caller; the advisory's path brute-forces sequential
-  attachment IDs through `comment_post_ID` until one whose parent is a private
-  `sunshine-gallery` is found. The check reports only the advertised readme
-  release; it never requests private posts or enumerates attachment IDs.
+  unauthenticated caller. The advisory describes brute-forcing sequential
+  attachment IDs through `comment_post_ID` until it finds one whose parent is a
+  private `sunshine-gallery`; the check never exercises this path. The check
+  reports only the advertised readme release; it never requests private posts
+  or enumerates attachment IDs.
   Actual disclosure additionally depends on an installed and activated plugin,
   a private gallery with a public attachment, and the capability grant reaching
   the REST endpoint.
