@@ -31,9 +31,9 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 763 |
+| CVEs checked automatically during an `oxo` scan | 764 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **848** |
+| **Unique CVEs covered** | **849** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
@@ -217,7 +217,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 466 | 63 | 529 |
+| 2026 | 467 | 63 | 530 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -232,12 +232,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **763** | **85** | **848** |
+| **Total** | **764** | **85** | **849** |
 
-<details><summary><b>2026 — 529 CVEs</b></summary>
+<details><summary><b>2026 — 530 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-151497](agent/exploits/cve_2026_151497.py) | [AVideo accepts a public-page token as standalone live authentication](docs/cve-2026-151497.md) | Remote |
 | [CVE-2026-150771](agent/exploits/cve_2026_150771.py) | [OpenBiliClaw unauthenticated Bilibili credential export](docs/cve-2026-150771.md) | Remote |
 | [CVE-2026-151643](agent/exploits/cve_2026_151643.py) | [ToolJet public login-configuration LDAP credential disclosure](docs/cve-2026-151643.md) | Remote |
 | [CVE-2026-150767](agent/exploits/cve_2026_150767.py) | [ConvertX publicly documented default JWT signing secret](docs/cve-2026-150767.md) | Remote |
