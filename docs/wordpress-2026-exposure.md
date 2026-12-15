@@ -1,16 +1,10 @@
 # WordPress plugin potential exposure checks added in the 2026 gap batch
 
-Verified 2026-11-05, extended 2026-11-06, 2026-12-02 and 2026-12-10. This batch adds **24 independent remote
-CVE checks across 21 plugin slugs**, plus **one owner-inventory-only Avada
-Builder assessment** (22 slugs and 25 CVEs total). The CVE year is not the batch
-year: the first 19 remote templates appeared on Nuclei main during 2026, while
-the 2026-11-06 extension (CVE-2026-119481, CVE-2026-65555 and CVE-2026-100109)
-was selected from the 2026-11-04T01:20Z–2026-11-06T01:20Z NVD window and the
-Patchstack, CVEProject and WPScan CNA records. The 2026-12-02 extension adds
-CVE-2026-126756 (Listdom) and CVE-2026-130636 (Infocob CRM Forms) from the
-Wordfence CNA records. Nuclei established
-candidate scope only for the first batch; the primary advisory and vendor
-readmes establish every policy.
+Verified 2026-11-05, extended 2026-11-06, 2026-12-02, 2026-12-10 and 2026-12-15. This batch adds **25 independent remote CVE checks across 22 plugin slugs**, plus **one owner-inventory-only Avada Builder assessment** (23 slugs and 26 CVEs total).
+
+The CVE year is not the batch year: the first 19 remote templates appeared on Nuclei main during 2026, while the 2026-11-06 extension (CVE-2026-119481, CVE-2026-65555 and CVE-2026-100109) was selected from the 2026-11-04T01:20Z–2026-11-06T01:20Z NVD window and the Patchstack, CVEProject and WPScan CNA records.
+
+The 2026-12-02 extension adds CVE-2026-126756 (Listdom); the 2026-12-10 extension adds CVE-2026-130636 (Infocob CRM Forms); the 2026-12-15 extension adds CVE-2026-142461 (Sunshine Photo Cart), all from the Wordfence CNA. Nuclei established candidate scope only for the first batch; the primary advisory and vendor readmes establish every policy.
 
 ## Independent per-CVE registrations
 
@@ -112,6 +106,7 @@ key, so `custom_cve_list` selects exactly one CVE even for shared plugin slugs.
 | CVE-2026-100109 | `ultimate-security-for-woocommerce` | `>= 1.0.10 and <= 1.0.16` | Critical | Advertised readme release | [WPScan CNA](https://wpscan.com/vulnerability/b4d26eb3-ab32-456e-9f69-9ab300fdf44c/) | — (NVD/advisory discovery) |
 | CVE-2026-126756 | `listdom` | `<= 6.4.0` | Critical | Advertised readme release | [Wordfence CNA](https://www.cve.org/CVERecord?id=CVE-2026-126756) | — (NVD/advisory discovery) |
 | CVE-2026-130636 | `infocob-crm-forms` | `<= 2.7.0` | Critical | Advertised readme release | [Wordfence CNA](https://www.cve.org/CVERecord?id=CVE-2026-130636) | — (NVD/advisory discovery) |
+| CVE-2026-142461 | `sunshine-photo-cart` | `<= 3.8.3` | High | Advertised readme release | [Wordfence CNA](https://www.wordfence.com/threat-intel/vulnerabilities/id/f0d3915f-56ab-441f-9283-86ca6304f9a7?source=cve) | — (NVD/advisory discovery) |
 
 CNA severity is retained except CVE-2024-5333 and CVE-2025-12841, whose Medium
 5.3 ratings come from CISA ADP enrichment in their CVE records. Meta Box
@@ -176,6 +171,18 @@ Its minimum WordPress role is unresolved.
   execution additionally depends on a reachable upload path, a served upload
   directory and web-server execution (the plugin's Apache `.htaccess` deny rule
   is ineffective on nginx, IIS or Apache with `AllowOverride None`).
+- **Sunshine Photo Cart CVE-2026-142461:** the Wordfence CNA describes an
+  authorization bypass through **3.8.3**, fixed in **3.8.4** (CWE-862, CVSS 3.1
+  7.5). The plugin grants an unscoped `read_private_posts` capability, so the
+  public `/wp/v2/posts` REST endpoint can return private posts and pages to an
+  unauthenticated caller. The advisory describes brute-forcing sequential
+  attachment IDs through `comment_post_ID` until it finds one whose parent is a
+  private `sunshine-gallery`; the check never exercises this path. The check
+  reports only the advertised readme release; it never requests private posts
+  or enumerates attachment IDs.
+  Actual disclosure additionally depends on an installed and activated plugin,
+  a private gallery with a public attachment, and the capability grant reaching
+  the REST endpoint.
 - Data/configuration prerequisites remain unknown: password-protected Events
   Calendar events; SureForms notification metadata; WPBookit customer records;
   Bookit payment options; WooCommerce document/template processing; GEO my WP
@@ -220,7 +227,7 @@ See the [publishing Wordfence advisory](https://www.wordfence.com/blog/2026/06/c
 
 Exact headings were checked at current trunk and representative affected tags,
 not every historical release. The test fixture
-`tests/exploits/fixtures/wordpress_readme_headers.json` preserves all 42 fetched
+`tests/exploits/fixtures/wordpress_readme_headers.json` preserves all 49 fetched
 header excerpts and the SHA-256 of each full source readme. Tests exercise each
 heading through the public detector, including version boundaries and unchanged
 vendor header whitespace. The reviewed source revision for candidate discovery
@@ -250,6 +257,7 @@ is [Nuclei fef763cd6e1da264eca8668741edef52faa743f6](https://github.com/projectd
 - **CVE-2026-100109 / `ultimate-security-for-woocommerce`:** [trunk](https://plugins.svn.wordpress.org/ultimate-security-for-woocommerce/trunk/readme.txt); [tags/1.0.16](https://plugins.svn.wordpress.org/ultimate-security-for-woocommerce/tags/1.0.16/readme.txt); [tags/1.0.10](https://plugins.svn.wordpress.org/ultimate-security-for-woocommerce/tags/1.0.10/readme.txt).
 - **CVE-2026-126756 / `listdom`:** [trunk](https://plugins.svn.wordpress.org/listdom/trunk/readme.txt); [tags/6.4.0](https://plugins.svn.wordpress.org/listdom/tags/6.4.0/readme.txt).
 - **CVE-2026-130636 / `infocob-crm-forms`:** [trunk](https://plugins.svn.wordpress.org/infocob-crm-forms/trunk/readme.txt); [tags/2.7.0](https://plugins.svn.wordpress.org/infocob-crm-forms/tags/2.7.0/readme.txt); [changeset 3810990](https://plugins.trac.wordpress.org/changeset/3810990/infocob-crm-forms/trunk/admin/classes/SubmissionLog.php).
+- **CVE-2026-142461 / `sunshine-photo-cart`:** [trunk](https://plugins.svn.wordpress.org/sunshine-photo-cart/trunk/readme.txt); [tags/3.8.3](https://plugins.svn.wordpress.org/sunshine-photo-cart/tags/3.8.3/readme.txt); [tags/3.8.4](https://plugins.svn.wordpress.org/sunshine-photo-cart/tags/3.8.4/readme.txt); [3.8.3 `misc.php`](https://plugins.trac.wordpress.org/browser/sunshine-photo-cart/tags/3.8.3/includes/functions/misc.php#L653).
 
 ## Deferred candidates
 
