@@ -4,7 +4,7 @@ Verified 2026-11-05, extended 2026-11-06, 2026-12-02, 2026-12-10 and 2026-12-15.
 
 The CVE year is not the batch year: the first 19 remote templates appeared on Nuclei main during 2026, while the 2026-11-06 extension (CVE-2026-119481, CVE-2026-65555 and CVE-2026-100109) was selected from the 2026-11-04T01:20Z–2026-11-06T01:20Z NVD window and the Patchstack, CVEProject and WPScan CNA records.
 
-The 2026-12-02 extension adds CVE-2026-126756 (Listdom) from the Wordfence CNA record; the 2026-12-10 extension adds CVE-2026-130636 (Infocob CRM Forms) from the same CNA; the 2026-12-15 extension adds CVE-2026-142461 (Sunshine Photo Cart) from the same CNA. Nuclei established candidate scope only for the first batch; the primary advisory and vendor readmes establish every policy.
+The 2026-12-02, 2026-12-10 and 2026-12-15 extensions add CVE-2026-126756 (Listdom), CVE-2026-130636 (Infocob CRM Forms) and CVE-2026-142461 (Sunshine Photo Cart), all from the Wordfence CNA. Nuclei established candidate scope only for the first batch; the primary advisory and vendor readmes establish every policy.
 
 ## Independent per-CVE registrations
 
