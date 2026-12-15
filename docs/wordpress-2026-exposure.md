@@ -179,7 +179,7 @@ Its minimum WordPress role is unresolved.
   directory and web-server execution (the plugin's Apache `.htaccess` deny rule
   is ineffective on nginx, IIS or Apache with `AllowOverride None`).
 - **Sunshine Photo Cart CVE-2026-142461:** the Wordfence CNA describes an
-  authorization bypass through **3.8.3**, fixed in **3.8.4** (CWE-863, CVSS 3.1
+  authorization bypass through **3.8.3**, fixed in **3.8.4** (CWE-862, CVSS 3.1
   7.5). The plugin grants an unscoped `read_private_posts` capability, and the
   public `/wp/v2/posts` REST endpoint can return private posts and pages to an
   unauthenticated caller; the advisory's path brute-forces sequential
