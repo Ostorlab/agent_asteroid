@@ -81,6 +81,7 @@ from agent.exploits import cve_2025_22457
         ("CVE-2026-145179", "CVE2026145179Exploit"),
         ("CVE-2026-133538", "CVE2026133538Exploit"),
         ("CVE-2026-142748", "NemesIISExploit"),
+        ("CVE-2026-145705", "IIS2BleedExploit"),
         ("CVE-2026-130807", "CVE2026130807Exploit"),
         ("CVE-2026-149209", "CVE2026149209Exploit"),
         ("CVE-2026-141126", "CVE2026141126Exploit"),
@@ -105,6 +106,8 @@ from agent.exploits import cve_2025_22457
         ("CVE-2026-102288", "CVE2026102288Exploit"),
         ("CVE-2026-150741", "CVE2026150741Exploit"),
         ("CVE-2026-150771", "CVE2026150771Exploit"),
+        ("CVE-2026-151643", "CVE2026151643Exploit"),
+        ("CVE-2026-150767", "CVE2026150767Exploit"),
         ("CVE-2026-151973", "CVE2026151973Exploit"),
     ],
 )
