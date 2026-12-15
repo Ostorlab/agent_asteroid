@@ -76,6 +76,7 @@ def testIsTargetReachable_whenDatagramScheme_doesNotAttemptTcp(
 ) -> None:
     """A UDP/SNMP target cannot answer a TCP connect but must not be dropped."""
     connect = mocker.patch("socket.create_connection")
+    resolve = mocker.patch("socket.getaddrinfo")
 
     assert (
         reachability.is_target_reachable(_target("snmp.example.com", 161, "udp"))
@@ -86,6 +87,28 @@ def testIsTargetReachable_whenDatagramScheme_doesNotAttemptTcp(
         is True
     )
     connect.assert_not_called()
+    assert resolve.call_count == 2
+
+
+def testIsTargetReachable_whenDatagramHostDoesNotResolve_returnsFalse(
+    mocker: plugin.MockerFixture,
+) -> None:
+    mocker.patch("socket.create_connection")
+    mocker.patch("socket.getaddrinfo", side_effect=socket.gaierror)
+
+    assert (
+        reachability.is_target_reachable(_target("nope.example.com", 161, "udp"))
+        is False
+    )
+
+
+def testIsTargetReachable_whenDatagramHostnameIsNotIdnaEncodable_returnsFalse(
+    mocker: plugin.MockerFixture,
+) -> None:
+    mocker.patch("socket.create_connection")
+    mocker.patch("socket.getaddrinfo", side_effect=UnicodeError)
+
+    assert reachability.is_target_reachable(_target("bad..host", 161, "udp")) is False
 
 
 def testFilterReachableTargets_whenDatagramTargetIsPresent_keepsIt(
@@ -93,6 +116,7 @@ def testFilterReachableTargets_whenDatagramTargetIsPresent_keepsIt(
 ) -> None:
     """The TCP reachability gate keeps datagram targets for their own probes."""
     mocker.patch("socket.create_connection")
+    mocker.patch("socket.getaddrinfo")
     udp = _target("snmp.example.com", 161, "udp")
     live = _target("live.example.com")
 

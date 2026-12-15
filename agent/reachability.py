@@ -24,8 +24,8 @@ def is_target_reachable(
 
     Only the TCP connection is tested, TLS is deliberately not: legacy devices that only speak old TLS versions
     are valid targets and a modern handshake would wrongly drop them. Datagram
-    transports cannot answer a TCP connect, so they are treated as reachable and
-    left to the per-exploit bounds.
+    transports cannot answer a TCP connect, so they are resolved and left to the
+    per-exploit bounds.
 
     Args:
         target: Target to probe.
@@ -35,7 +35,17 @@ def is_target_reachable(
         - True if the host accepts the connection, False if it doesn't resolve, refuses it or times out.
     """
     if target.scheme.lower() in DATAGRAM_SCHEMES:
-        return True
+        # Datagram services cannot answer a TCP connect, so liveness is left to
+        # the per-exploit bounds. Resolve the name here anyway: the TCP branch
+        # used to cull unresolvable or non-IDNA hosts upfront, and without this
+        # check every dead datagram host would reach an exploit probe that pays
+        # a full setup and timeout.
+        try:
+            socket.getaddrinfo(target.host, target.port, type=socket.SOCK_DGRAM)
+            return True
+        except (OSError, UnicodeError) as e:
+            logger.info("target %s:%s is unreachable: %s", target.host, target.port, e)
+            return False
     try:
         with socket.create_connection((target.host, target.port), timeout=timeout):
             return True
