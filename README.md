@@ -31,9 +31,9 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 763 |
+| CVEs checked automatically during an `oxo` scan | 764 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **848** |
+| **Unique CVEs covered** | **849** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
@@ -49,7 +49,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (763 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (764 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -209,15 +209,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 763 remote checks with the 85 inventory-only assessments:
-**848 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 764 remote checks with the 85 inventory-only assessments:
+**849 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 466 | 63 | 529 |
+| 2026 | 467 | 63 | 530 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 31 | 2 | 33 |
@@ -232,9 +232,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **763** | **85** | **848** |
+| **Total** | **764** | **85** | **849** |
 
-<details><summary><b>2026 — 529 CVEs</b></summary>
+<details><summary><b>2026 — 530 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -721,6 +721,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-142181](agent/exploits/cve_2026_142181.py) | [Dgraph Zero unauthenticated debug command-line disclosure](docs/cve-2026-142181.md) | Remote |
 | [CVE-2026-142241](agent/exploits/cve_2026_142241.py) | [Mercury unauthenticated notebook contents disclosure](docs/cve-2026-142241.md) | Remote |
 | [CVE-2026-142260](agent/exploits/cve_2026_142260.py) | [Calibre-Web unauthenticated book metadata disclosure via /ajax/book LIKE pattern](docs/cve-2026-142260.md) | Remote |
+| [CVE-2026-142461](agent/exploits/wordpress_readme_2026.py) | [Sunshine Photo Cart unauthenticated private-post disclosure (advertised-release exposure)](docs/wordpress-2026-exposure.md) | Remote |
 | [CVE-2026-142640](agent/exploits/cve_2026_142640.py) | [FireBox shortcode fallback-callback privilege escalation (advertised-release exposure)](docs/cve-2026-142640.md) | Remote |
 | [CVE-2026-142685](agent/exploits/cve_2026_142685.py) | [Essential Widgets shortcode callback privilege escalation (advertised-release exposure)](docs/cve-2026-142685.md) | Remote |
 | [CVE-2026-143958](agent/exploits/cve_2026_143958.py) | [SigNoz MCP server unauthenticated caller-controlled backend SSRF](docs/cve-2026-143958.md) | Remote |
