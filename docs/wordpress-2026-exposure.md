@@ -4,7 +4,14 @@ Verified 2026-11-05, extended 2026-11-06, 2026-12-02, 2026-12-10, 2026-12-15 and
 
 The CVE year is not the batch year: the first 19 remote templates appeared on Nuclei main during 2026, while the 2026-11-06 extension (CVE-2026-119481, CVE-2026-65555 and CVE-2026-100109) was selected from the 2026-11-04T01:20Z–2026-11-06T01:20Z NVD window and the Patchstack, CVEProject and WPScan CNA records.
 
-The 2026-12-02 extension adds CVE-2026-126756 (Listdom); the 2026-12-10 extension adds CVE-2026-130636 (Infocob CRM Forms); the 2026-12-15 extension adds CVE-2026-142461 (Sunshine Photo Cart); the 2026-12-16 extension adds CVE-2026-145201 (VikAppointments Services Booking Calendar) and CVE-2026-135648 (User Frontend), all from the Wordfence CNA. Nuclei established candidate scope only for the first batch; the primary advisory and vendor readmes establish every policy.
+Recent extensions, all from the Wordfence CNA:
+
+- 2026-12-02: CVE-2026-126756 (Listdom).
+- 2026-12-10: CVE-2026-130636 (Infocob CRM Forms).
+- 2026-12-15: CVE-2026-142461 (Sunshine Photo Cart).
+- 2026-12-16: CVE-2026-145201 (VikAppointments Services Booking Calendar) and CVE-2026-135648 (User Frontend).
+
+Nuclei established candidate scope only for the first batch; the primary advisory and vendor readmes establish every policy.
 
 ## Independent per-CVE registrations
 
@@ -189,22 +196,25 @@ Its minimum WordPress role is unresolved.
   CNA describes unauthenticated arbitrary file upload to remote code execution
   through **1.2.24**, fixed in **1.2.25** (CVSS 3.1 9.8). The
   `media.dropupload` and `configuration.mailpreview` AJAX tasks reach
-  `getTemplate` without a capability check; the pre-dispatch callback can be
-  skipped by setting `option=other`, which rewrites the hook name to an
-  unregistered one, and a valid nonce is publicly emitted on any page that
-  renders the `[vikappointments view="employeeslist"]` shortcode. The check
-  reports only the advertised readme release; it never requests the AJAX tasks,
-  extracts a nonce or uploads a file. Execution additionally depends on a public
-  shortcode page, a served upload directory and an executable file handler.
-  The same **1.2.25** release also fixes CVE-2026-151959, an unauthenticated SQL
-  injection (CVSS 3.1 7.5); that CVE is not registered separately here.
+  `getTemplate` without a capability check. Setting `option=other` rewrites the
+  dispatched hook name to an unregistered one, so the capability pre-dispatch
+  callback never runs and the `media.dropupload` /
+  `configuration.mailpreview` task handler is reached directly. The nonce check
+  does not stop an anonymous caller: a valid nonce is printed in the HTML of any
+  page that renders the `[vikappointments view="employeeslist"]` shortcode. The
+  check reports only the advertised readme release; it never requests the AJAX
+  tasks, extracts a nonce or uploads a file. Execution additionally depends on a
+  public shortcode page, a served upload directory and an executable file
+  handler. The same **1.2.25** release also fixes CVE-2026-151959, an
+  unauthenticated SQL injection (CVSS 3.1 7.5); that CVE is not registered
+  separately here.
 - **User Frontend CVE-2026-135648:** the Wordfence CNA describes unauthenticated
   privilege escalation to account takeover through **4.3.15**, fixed in
   **4.3.16** (CVSS 3.1 9.8). The `submit_post` protected-shortcode guard makes a
-  literal `stripos()` search for `[wpuf-registration`, while the save path also
-  runs `strip_shortcodes()` before `wp_insert_post()`, so a nested payload such
-  as `[wpuf-reg[caption]istration role="editor"]` survives the guard and is
-  stored as a live registration shortcode. The advisory's unauthenticated
+  literal `stripos()` search for `[wpuf-registration`. The save path also runs
+  `strip_shortcodes()` before `wp_insert_post()`. A nested payload such as
+  `[wpuf-reg[caption]istration role="editor"]` therefore survives the guard and
+  is stored as a live registration shortcode. The advisory's unauthenticated
   rating holds only when the non-default `guest_post` option is enabled; a
   default installation needs at least a subscriber-level session to submit post
   content. The check reports only the advertised readme release; it never
@@ -253,7 +263,7 @@ See the [publishing Wordfence advisory](https://www.wordfence.com/blog/2026/06/c
 
 Exact headings were checked at current trunk and representative affected tags,
 not every historical release. The test fixture
-`tests/exploits/fixtures/wordpress_readme_headers.json` preserves all 49 fetched
+`tests/exploits/fixtures/wordpress_readme_headers.json` preserves all 55 fetched
 header excerpts and the SHA-256 of each full source readme. Tests exercise each
 heading through the public detector, including version boundaries and unchanged
 vendor header whitespace. The reviewed source revision for candidate discovery
