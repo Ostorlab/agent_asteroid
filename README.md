@@ -44,8 +44,9 @@ response is checked only for the verification fields it echoes back.
 _Coverage snapshot: 16 December 2026._
 
 The yearly lists below contain 860 distinct CVE IDs. Of the 96 CVEs listed for
-inventory assessment, 11 also have remote checks. The table counts those 11
-in the remote column, leaving 85 inventory-only CVEs.
+inventory assessment, 11 also have remote checks; the yearly table counts those
+11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
+the same flaw are counted separately.
 
 A finding means the observed evidence matches a known-vulnerable condition. A
 clean scan does not prove a target is patched: backports, hotfixes,
@@ -72,7 +73,7 @@ configuration and authenticated-only checks can require local verification.
   - MapServer OGC API Features feature-id SQL injection (GHSA-4jrx-3wx7-6pm4;
     fixed in 8.6.7)
 
-The ten CVEs covered by both modes are:
+The eleven CVEs covered by both modes are:
 
 - Log4Shell (CVE-2021-44228)
 - Spring4Shell (CVE-2022-22965)
@@ -83,6 +84,7 @@ The ten CVEs covered by both modes are:
 - Java4Shell (CVE-2026-114938)
 - PHP Core (CVE-2026-115560)
 - GreaterWMS (CVE-2026-130867)
+- Oracle24Shell (CVE-2026-127507)
 
 See [Java4Shell coverage](docs/shell-java4shell-coverage.md) for trusted JVM
 inventory, hardware prerequisites and short-lived remote observations.
