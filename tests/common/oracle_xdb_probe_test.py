@@ -260,3 +260,60 @@ def testOracleXdbHeaders_whenInspected_validatesStrictAttribution(
     """Both Oracle XML DB Server banner and an XDB secondary header are required."""
     matched, _srv, _auth, _dav = oracle_xdb_probe.is_oracle_xdb_headers(headers)
     assert matched is expected
+
+
+def _build_tti_pro_reply(banner: bytes, field_version: int) -> bytes:
+    """Build a synthetic TNS DATA packet carrying a TTI PRO server reply."""
+    ccap = bytearray(16)
+    ccap[0] = 6
+    ccap[7] = field_version
+    # Header + banner\0 + 2B charset + 1B flags + 2B num_elem(0) + 1B pad + 1B fdo_len(4) + 4B fdo + ccap_len + ccap
+    payload = (
+        b"\x01\x06\x00"
+        + banner
+        + b"\x00\x69\x03\x01\x00\x00\x00\x04\x00\x00\x00\x00"
+        + bytes([len(ccap)])
+        + bytes(ccap)
+    )
+    return oracle_xdb_probe.build_tns_data_packet(payload)
+
+
+def testOracleXdbProbe_whenTtiProFieldVersionPresent_parsesAcrossBannerLengths() -> (
+    None
+):
+    """TTI PRO parser extracts TNS_CCAP_FIELD_VERSION regardless of OS banner length."""
+    pkt_short = _build_tti_pro_reply(b"Windows", 27)
+    pkt_long = _build_tti_pro_reply(b"x86_64/Linux 2.4.xx", 28)
+
+    assert oracle_xdb_probe.parse_tti_pro_field_version(pkt_short) == 27
+    assert oracle_xdb_probe.parse_tti_pro_field_version(pkt_long) == 28
+
+
+def testOracleXdbProbe_whenSqlTtiProReturns28_populatesFieldVersion() -> None:
+    """TNS probe captures TNS_CCAP_FIELD_VERSION=28 from the SQL TTI PRO handshake."""
+
+    def handler(conn: socket.socket, received_http: list[bytes]) -> None:
+        pkt = _recv_one_tns(conn)
+        if pkt is None:
+            return
+        _pkt_type, body = pkt
+        if b"SERVICE_NAME=FREEXDB" in body and b"PRESENTATION=HTTP" in body:
+            conn.sendall(_tns_accept())
+            data_pkt = _recv_one_tns(conn)
+            if data_pkt is not None:
+                received_http.append(data_pkt[1][2:])
+                conn.sendall(oracle_xdb_probe.build_tns_data_packet(_XDB_HTTP_RESPONSE))
+        elif b"SERVICE_NAME=FREE" in body and b"PRESENTATION=HTTP" not in body:
+            conn.sendall(_tns_accept())
+            pro_req = _recv_one_tns(conn)
+            if pro_req is not None:
+                conn.sendall(_build_tti_pro_reply(b"x86_64/Linux 2.4.xx", 28))
+        else:
+            conn.sendall(_tns_refuse(12514))
+
+    with _serve_tns(handler) as (port, _received_http):
+        obs = oracle_xdb_probe.probe_tns("127.0.0.1", port)
+
+    assert obs is not None
+    assert obs.service_name == "FREEXDB"
+    assert obs.tti_field_version == 28

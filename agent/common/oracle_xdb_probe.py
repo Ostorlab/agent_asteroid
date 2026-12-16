@@ -51,6 +51,11 @@ MAX_TNS_PACKET_BYTES = 16384
 MAX_HTTP_HEADER_BYTES = 16384
 DEFAULT_TIMEOUT_SECONDS = 3.0
 DEFAULT_DEADLINE_SECONDS = 12.0
+# Oracle 23.26.3 advertises TNS_CCAP_FIELD_VERSION = 27 (0x1b) in TTI PRO;
+# patched Oracle 23.26.4 bumps TNS_CCAP_FIELD_VERSION to 28 (0x1c).
+TNS_CCAP_FIELD_VERSION_INDEX = 7
+TNS_CCAP_FIELD_VERSION_23_26_4 = 28
+TTI_FUNC_PRO = 0x01
 
 DEFAULT_XDB_SERVICES: tuple[str, ...] = (
     "FREEXDB",
@@ -62,6 +67,13 @@ DEFAULT_XDB_SERVICES: tuple[str, ...] = (
     "DEVXDB",
     "DBXDB",
     "TESTXDB",
+)
+DEFAULT_SQL_SERVICES: tuple[str, ...] = (
+    "FREE",
+    "ORCL",
+    "XE",
+    "ORCLCDB",
+    "CDB1",
 )
 
 _REDIRECT_HOST_RE = re.compile(r"\(HOST=([^)]+)\)", re.IGNORECASE)
@@ -81,12 +93,16 @@ class XdbHttpObservation:
     server_header: str
     www_authenticate: str | None
     dav_header: str | None
+    tti_field_version: int | None = None
 
 
-def build_tns_connect_packet(service_name: str) -> bytes:
-    """Build a standard TNS CONNECT packet requesting HTTP presentation."""
+def build_tns_connect_packet(
+    service_name: str, *, presentation_http: bool = True
+) -> bytes:
+    """Build a standard TNS CONNECT packet for HTTP presentation or SQL TTI."""
+    presentation = "(PRESENTATION=HTTP)" if presentation_http is True else ""
     connect_data = (
-        f"(DESCRIPTION=(CONNECT_DATA=(SERVICE_NAME={service_name})(PRESENTATION=HTTP)))"
+        f"(DESCRIPTION=(CONNECT_DATA=(SERVICE_NAME={service_name}){presentation}))"
     ).encode("ascii")
     total_len = TNS_CONNECT_DATA_OFFSET + len(connect_data)
     header = struct.pack("!HHBBH", total_len, 0, TNS_CONNECT, 0, 0)
@@ -374,6 +390,118 @@ def _probe_tns_service(
     return True, None
 
 
+def parse_tti_pro_field_version(packet_bytes: bytes) -> int | None:
+    """Extract ``TNS_CCAP_FIELD_VERSION`` from a TTI PRO (0x01) TNS DATA reply."""
+    if len(packet_bytes) < 15 or packet_bytes[4] != TNS_DATA:
+        return None
+    payload = packet_bytes[10:]
+    if len(payload) < 8 or payload[0] != TTI_FUNC_PRO:
+        return None
+    nul = payload.find(b"\x00", 3)
+    if nul == -1 or nul + 6 >= len(payload):
+        return None
+    pos = nul + 1
+    num_elem = int.from_bytes(payload[pos + 3 : pos + 5], "little")
+    fdo_header_pos = pos + 5 + num_elem * 5
+    if fdo_header_pos + 2 >= len(payload):
+        return None
+    fdo_len = payload[fdo_header_pos + 1]
+    if fdo_len >= 255:
+        return None
+    ccap_pos = fdo_header_pos + 2 + fdo_len
+    if ccap_pos >= len(payload):
+        return None
+    ccap_len = payload[ccap_pos]
+    ccap_end = ccap_pos + 1 + ccap_len
+    if ccap_end > len(payload) or ccap_len <= TNS_CCAP_FIELD_VERSION_INDEX:
+        return None
+    return payload[ccap_pos + 1 + TNS_CCAP_FIELD_VERSION_INDEX]
+
+
+def _sql_service_candidates(xdb_service_name: str) -> tuple[str, ...]:
+    """Build deduplicated SQL service names from an active <DB>XDB service."""
+    candidates: list[str] = []
+    if xdb_service_name.upper().endswith("XDB") and len(xdb_service_name) > 3:
+        candidates.append(xdb_service_name[:-3])
+    for default_svc in DEFAULT_SQL_SERVICES:
+        if default_svc not in candidates:
+            candidates.append(default_svc)
+    return tuple(candidates)
+
+
+def _probe_tti_field_version(
+    host: str,
+    port: int,
+    xdb_service_name: str,
+    timeout: float,
+    deadline: float,
+) -> int | None:
+    """Query pre-auth TTI PRO over SQL TNS to read TNS_CCAP_FIELD_VERSION."""
+    tti_pro_pkt = build_tns_data_packet(b"\x01\x06\x00Python\x00")
+    for sql_service in _sql_service_candidates(xdb_service_name):
+        if time.monotonic() >= deadline:
+            break
+        connect_pkt = build_tns_connect_packet(sql_service, presentation_http=False)
+        current_host = host
+        current_port = port
+        for _redirect_hop in range(2):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return None
+            try:
+                with socket.create_connection(
+                    (current_host, current_port), timeout=min(timeout, remaining)
+                ) as sock:
+                    sock.settimeout(min(timeout, max(0.1, deadline - time.monotonic())))
+                    sock.sendall(connect_pkt)
+                    packet = _recv_tns_packet(sock, deadline)
+                    if packet is None:
+                        break
+                    pkt_type, body = packet
+                    if pkt_type == TNS_RESEND:
+                        sock.sendall(connect_pkt)
+                        packet = _recv_tns_packet(sock, deadline)
+                        if packet is None:
+                            break
+                        pkt_type, body = packet
+                    if pkt_type == TNS_REFUSE:
+                        break
+                    if pkt_type == TNS_REDIRECT:
+                        redirected = _parse_tns_redirect(body)
+                        if (
+                            redirected is None
+                            or _is_same_target_host(host, redirected[0]) is False
+                        ):
+                            break
+                        current_host, current_port = redirected
+                        continue
+                    if pkt_type != TNS_ACCEPT:
+                        return None
+                    sock.sendall(tti_pro_pkt)
+                    pro_pkt = _recv_tns_packet(sock, deadline)
+                    if pro_pkt is None:
+                        return None
+                    pro_type, pro_body = pro_pkt
+                    raw_tns = (
+                        struct.pack(
+                            "!HHBBH",
+                            TNS_HEADER_LEN + len(pro_body),
+                            0,
+                            pro_type,
+                            0,
+                            0,
+                        )
+                        + pro_body
+                    )
+                    field_ver = parse_tti_pro_field_version(raw_tns)
+                    if field_ver is not None:
+                        return field_ver
+                    break
+            except OSError:
+                break
+    return None
+
+
 def probe_tns(
     host: str,
     port: int,
@@ -391,7 +519,10 @@ def probe_tns(
             host, port, service_name, timeout, deadline
         )
         if observation is not None:
-            return observation
+            field_ver = _probe_tti_field_version(
+                host, port, service_name, timeout, deadline
+            )
+            return dataclasses.replace(observation, tti_field_version=field_ver)
         if is_tns is False:
             break
     return None
