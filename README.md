@@ -36,7 +36,7 @@ Probe boundaries for the checks whose probes are not a plain GET:
   `verifyToken.json.php` endpoint, retains no token, and never calls the
   restreamer or control endpoints; the response is checked only for the
   verification fields it echoes back.
-- **CVE-2026-123728 Shiny.** The check opens one anonymous same-origin
+- **CVE-2026-123728 Shiny for Python.** The check opens one anonymous same-origin
   WebSocket session and sends a single forged `datapath` value for the rendered
   file input; it uploads no file, opens no path itself, writes nothing to
   disk and names no existing file in the forged datapath. The forged value
