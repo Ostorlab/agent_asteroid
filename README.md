@@ -27,7 +27,11 @@ document that in their module. The
 separate CVE-2026-76504 authentication-bypass check submits a random synthetic
 login to the documented encoded login path to prove the bypass; it stores no
 token or cookie, reads only the session's
-own role document, and changes no configuration.
+own role document, and changes no configuration. The CVE-2026-151497 AVideo
+check replays the public `globalToken` the landing page already serves to
+every visitor against the product's own `verifyToken.json.php` endpoint,
+retains no token, and never calls the restreamer or control endpoints; the
+response is checked only for the verification fields it echoes back.
 
 | Coverage | Count |
 | --- | ---: |
@@ -37,7 +41,7 @@ own role document, and changes no configuration.
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 15 December 2026._
+_Coverage snapshot: 16 December 2026._
 
 Counts deduplicate CVE IDs from the registered remote detectors and inventory
 assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
@@ -220,7 +224,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2026 | 468 | 63 | 531 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
-| 2023 | 31 | 2 | 33 |
+| 2023 | 32 | 2 | 34 |
 | 2022 | 12 | 2 | 14 |
 | 2021 | 13 | 1 | 14 |
 | 2020 | 4 | 1 | 5 |
@@ -239,6 +243,8 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-152979](agent/exploits/cve_2026_152979.py) | [mcp-atlassian unauthenticated SSE MCP sessions](docs/cve-2026-152979.md) | Remote |
+| [CVE-2026-151497](agent/exploits/cve_2026_151497.py) | [AVideo accepts a public-page token as standalone live authentication](docs/cve-2026-151497.md) | Remote |
+| [CVE-2026-151973](agent/exploits/cve_2026_151973.py) | [Net-SNMP snmpd missing community authorization (read-only random-community GET)](docs/cve-2026-151973.md) | Remote |
 | [CVE-2026-150771](agent/exploits/cve_2026_150771.py) | [OpenBiliClaw unauthenticated Bilibili credential export](docs/cve-2026-150771.md) | Remote |
 | [CVE-2026-151643](agent/exploits/cve_2026_151643.py) | [ToolJet public login-configuration LDAP credential disclosure](docs/cve-2026-151643.md) | Remote |
 | [CVE-2026-150767](agent/exploits/cve_2026_150767.py) | [ConvertX publicly documented default JWT signing secret](docs/cve-2026-150767.md) | Remote |
@@ -999,7 +1005,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 </details>
 
-<details><summary><b>2023 — 33 CVEs</b></summary>
+<details><summary><b>2023 — 34 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -1036,6 +1042,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2023-50969](agent/exploits/cve_2023_50969.py) | Imperva SecureSphere WAF Bypass for POST Data Inspection Rules | Remote |
 | [CVE-2023-54391](agent/exploits/cve_2023_54391.py) | Proxmox VE authentication bypass via TFA challenge (CVE-2023-54391) | Remote |
 | [CVE-2023-54419](agent/exploits/cve_2023_54419.py) | [nginxWebUI deployment version](docs/nginxwebui-2023-54419.md) | Offline inventory |
+| [CVE-2023-54427](agent/exploits/cve_2023_54427.py) | [One API default root credentials](docs/cve-2023-54427.md) | Remote |
 
 </details>
 
