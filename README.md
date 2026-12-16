@@ -38,8 +38,9 @@ Probe boundaries for the checks whose probes are not a plain GET:
   verification fields it echoes back.
 - **CVE-2026-123728 Shiny.** The check opens one anonymous same-origin
   WebSocket session and sends a single forged `datapath` value for the rendered
-  file input; it uploads no file, opens no path itself and writes nothing to
-  disk. The forged value becomes that input's reactive value, so the
+  file input; it uploads no file, opens no path itself, writes nothing to
+  disk and names no existing file in the forged datapath. The forged value
+  becomes that input's reactive value, so the
   application's own handlers for the input process it before the probe closes
   the session.
 
