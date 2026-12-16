@@ -1,10 +1,10 @@
 # WordPress plugin potential exposure checks added in the 2026 gap batch
 
-Verified 2026-11-05, extended 2026-11-06, 2026-12-02, 2026-12-10 and 2026-12-15. This batch adds **25 independent remote CVE checks across 22 plugin slugs**, plus **one owner-inventory-only Avada Builder assessment** (23 slugs and 26 CVEs total).
+Verified 2026-11-05, extended 2026-11-06, 2026-12-02, 2026-12-10, 2026-12-15 and 2026-12-16. This batch adds **27 independent remote CVE checks across 24 plugin slugs**, plus **one owner-inventory-only Avada Builder assessment** (25 slugs and 28 CVEs total).
 
 The CVE year is not the batch year: the first 19 remote templates appeared on Nuclei main during 2026, while the 2026-11-06 extension (CVE-2026-119481, CVE-2026-65555 and CVE-2026-100109) was selected from the 2026-11-04T01:20Z–2026-11-06T01:20Z NVD window and the Patchstack, CVEProject and WPScan CNA records.
 
-The 2026-12-02 extension adds CVE-2026-126756 (Listdom); the 2026-12-10 extension adds CVE-2026-130636 (Infocob CRM Forms); the 2026-12-15 extension adds CVE-2026-142461 (Sunshine Photo Cart), all from the Wordfence CNA. Nuclei established candidate scope only for the first batch; the primary advisory and vendor readmes establish every policy.
+The 2026-12-02 extension adds CVE-2026-126756 (Listdom); the 2026-12-10 extension adds CVE-2026-130636 (Infocob CRM Forms); the 2026-12-15 extension adds CVE-2026-142461 (Sunshine Photo Cart); the 2026-12-16 extension adds CVE-2026-145201 (VikAppointments Services Booking Calendar) and CVE-2026-135648 (User Frontend), all from the Wordfence CNA. Nuclei established candidate scope only for the first batch; the primary advisory and vendor readmes establish every policy.
 
 ## Independent per-CVE registrations
 
@@ -107,6 +107,8 @@ key, so `custom_cve_list` selects exactly one CVE even for shared plugin slugs.
 | CVE-2026-126756 | `listdom` | `<= 6.4.0` | Critical | Advertised readme release | [Wordfence CNA](https://www.cve.org/CVERecord?id=CVE-2026-126756) | — (NVD/advisory discovery) |
 | CVE-2026-130636 | `infocob-crm-forms` | `<= 2.7.0` | Critical | Advertised readme release | [Wordfence CNA](https://www.cve.org/CVERecord?id=CVE-2026-130636) | — (NVD/advisory discovery) |
 | CVE-2026-142461 | `sunshine-photo-cart` | `<= 3.8.3` | High | Advertised readme release | [Wordfence CNA](https://www.wordfence.com/threat-intel/vulnerabilities/id/f0d3915f-56ab-441f-9283-86ca6304f9a7?source=cve) | — (NVD/advisory discovery) |
+| CVE-2026-145201 | `vikappointments` | `<= 1.2.24` | Critical | Advertised readme release | [Wordfence CNA](https://www.wordfence.com/threat-intel/vulnerabilities/id/cfa2b236-c0aa-4c6d-ab47-887262e28adb?source=cve) | — (NVD/advisory discovery) |
+| CVE-2026-135648 | `wp-user-frontend` | `<= 4.3.15` | Critical | Advertised readme release | [Wordfence CNA](https://www.wordfence.com/threat-intel/vulnerabilities/id/e0fd46fc-db45-4f45-8651-6215a28b25d7?source=cve) | — (NVD/advisory discovery) |
 
 CNA severity is retained except CVE-2024-5333 and CVE-2025-12841, whose Medium
 5.3 ratings come from CISA ADP enrichment in their CVE records. Meta Box
@@ -183,6 +185,30 @@ Its minimum WordPress role is unresolved.
   Actual disclosure additionally depends on an installed and activated plugin,
   a private gallery with a public attachment, and the capability grant reaching
   the REST endpoint.
+- **VikAppointments Services Booking Calendar CVE-2026-145201:** the Wordfence
+  CNA describes unauthenticated arbitrary file upload to remote code execution
+  through **1.2.24**, fixed in **1.2.25** (CVSS 3.1 9.8). The
+  `media.dropupload` and `configuration.mailpreview` AJAX tasks reach
+  `getTemplate` without a capability check; the pre-dispatch callback can be
+  skipped by setting `option=other`, which rewrites the hook name to an
+  unregistered one, and a valid nonce is publicly emitted on any page that
+  renders the `[vikappointments view="employeeslist"]` shortcode. The check
+  reports only the advertised readme release; it never requests the AJAX tasks,
+  extracts a nonce or uploads a file. Execution additionally depends on a public
+  shortcode page, a served upload directory and an executable file handler.
+  The same **1.2.25** release also fixes CVE-2026-151959, an unauthenticated SQL
+  injection (CVSS 3.1 7.5); that CVE is not registered separately here.
+- **User Frontend CVE-2026-135648:** the Wordfence CNA describes unauthenticated
+  privilege escalation to account takeover through **4.3.15**, fixed in
+  **4.3.16** (CVSS 3.1 9.8). The `submit_post` protected-shortcode guard makes a
+  literal `stripos()` search for `[wpuf-registration`, while the save path also
+  runs `strip_shortcodes()` before `wp_insert_post()`, so a nested payload such
+  as `[wpuf-reg[caption]istration role="editor"]` survives the guard and is
+  stored as a live registration shortcode. The advisory's unauthenticated
+  rating holds only when the non-default `guest_post` option is enabled; a
+  default installation needs at least a subscriber-level session to submit post
+  content. The check reports only the advertised readme release; it never
+  submits posts, registers accounts or invokes the form.
 - Data/configuration prerequisites remain unknown: password-protected Events
   Calendar events; SureForms notification metadata; WPBookit customer records;
   Bookit payment options; WooCommerce document/template processing; GEO my WP
@@ -258,6 +284,8 @@ is [Nuclei fef763cd6e1da264eca8668741edef52faa743f6](https://github.com/projectd
 - **CVE-2026-126756 / `listdom`:** [trunk](https://plugins.svn.wordpress.org/listdom/trunk/readme.txt); [tags/6.4.0](https://plugins.svn.wordpress.org/listdom/tags/6.4.0/readme.txt).
 - **CVE-2026-130636 / `infocob-crm-forms`:** [trunk](https://plugins.svn.wordpress.org/infocob-crm-forms/trunk/readme.txt); [tags/2.7.0](https://plugins.svn.wordpress.org/infocob-crm-forms/tags/2.7.0/readme.txt); [changeset 3810990](https://plugins.trac.wordpress.org/changeset/3810990/infocob-crm-forms/trunk/admin/classes/SubmissionLog.php).
 - **CVE-2026-142461 / `sunshine-photo-cart`:** [trunk](https://plugins.svn.wordpress.org/sunshine-photo-cart/trunk/readme.txt); [tags/3.8.3](https://plugins.svn.wordpress.org/sunshine-photo-cart/tags/3.8.3/readme.txt); [tags/3.8.4](https://plugins.svn.wordpress.org/sunshine-photo-cart/tags/3.8.4/readme.txt); [3.8.3 `misc.php`](https://plugins.trac.wordpress.org/browser/sunshine-photo-cart/tags/3.8.3/includes/functions/misc.php#L653).
+- **CVE-2026-145201 / `vikappointments`:** [trunk](https://plugins.svn.wordpress.org/vikappointments/trunk/readme.txt); [tags/1.2.24](https://plugins.svn.wordpress.org/vikappointments/tags/1.2.24/readme.txt); [tags/1.2.25](https://plugins.svn.wordpress.org/vikappointments/tags/1.2.25/readme.txt); [1.2.23 `media.php`](https://plugins.trac.wordpress.org/browser/vikappointments/tags/1.2.23/admin/controllers/media.php#L215); [1.2.23 `dispatcher.php`](https://plugins.trac.wordpress.org/browser/vikappointments/tags/1.2.23/libraries/adapter/event/dispatcher.php#L258).
+- **CVE-2026-135648 / `wp-user-frontend`:** [trunk](https://plugins.svn.wordpress.org/wp-user-frontend/trunk/readme.txt); [tags/4.3.15](https://plugins.svn.wordpress.org/wp-user-frontend/tags/4.3.15/readme.txt); [tags/4.3.16](https://plugins.svn.wordpress.org/wp-user-frontend/tags/4.3.16/readme.txt); [4.3.14 `Frontend_Form_Ajax.php`](https://plugins.trac.wordpress.org/browser/wp-user-frontend/tags/4.3.14/includes/Ajax/Frontend_Form_Ajax.php#L256); [4.3.14 `wpuf-functions.php`](https://plugins.trac.wordpress.org/browser/wp-user-frontend/tags/4.3.14/wpuf-functions.php#L5574).
 
 ## Deferred candidates
 
