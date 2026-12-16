@@ -238,11 +238,12 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2010 | 2 | 0 | 2 |
 | **Total** | **769** | **85** | **854** |
 
-<details><summary><b>2026 — 534 CVEs</b></summary>
+<details><summary><b>2026 — 535 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-92264](agent/exploits/cve_2026_92264.py) | [Lutece Blobstore unauthenticated arbitrary file read through DoDownloadBlob.jsp](docs/cve-2026-92264.md) | Remote |
+| [CVE-2026-127507](agent/exploits/cve_2026_127507.py) | [Oracle24Shell Oracle XML DB HTTP parser exposure over TNS 1521 and HTTP/HTTPS](docs/cve-2026-127507.md) | Remote + inventory |
 | [CVE-2026-152634](agent/exploits/cve_2026_152634.py) | [Schmitech ORBIT unauthenticated /mcp access through a spoofed Host header](docs/cve-2026-152634.md) | Remote |
 | [CVE-2026-152979](agent/exploits/cve_2026_152979.py) | [mcp-atlassian unauthenticated SSE MCP sessions](docs/cve-2026-152979.md) | Remote |
 | [CVE-2026-151497](agent/exploits/cve_2026_151497.py) | [AVideo accepts a public-page token as standalone live authentication](docs/cve-2026-151497.md) | Remote |

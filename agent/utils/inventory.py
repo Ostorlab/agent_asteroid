@@ -112,6 +112,7 @@ from agent.exploits import cve_2026_111497 as envoy_assessment
 from agent.exploits import cve_2026_114625 as vco_assessment
 from agent.exploits import cve_2026_114938 as java4shell_assessment
 from agent.exploits import cve_2026_115560 as php_assessment
+from agent.exploits import cve_2026_127507 as oracle24shell_assessment
 from agent.exploits import cve_2026_130867 as greaterwms_assessment
 from agent.exploits import ruby_regex as ruby_regex_assessment
 from agent.utils import inventory_definitions
@@ -367,6 +368,12 @@ _ASSESSORS["ibaDatCoordinator"] = (
     *_ASSESSORS.get("ibaDatCoordinator", ()),
     cve_2026_8024_assessment.assess_record,
 )
+
+for _oracle_product in oracle24shell_assessment.PRODUCTS:
+    _ASSESSORS[_oracle_product] = (
+        *_ASSESSORS.get(_oracle_product, ()),
+        oracle24shell_assessment.assess_record,
+    )
 
 _ASSESSORS["ibaLogic"] = (
     *_ASSESSORS.get("ibaLogic", ()),
