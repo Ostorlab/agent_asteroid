@@ -31,13 +31,13 @@ own role document, and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 764 |
+| CVEs checked automatically during an `oxo` scan | 765 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **849** |
+| **Unique CVEs covered** | **850** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 15 December 2026._
+_Coverage snapshot: 16 December 2026._
 
 Counts deduplicate CVE IDs from the registered remote detectors and inventory
 assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
@@ -209,8 +209,8 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 764 remote checks with the 85 inventory-only assessments:
-**849 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 765 remote checks with the 85 inventory-only assessments:
+**850 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
@@ -220,7 +220,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2026 | 467 | 63 | 530 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
-| 2023 | 31 | 2 | 33 |
+| 2023 | 32 | 2 | 34 |
 | 2022 | 12 | 2 | 14 |
 | 2021 | 13 | 1 | 14 |
 | 2020 | 4 | 1 | 5 |
@@ -232,7 +232,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **764** | **85** | **849** |
+| **Total** | **765** | **85** | **850** |
 
 <details><summary><b>2026 — 530 CVEs</b></summary>
 
@@ -998,7 +998,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 </details>
 
-<details><summary><b>2023 — 33 CVEs</b></summary>
+<details><summary><b>2023 — 34 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -1006,6 +1006,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2023-3452](agent/exploits/wordpress_readme_2026.py) | Canto (CVE-2023-3452) | Remote |
 | [CVE-2023-4966](agent/exploits/cve_2023_4966.py) | Citrix NetScaler ADC/Gateway sensitive memory disclosure (Citrix Bleed, CVE-2023-4966) | Remote |
 | [CVE-2023-5204](agent/exploits/wordpress_readme_2026.py) | AI ChatBot (WPBot) (CVE-2023-5204) | Remote |
+| [CVE-2023-54427](agent/exploits/cve_2023_54427.py) | [One API default root credentials](docs/cve-2023-54427.md) | Remote |
 | [CVE-2023-6825](agent/exploits/wordpress_readme_2026.py) | File Manager (free edition) (CVE-2023-6825) | Remote |
 | [CVE-2023-6895](agent/exploits/cve_2023_6895.py) | Hikvision Intercom Broadcasting System ping.php command injection (CVE-2023-6895) | Remote |
 | [CVE-2023-22518](agent/exploits/cve_2023_22518.py) | Improper Authorization Vulnerability In Confluence Data Center and Server | Remote |
