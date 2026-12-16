@@ -6,6 +6,7 @@ import typing
 
 import pytest
 from pysnmp.proto import rfc1902
+from pytest_mock import plugin
 
 from agent.common import snmp_access_probe
 
@@ -136,3 +137,17 @@ def testProbe_whenTransportError_returnsNotAnswered(
 
     assert result.answered is False
     assert "SNMP transport error" in result.evidence
+
+
+def testProbe_whenQuerying_closesSnmpEngine(mocker: plugin.MockerFixture) -> None:
+    """The SNMP engine is closed after the request, even on a transport error."""
+    engine = mocker.patch("agent.common.snmp_access_probe.snmp_asyncio.SnmpEngine")
+    mocker.patch(
+        "agent.common.snmp_access_probe.snmp_asyncio.getCmd",
+        new=mocker.AsyncMock(side_effect=OSError("network unreachable")),
+    )
+
+    result = snmp_access_probe.probe("192.0.2.1")
+
+    assert result.answered is False
+    engine.return_value.closeDispatcher.assert_called_once_with()
