@@ -82,6 +82,7 @@ from agent.exploits import cve_2025_22457
         ("CVE-2026-133538", "CVE2026133538Exploit"),
         ("CVE-2026-142748", "NemesIISExploit"),
         ("CVE-2026-145705", "IIS2BleedExploit"),
+        ("CVE-2026-105519", "IISPathEquivalenceExploit"),
         ("CVE-2026-130807", "CVE2026130807Exploit"),
         ("CVE-2026-149209", "CVE2026149209Exploit"),
         ("CVE-2026-141126", "CVE2026141126Exploit"),
@@ -563,7 +564,7 @@ def testAgent_whenOneApiCVERequested_loadsOnlyRequestedDetector() -> None:
 
 
 def testAgent_whenIisPathEquivalenceCVERequested_loadsOnlyRequestedDetector() -> None:
-    """The CVE-2026-105519 rewrite detector survives custom_cve_list selection."""
+    """The CVE-2026-105519 detector survives custom_cve_list selection."""
     with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
         definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
     settings = runtime_definitions.AgentSettings(

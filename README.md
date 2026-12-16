@@ -772,7 +772,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-147671](agent/exploits/cve_2026_147671.py) | [Kerberos Agent unauthenticated `/ws` live-stream socket](docs/cve-2026-147671.md) | Remote |
 | [CVE-2026-142748](agent/exploits/cve_2026_142748.py) | [NemesIIS IIS/ASP.NET pre-authentication RCE, confirmed by marker-only VB injection](docs/cve-2026-142748.md) | Remote |
 | [CVE-2026-145705](agent/exploits/cve_2026_145705.py) | [IIS2Bleed HTTP.sys stale-range-count out-of-bounds read, confirmed by the request-bound wrapped range](docs/cve-2026-145705.md) | Remote |
-| [CVE-2026-105519](agent/exploits/cve_2026_105519.py) | [IIS path-equivalence rewrite reachable through ASP.NET (unpatched-build exposure)](docs/cve-2026-105519.md) | Remote |
+| [CVE-2026-105519](agent/exploits/cve_2026_105519.py) | [IIS path-equivalence protected-source disclosure, confirmed by retrieving web.config through the crafted cookieless path](docs/cve-2026-105519.md) | Remote |
 | [CVE-2026-145783](agent/exploits/cve_2026_145783.py) | [pgAdmin 4 Kerberos login accepts a non-Negotiate Authorization scheme](docs/cve-2026-145783.md) | Remote |
 | [CVE-2026-149068](agent/exploits/cve_2026_149068.py) | [Algernon dot-prefixed Host header document-root escape](docs/cve-2026-149068.md) | Remote |
 | [CVE-2026-112196](agent/exploits/cve_2026_112196.py) | [ISC Stork unauthenticated SSE event stream disclosure](docs/cve-2026-112196.md) | Remote |
