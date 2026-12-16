@@ -35,9 +35,9 @@ response is checked only for the verification fields it echoes back.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 777 |
+| CVEs checked automatically during an `oxo` scan | 778 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **862** |
+| **Unique CVEs covered** | **863** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
@@ -215,7 +215,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **862 unique CVEs**, including 777 with remote checks and 85
+The table lists **863 unique CVEs**, including 778 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -223,7 +223,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 479 | 63 | 542 |
+| 2026 | 480 | 63 | 543 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -247,6 +247,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-92264](agent/exploits/cve_2026_92264.py) | [Lutece Blobstore unauthenticated arbitrary file read through DoDownloadBlob.jsp](docs/cve-2026-92264.md) | Remote |
 | [CVE-2026-127507](agent/exploits/cve_2026_127507.py) | [Oracle24Shell Oracle XML DB HTTP parser exposure over TNS 1521 and HTTP/HTTPS](docs/cve-2026-127507.md) | Remote + inventory |
 | [CVE-2026-152634](agent/exploits/cve_2026_152634.py) | [Schmitech ORBIT unauthenticated /mcp access through a spoofed Host header](docs/cve-2026-152634.md) | Remote |
+| [CVE-2026-154382](agent/exploits/cve_2026_154382.py) | [Monibuca LogRotate unauthenticated path traversal in the log download API](docs/cve-2026-154382.md) | Remote |
 | [CVE-2026-152979](agent/exploits/cve_2026_152979.py) | [mcp-atlassian unauthenticated SSE MCP sessions](docs/cve-2026-152979.md) | Remote |
 | [CVE-2026-77244](agent/exploits/cve_2026_77244.py) | [mcp-atlassian unauthenticated streamable-HTTP MCP transport (global credential fallback)](docs/cve-2026-77244.md) | Remote |
 | [CVE-2026-151497](agent/exploits/cve_2026_151497.py) | [AVideo accepts a public-page token as standalone live authentication](docs/cve-2026-151497.md) | Remote |
