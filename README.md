@@ -242,6 +242,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-152979](agent/exploits/cve_2026_152979.py) | [mcp-atlassian unauthenticated SSE MCP sessions](docs/cve-2026-152979.md) | Remote |
 | [CVE-2026-151497](agent/exploits/cve_2026_151497.py) | [AVideo accepts a public-page token as standalone live authentication](docs/cve-2026-151497.md) | Remote |
 | [CVE-2026-151973](agent/exploits/cve_2026_151973.py) | [Net-SNMP snmpd missing community authorization (read-only random-community GET)](docs/cve-2026-151973.md) | Remote |
 | [CVE-2026-150771](agent/exploits/cve_2026_150771.py) | [OpenBiliClaw unauthenticated Bilibili credential export](docs/cve-2026-150771.md) | Remote |
