@@ -722,6 +722,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-142181](agent/exploits/cve_2026_142181.py) | [Dgraph Zero unauthenticated debug command-line disclosure](docs/cve-2026-142181.md) | Remote |
 | [CVE-2026-142241](agent/exploits/cve_2026_142241.py) | [Mercury unauthenticated notebook contents disclosure](docs/cve-2026-142241.md) | Remote |
 | [CVE-2026-142260](agent/exploits/cve_2026_142260.py) | [Calibre-Web unauthenticated book metadata disclosure via /ajax/book LIKE pattern](docs/cve-2026-142260.md) | Remote |
+| [CVE-2026-142461](agent/exploits/wordpress_readme_2026.py) | [Sunshine Photo Cart unauthenticated private-post disclosure (advertised-release exposure)](docs/wordpress-2026-exposure.md) | Remote |
 | [CVE-2026-142640](agent/exploits/cve_2026_142640.py) | [FireBox shortcode fallback-callback privilege escalation (advertised-release exposure)](docs/cve-2026-142640.md) | Remote |
 | [CVE-2026-142685](agent/exploits/cve_2026_142685.py) | [Essential Widgets shortcode callback privilege escalation (advertised-release exposure)](docs/cve-2026-142685.md) | Remote |
 | [CVE-2026-143958](agent/exploits/cve_2026_143958.py) | [SigNoz MCP server unauthenticated caller-controlled backend SSRF](docs/cve-2026-143958.md) | Remote |
