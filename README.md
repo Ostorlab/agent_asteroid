@@ -35,9 +35,9 @@ response is checked only for the verification fields it echoes back.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 776 |
+| CVEs checked automatically during an `oxo` scan | 777 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **861** |
+| **Unique CVEs covered** | **862** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
@@ -54,7 +54,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (776 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (777 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -215,7 +215,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **861 unique CVEs**, including 776 with remote checks and 85
+The table lists **862 unique CVEs**, including 777 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -223,7 +223,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 478 | 63 | 541 |
+| 2026 | 479 | 63 | 542 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -238,9 +238,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **776** | **85** | **861** |
+| **Total** | **777** | **85** | **862** |
 
-<details><summary><b>2026 — 541 CVEs</b></summary>
+<details><summary><b>2026 — 542 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -772,6 +772,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-147671](agent/exploits/cve_2026_147671.py) | [Kerberos Agent unauthenticated `/ws` live-stream socket](docs/cve-2026-147671.md) | Remote |
 | [CVE-2026-142748](agent/exploits/cve_2026_142748.py) | [NemesIIS IIS/ASP.NET pre-authentication RCE, confirmed by marker-only VB injection](docs/cve-2026-142748.md) | Remote |
 | [CVE-2026-145705](agent/exploits/cve_2026_145705.py) | [IIS2Bleed HTTP.sys stale-range-count out-of-bounds read, confirmed by the request-bound wrapped range](docs/cve-2026-145705.md) | Remote |
+| [CVE-2026-105519](agent/exploits/cve_2026_105519.py) | [IIS path-equivalence rewrite reachable through ASP.NET (unpatched-build exposure)](docs/cve-2026-105519.md) | Remote |
 | [CVE-2026-145783](agent/exploits/cve_2026_145783.py) | [pgAdmin 4 Kerberos login accepts a non-Negotiate Authorization scheme](docs/cve-2026-145783.md) | Remote |
 | [CVE-2026-149068](agent/exploits/cve_2026_149068.py) | [Algernon dot-prefixed Host header document-root escape](docs/cve-2026-149068.md) | Remote |
 | [CVE-2026-112196](agent/exploits/cve_2026_112196.py) | [ISC Stork unauthenticated SSE event stream disclosure](docs/cve-2026-112196.md) | Remote |
