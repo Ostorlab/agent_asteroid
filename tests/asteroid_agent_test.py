@@ -112,7 +112,9 @@ from agent.exploits import cve_2025_22457
         ("CVE-2026-115487", "CVE2026115487Exploit"),
         ("CVE-2026-152634", "CVE2026152634Exploit"),
         ("CVE-2026-151973", "CVE2026151973Exploit"),
+        ("CVE-2026-92264", "CVE202692264Exploit"),
         ("CVE-2026-127507", "CVE2026127507Exploit"),
+        ("CVE-2026-77244", "CVE202677244Exploit"),
     ],
 )
 def testAgent_whenWebMetadataCveSelected_loadsItsRegisteredDetector(
@@ -258,6 +260,7 @@ def testAgent_whenWordPressCveSelected_loadsExactlyOneProfile() -> None:
         "CVE-2026-142461",
         "CVE-2026-145201",
         "CVE-2026-135648",
+        "CVE-2026-92264",
     )
     with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
         definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
@@ -558,6 +561,32 @@ def testAgent_whenOneApiCVERequested_loadsOnlyRequestedDetector() -> None:
         "CVE-2023-54427"
     ]
     assert agent.exploits[0].metadata.cve_ids == ["CVE-2023-54427"]
+
+
+def testAgent_whenIisPathEquivalenceCVERequested_loadsOnlyRequestedDetector() -> None:
+    """The CVE-2026-105519 detector survives custom_cve_list selection."""
+    with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
+        definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
+    settings = runtime_definitions.AgentSettings(
+        key="agent/ostorlab/asteroid",
+        bus_url="NA",
+        bus_exchange_topic="NA",
+        args=[
+            utils_definitions.Arg(
+                name="custom_cve_list",
+                type="array",
+                value=json.dumps(["CVE-2026-105519"]).encode(),
+            )
+        ],
+        healthcheck_port=0,
+        redis_url="redis://guest:guest@localhost:6379",
+    )
+    agent = asteroid_module.AsteroidAgent(definition, settings)
+
+    assert [exploit.metadata.reference for exploit in agent.exploits] == [
+        "CVE-2026-105519"
+    ]
+    assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-105519"]
 
 
 def testProcess_whenTargetIsUnreachable_runsNoExploit(

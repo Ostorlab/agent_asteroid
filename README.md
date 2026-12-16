@@ -35,17 +35,18 @@ response is checked only for the verification fields it echoes back.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 768 |
+| CVEs checked automatically during an `oxo` scan | 777 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **853** |
+| **Unique CVEs covered** | **862** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 16 December 2026._
 
-Counts deduplicate CVE IDs from the registered remote detectors and inventory
-assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
-CVEs. Separate CVE IDs for the same flaw are counted separately.
+The yearly lists below contain 862 distinct CVE IDs. Of the 96 CVEs listed for
+inventory assessment, 11 also have remote checks; the yearly table counts those
+11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
+the same flaw are counted separately.
 
 A finding means the observed evidence matches a known-vulnerable condition. A
 clean scan does not prove a target is patched: backports, hotfixes,
@@ -53,10 +54,10 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (768 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (777 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
-- **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
+- **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
   `python -m agent.utils.inventory` assesses normalized evidence supplied by the
   owner, including runtime configuration that remote metadata cannot establish.
   It makes no network requests. Overlapping CVEs are counted once in the unique total.
@@ -72,7 +73,7 @@ configuration and authenticated-only checks can require local verification.
   - MapServer OGC API Features feature-id SQL injection (GHSA-4jrx-3wx7-6pm4;
     fixed in 8.6.7)
 
-The ten CVEs covered by both modes are:
+The eleven CVEs covered by both modes are:
 
 - Log4Shell (CVE-2021-44228)
 - Spring4Shell (CVE-2022-22965)
@@ -83,6 +84,7 @@ The ten CVEs covered by both modes are:
 - Java4Shell (CVE-2026-114938)
 - PHP Core (CVE-2026-115560)
 - GreaterWMS (CVE-2026-130867)
+- Oracle24Shell (CVE-2026-127507)
 
 See [Java4Shell coverage](docs/shell-java4shell-coverage.md) for trusted JVM
 inventory, hardware prerequisites and short-lived remote observations.
@@ -213,15 +215,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 768 remote checks with the 85 inventory-only assessments:
-**853 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table lists **862 unique CVEs**, including 777 with remote checks and 85
+with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 471 | 63 | 534 |
+| 2026 | 479 | 63 | 542 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -236,15 +238,17 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **768** | **85** | **853** |
+| **Total** | **777** | **85** | **862** |
 
-<details><summary><b>2026 — 534 CVEs</b></summary>
+<details><summary><b>2026 — 542 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-92264](agent/exploits/cve_2026_92264.py) | [Lutece Blobstore unauthenticated arbitrary file read through DoDownloadBlob.jsp](docs/cve-2026-92264.md) | Remote |
 | [CVE-2026-127507](agent/exploits/cve_2026_127507.py) | [Oracle24Shell Oracle XML DB HTTP parser exposure over TNS 1521 and HTTP/HTTPS](docs/cve-2026-127507.md) | Remote + inventory |
 | [CVE-2026-152634](agent/exploits/cve_2026_152634.py) | [Schmitech ORBIT unauthenticated /mcp access through a spoofed Host header](docs/cve-2026-152634.md) | Remote |
 | [CVE-2026-152979](agent/exploits/cve_2026_152979.py) | [mcp-atlassian unauthenticated SSE MCP sessions](docs/cve-2026-152979.md) | Remote |
+| [CVE-2026-77244](agent/exploits/cve_2026_77244.py) | [mcp-atlassian unauthenticated streamable-HTTP MCP transport (global credential fallback)](docs/cve-2026-77244.md) | Remote |
 | [CVE-2026-151497](agent/exploits/cve_2026_151497.py) | [AVideo accepts a public-page token as standalone live authentication](docs/cve-2026-151497.md) | Remote |
 | [CVE-2026-151973](agent/exploits/cve_2026_151973.py) | [Net-SNMP snmpd missing community authorization (read-only random-community GET)](docs/cve-2026-151973.md) | Remote |
 | [CVE-2026-150771](agent/exploits/cve_2026_150771.py) | [OpenBiliClaw unauthenticated Bilibili credential export](docs/cve-2026-150771.md) | Remote |
