@@ -37,7 +37,7 @@ own role document, and changes no configuration.
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 15 December 2026._
+_Coverage snapshot: 16 December 2026._
 
 Counts deduplicate CVE IDs from the registered remote detectors and inventory
 assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
@@ -220,7 +220,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2026 | 468 | 63 | 531 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
-| 2023 | 31 | 2 | 33 |
+| 2023 | 32 | 2 | 34 |
 | 2022 | 12 | 2 | 14 |
 | 2021 | 13 | 1 | 14 |
 | 2020 | 4 | 1 | 5 |
@@ -999,7 +999,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 </details>
 
-<details><summary><b>2023 — 33 CVEs</b></summary>
+<details><summary><b>2023 — 34 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -1036,6 +1036,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2023-50969](agent/exploits/cve_2023_50969.py) | Imperva SecureSphere WAF Bypass for POST Data Inspection Rules | Remote |
 | [CVE-2023-54391](agent/exploits/cve_2023_54391.py) | Proxmox VE authentication bypass via TFA challenge (CVE-2023-54391) | Remote |
 | [CVE-2023-54419](agent/exploits/cve_2023_54419.py) | [nginxWebUI deployment version](docs/nginxwebui-2023-54419.md) | Offline inventory |
+| [CVE-2023-54427](agent/exploits/cve_2023_54427.py) | [One API default root credentials](docs/cve-2023-54427.md) | Remote |
 
 </details>
 
