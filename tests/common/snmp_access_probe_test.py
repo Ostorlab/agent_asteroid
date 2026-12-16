@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import typing
 
 import pytest
@@ -151,3 +152,15 @@ def testProbe_whenQuerying_closesSnmpEngine(mocker: plugin.MockerFixture) -> Non
 
     assert result.answered is False
     engine.return_value.closeDispatcher.assert_called_once_with()
+
+
+def testProbe_whenNoSnmpResponse_releasesUdpSocket() -> None:
+    """A real engine is opened and closed per probe, leaving no file descriptor behind."""
+    snmp_access_probe.probe("127.0.0.1", port=9, timeout=0.05)
+    open_descriptors = len(os.listdir("/proc/self/fd"))
+
+    for _ in range(2):
+        result = snmp_access_probe.probe("127.0.0.1", port=9, timeout=0.05)
+
+    assert result.answered is False
+    assert len(os.listdir("/proc/self/fd")) == open_descriptors
