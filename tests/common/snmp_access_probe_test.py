@@ -154,6 +154,7 @@ def testProbe_whenQuerying_closesSnmpEngine(mocker: plugin.MockerFixture) -> Non
     engine.return_value.closeDispatcher.assert_called_once_with()
 
 
+@pytest.mark.skipif(os.path.isdir("/proc/self/fd") is False, reason="requires procfs")
 def testProbe_whenNoSnmpResponse_releasesUdpSocket() -> None:
     """A real engine is opened and closed per probe, leaving no file descriptor behind."""
     snmp_access_probe.probe("127.0.0.1", port=9, timeout=0.05)
