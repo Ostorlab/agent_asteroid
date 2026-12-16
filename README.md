@@ -31,7 +31,10 @@ own role document, and changes no configuration. The CVE-2026-151497 AVideo
 check replays the public `globalToken` the landing page already serves to
 every visitor against the product's own `verifyToken.json.php` endpoint,
 retains no token, and never calls the restreamer or control endpoints; the
-response is checked only for the verification fields it echoes back.
+response is checked only for the verification fields it echoes back. The
+CVE-2026-123728 Shiny check opens one anonymous same-origin WebSocket session
+and sends a single forged `datapath` value for the rendered file input; it
+uploads no file, opens no path itself and writes nothing to disk.
 
 | Coverage | Count |
 | --- | ---: |
