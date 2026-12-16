@@ -31,7 +31,11 @@ own role document, and changes no configuration. The CVE-2026-151497 AVideo
 check replays the public `globalToken` the landing page already serves to
 every visitor against the product's own `verifyToken.json.php` endpoint,
 retains no token, and never calls the restreamer or control endpoints; the
-response is checked only for the verification fields it echoes back.
+response is checked only for the verification fields it echoes back. The
+CVE-2026-154382 Monibuca check reads only the server's non-sensitive
+`/etc/hostname` through a bounded traversal of the LogRotate download route; it
+sends anonymous GETs, reads no secret or configuration value and changes no
+state.
 
 | Coverage | Count |
 | --- | ---: |
