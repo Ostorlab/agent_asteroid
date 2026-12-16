@@ -108,6 +108,7 @@ from agent.exploits import cve_2025_22457
         ("CVE-2026-150771", "CVE2026150771Exploit"),
         ("CVE-2026-151643", "CVE2026151643Exploit"),
         ("CVE-2026-150767", "CVE2026150767Exploit"),
+        ("CVE-2026-151973", "CVE2026151973Exploit"),
     ],
 )
 def testAgent_whenWebMetadataCveSelected_loadsItsRegisteredDetector(
@@ -1068,3 +1069,28 @@ def testAgent_whenAerospikeUdfGetCveRequested_loadsTheDetector() -> None:
 
     assert len(agent.exploits) == 1
     assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-55702"]
+
+
+def testProcess_whenUdpSnmpPortTarget_stillRunsTheExploits(
+    asteroid_agent_instance: asteroid_module.AsteroidAgent,
+) -> None:
+    """A UDP/161 target cannot answer the TCP reachability gate but must run."""
+    scan_message = message.Message.from_data(
+        "v3.asset.ip.v4.port.service",
+        data={
+            "host": "127.0.0.1",
+            "mask": "32",
+            "version": 4,
+            "protocol": "udp",
+            "port": 161,
+            "service": "snmp",
+        },
+    )
+    exploit = mock.MagicMock()
+    exploit.accept.return_value = True
+    exploit.check.return_value = []
+    asteroid_agent_instance.exploits = [exploit]
+
+    asteroid_agent_instance.process(scan_message)
+
+    exploit.check.assert_called_once()
