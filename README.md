@@ -35,9 +35,9 @@ response is checked only for the verification fields it echoes back.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 765 |
+| CVEs checked automatically during an `oxo` scan | 767 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **850** |
+| **Unique CVEs covered** | **852** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
@@ -53,7 +53,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (765 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (767 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -213,15 +213,15 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 765 remote checks with the 85 inventory-only assessments:
-**850 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 767 remote checks with the 85 inventory-only assessments:
+**852 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 468 | 63 | 531 |
+| 2026 | 470 | 63 | 533 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -236,9 +236,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **765** | **85** | **850** |
+| **Total** | **767** | **85** | **852** |
 
-<details><summary><b>2026 — 531 CVEs</b></summary>
+<details><summary><b>2026 — 533 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -684,6 +684,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-135266](agent/exploits/cve_2026_135266.py) | [Music Player for WooCommerce unauthenticated arbitrary file read (advertised-release exposure)](docs/cve-2026-135266.md) | Remote |
 | [CVE-2026-135479](agent/exploits/cve_2026_135479.py) | [Merchant for WooCommerce unauthenticated Quick View disclosure of non-public products](docs/cve-2026-135479.md) | Remote |
 | [CVE-2026-135641](agent/exploits/cve_2026_135641.py) | [WP Job Portal unauthenticated socialid-cookie authentication bypass](docs/cve-2026-135641.md) | Remote |
+| [CVE-2026-135648](agent/exploits/wordpress_readme_2026.py) | [User Frontend privilege escalation to account takeover (advertised-release exposure; unauthenticated only with `guest_post` enabled, otherwise requires a subscriber-level session)](docs/wordpress-2026-exposure.md) | Remote |
 | [CVE-2026-135688](agent/exploits/cve_2026_135688.py) | [Idno webmention source SSRF](docs/cve-2026-135688.md) | Remote |
 | [CVE-2026-135697](agent/exploits/cve_2026_135697.py) | [CleverReach WP unauthenticated non-public post disclosure](docs/cve-2026-135697.md) | Remote |
 | [CVE-2026-136037](agent/exploits/cve_2026_136037.py) | [EvoLve theme blind SQL injection (advertised-release exposure)](docs/cve-2026-136037.md) | Remote |
@@ -755,6 +756,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-142209](agent/exploits/cve_2026_142209.py) | [sabre/dav unauthenticated path traversal via percent-encoded dot segments](docs/cve-2026-142209.md) | Remote |
 | [CVE-2026-145040](agent/exploits/cve_2026_145040.py) | [AVideo unauthenticated SQL expression injection in the public video-list ORDER BY](docs/cve-2026-145040.md) | Remote |
 | [CVE-2026-145191](agent/exploits/cve_2026_145191.py) | [ChronoFrame unauthenticated GitHub OAuth client-secret disclosure](docs/cve-2026-145191.md) | Remote |
+| [CVE-2026-145201](agent/exploits/wordpress_readme_2026.py) | [VikAppointments unauthenticated arbitrary file upload (advertised-release exposure)](docs/wordpress-2026-exposure.md) | Remote |
 | [CVE-2026-145558](agent/exploits/cve_2026_145558.py) | [WuKongIM manager API authentication bypass via default JWT secret](docs/cve-2026-145558.md) | Remote |
 | [CVE-2026-145670](agent/exploits/cve_2026_145670.py) | [MediaMTX Control API credential disclosure](docs/cve-2026-145670.md) | Remote |
 | [CVE-2026-145808](agent/exploits/cve_2026_145808.py) | [Hugging Face Transformers serve does not enforce the pinned model on /load_model](docs/cve-2026-145808.md) | Remote |
