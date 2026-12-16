@@ -238,7 +238,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2010 | 2 | 0 | 2 |
 | **Total** | **769** | **85** | **854** |
 
-<details><summary><b>2026 — 535 CVEs</b></summary>
+<details><summary><b>2026 — 534 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
