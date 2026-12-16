@@ -9,8 +9,10 @@
 
 **Agent Asteroid is an open-source scanner for known, remotely exploitable vulnerabilities.**
 It checks internet-facing IP addresses, domains and links for the products and
-versions associated with those vulnerabilities, using read-only, non-destructive
-probes that do not change appliance configuration or application data. It is also one of the
+versions associated with those vulnerabilities, using non-destructive probes
+that do not change appliance configuration, and change application data only
+where a check leaves a single webhook row such as the CVE-2026-73689
+`spool_result` insert. It is also one of the
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
 
@@ -31,7 +33,12 @@ own role document, and changes no configuration. The CVE-2026-151497 AVideo
 check replays the public `globalToken` the landing page already serves to
 every visitor against the product's own `verifyToken.json.php` endpoint,
 retains no token, and never calls the restreamer or control endpoints; the
-response is checked only for the verification fields it echoes back.
+response is checked only for the verification fields it echoes back. The
+CVE-2026-73689 ICTBroadcast check posts two `response.php` webhook deliveries,
+one benign and one carrying `SLEEP(3)` in `sid`. Each accepted delivery can
+insert one normal `spool_result` row — the same row a carrier delivery receipt
+creates — and the check extracts no rows, reads no files and changes no
+configuration.
 
 | Coverage | Count |
 | --- | ---: |
@@ -1224,8 +1231,10 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 - A missing finding does not establish that a target is patched. Installed
   hotfixes, backports and effective mitigations may require authenticated
   verification.
-- Remote checks use read-only service metadata. Some findings explicitly leave
-  exploitability unconfirmed.
+- Remote checks use service metadata and bounded probes. Some findings
+  explicitly leave exploitability unconfirmed; checks that leave a webhook row
+  (the CVE-2026-73689 baseline leaves one `spool_result` row and a fixed host's
+  injected request may leave one more) document that in their module.
 - Credential-bypass checks that mint a token from a public in-product secret
   confirm it is accepted using non-sensitive identity, RBAC or version-metadata
   endpoints. These
