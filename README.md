@@ -27,7 +27,11 @@ document that in their module. The
 separate CVE-2026-76504 authentication-bypass check submits a random synthetic
 login to the documented encoded login path to prove the bypass; it stores no
 token or cookie, reads only the session's
-own role document, and changes no configuration.
+own role document, and changes no configuration. The CVE-2026-151497 AVideo
+check replays the public `globalToken` the landing page already serves to
+every visitor against the product's own `verifyToken.json.php` endpoint,
+retains no token, and never calls the restreamer or control endpoints; the
+response is checked only for the verification fields it echoes back.
 
 | Coverage | Count |
 | --- | ---: |
@@ -238,6 +242,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-151497](agent/exploits/cve_2026_151497.py) | [AVideo accepts a public-page token as standalone live authentication](docs/cve-2026-151497.md) | Remote |
 | [CVE-2026-151973](agent/exploits/cve_2026_151973.py) | [Net-SNMP snmpd missing community authorization (read-only random-community GET)](docs/cve-2026-151973.md) | Remote |
 | [CVE-2026-150771](agent/exploits/cve_2026_150771.py) | [OpenBiliClaw unauthenticated Bilibili credential export](docs/cve-2026-150771.md) | Remote |
 | [CVE-2026-151643](agent/exploits/cve_2026_151643.py) | [ToolJet public login-configuration LDAP credential disclosure](docs/cve-2026-151643.md) | Remote |
