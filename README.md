@@ -27,17 +27,21 @@ document that in their module. The
 separate CVE-2026-76504 authentication-bypass check submits a random synthetic
 login to the documented encoded login path to prove the bypass; it stores no
 token or cookie, reads only the session's
-own role document, and changes no configuration.
+own role document, and changes no configuration. The CVE-2026-151497 AVideo
+check replays the public `globalToken` the landing page already serves to
+every visitor against the product's own `verifyToken.json.php` endpoint,
+retains no token, and never calls the restreamer or control endpoints; the
+response is checked only for the verification fields it echoes back.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 764 |
+| CVEs checked automatically during an `oxo` scan | 765 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **849** |
+| **Unique CVEs covered** | **850** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 15 December 2026._
+_Coverage snapshot: 16 December 2026._
 
 Counts deduplicate CVE IDs from the registered remote detectors and inventory
 assessors. The 95 inventory CVEs overlap 10 remote CVEs, leaving 85 inventory-only
@@ -49,7 +53,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (764 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (765 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (95 CVEs: 85 inventory-only and 10 also covered remotely).**
@@ -209,18 +213,18 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table combines the 764 remote checks with the 85 inventory-only assessments:
-**849 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
+The table combines the 765 remote checks with the 85 inventory-only assessments:
+**850 unique CVEs**. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
 require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 467 | 63 | 530 |
+| 2026 | 468 | 63 | 531 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
-| 2023 | 31 | 2 | 33 |
+| 2023 | 32 | 2 | 34 |
 | 2022 | 12 | 2 | 14 |
 | 2021 | 13 | 1 | 14 |
 | 2020 | 4 | 1 | 5 |
@@ -232,12 +236,16 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **764** | **85** | **849** |
+| **Total** | **765** | **85** | **850** |
 
-<details><summary><b>2026 — 530 CVEs</b></summary>
+<details><summary><b>2026 — 531 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-152634](agent/exploits/cve_2026_152634.py) | [Schmitech ORBIT unauthenticated /mcp access through a spoofed Host header](docs/cve-2026-152634.md) | Remote |
+| [CVE-2026-152979](agent/exploits/cve_2026_152979.py) | [mcp-atlassian unauthenticated SSE MCP sessions](docs/cve-2026-152979.md) | Remote |
+| [CVE-2026-151497](agent/exploits/cve_2026_151497.py) | [AVideo accepts a public-page token as standalone live authentication](docs/cve-2026-151497.md) | Remote |
+| [CVE-2026-151973](agent/exploits/cve_2026_151973.py) | [Net-SNMP snmpd missing community authorization (read-only random-community GET)](docs/cve-2026-151973.md) | Remote |
 | [CVE-2026-150771](agent/exploits/cve_2026_150771.py) | [OpenBiliClaw unauthenticated Bilibili credential export](docs/cve-2026-150771.md) | Remote |
 | [CVE-2026-151643](agent/exploits/cve_2026_151643.py) | [ToolJet public login-configuration LDAP credential disclosure](docs/cve-2026-151643.md) | Remote |
 | [CVE-2026-150767](agent/exploits/cve_2026_150767.py) | [ConvertX publicly documented default JWT signing secret](docs/cve-2026-150767.md) | Remote |
@@ -618,6 +626,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-123270](agent/exploits/cve_2026_123270.py) | Redpanda Connect unauthenticated streams management API (CVE-2026-123270) | Remote |
 | [CVE-2026-123488](agent/exploits/cve_2026_123488.py) | Craft CMS search SQL injection (CVE-2026-123488) | Remote |
 | [CVE-2026-123633](agent/exploits/cve_2026_123007.py) | Nginx2Shell nginx HTTP/2 remote code execution exposure (CVE-2026-123007 / CVE-2026-123633) | Remote |
+| [CVE-2026-123726](agent/exploits/cve_2026_123726.py) | [Shiny for Python cross-origin WebSocket sessions](docs/cve-2026-123726.md) | Remote |
 | [CVE-2026-123807](agent/exploits/cve_2026_123807.py) | Signal K Server unauthenticated resources path traversal (CVE-2026-123807) | Remote |
 | [CVE-2026-123903](agent/exploits/cve_2026_123903.py) | VMware vCenter Directory Service authentication bypass potential exposure (CVE-2026-123903) | Remote |
 | [CVE-2026-123910](agent/exploits/cve_2026_123910.py) | [VMware ESXi I/O filter service CVE-2026-123910/123911 POTENTIAL EXPOSURE](docs/cve-2026-123910.md) | Remote |
@@ -722,6 +731,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-142181](agent/exploits/cve_2026_142181.py) | [Dgraph Zero unauthenticated debug command-line disclosure](docs/cve-2026-142181.md) | Remote |
 | [CVE-2026-142241](agent/exploits/cve_2026_142241.py) | [Mercury unauthenticated notebook contents disclosure](docs/cve-2026-142241.md) | Remote |
 | [CVE-2026-142260](agent/exploits/cve_2026_142260.py) | [Calibre-Web unauthenticated book metadata disclosure via /ajax/book LIKE pattern](docs/cve-2026-142260.md) | Remote |
+| [CVE-2026-142461](agent/exploits/wordpress_readme_2026.py) | [Sunshine Photo Cart unauthenticated private-post disclosure (advertised-release exposure)](docs/wordpress-2026-exposure.md) | Remote |
 | [CVE-2026-142640](agent/exploits/cve_2026_142640.py) | [FireBox shortcode fallback-callback privilege escalation (advertised-release exposure)](docs/cve-2026-142640.md) | Remote |
 | [CVE-2026-142685](agent/exploits/cve_2026_142685.py) | [Essential Widgets shortcode callback privilege escalation (advertised-release exposure)](docs/cve-2026-142685.md) | Remote |
 | [CVE-2026-143958](agent/exploits/cve_2026_143958.py) | [SigNoz MCP server unauthenticated caller-controlled backend SSRF](docs/cve-2026-143958.md) | Remote |
@@ -998,7 +1008,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 </details>
 
-<details><summary><b>2023 — 33 CVEs</b></summary>
+<details><summary><b>2023 — 34 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -1035,6 +1045,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2023-50969](agent/exploits/cve_2023_50969.py) | Imperva SecureSphere WAF Bypass for POST Data Inspection Rules | Remote |
 | [CVE-2023-54391](agent/exploits/cve_2023_54391.py) | Proxmox VE authentication bypass via TFA challenge (CVE-2023-54391) | Remote |
 | [CVE-2023-54419](agent/exploits/cve_2023_54419.py) | [nginxWebUI deployment version](docs/nginxwebui-2023-54419.md) | Offline inventory |
+| [CVE-2023-54427](agent/exploits/cve_2023_54427.py) | [One API default root credentials](docs/cve-2023-54427.md) | Remote |
 
 </details>
 
