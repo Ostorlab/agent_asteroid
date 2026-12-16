@@ -14,27 +14,34 @@ probes that do not change appliance configuration or application data. It is als
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
 
-A credential-bypass check that confirms a public in-product secret is accepted
-submits only locally minted bearer tokens for a fabricated identity to
-non-sensitive identity, RBAC or version-metadata endpoints (such as the read-only
-`GetVersion` method). A detector that proves an elevated
-role mints that role's claims (for example `roles: [public, admin]` with
-`options.showSettings: true`) and exercises them only against the identity
-endpoint and a non-existent-resource lookup that cannot succeed; it never
-performs an administrative action. Default-credential checks, such as the
-MLflow CVE-2026-2635 detector, read the affected account's own metadata and
-document that in their module. The
-separate CVE-2026-76504 authentication-bypass check submits a random synthetic
-login to the documented encoded login path to prove the bypass; it stores no
-token or cookie, reads only the session's
-own role document, and changes no configuration. The CVE-2026-151497 AVideo
-check replays the public `globalToken` the landing page already serves to
-every visitor against the product's own `verifyToken.json.php` endpoint,
-retains no token, and never calls the restreamer or control endpoints; the
-response is checked only for the verification fields it echoes back. The
-CVE-2026-123728 Shiny check opens one anonymous same-origin WebSocket session
-and sends a single forged `datapath` value for the rendered file input; it
-uploads no file, opens no path itself and writes nothing to disk.
+Probe boundaries for the checks whose probes are not a plain GET:
+
+- **Public in-product secret accepted as a credential.** The check submits only
+  locally minted bearer tokens for a fabricated identity to non-sensitive
+  identity, RBAC or version-metadata endpoints (such as the read-only
+  `GetVersion` method).
+- **Elevated-role claim.** The check mints that role's claims (for example
+  `roles: [public, admin]` with `options.showSettings: true`) and exercises
+  them only against the identity endpoint and a non-existent-resource lookup
+  that cannot succeed; it never performs an administrative action.
+- **Default credentials (for example the MLflow CVE-2026-2635 detector).** The
+  check reads the affected account's own metadata and documents that in its
+  module.
+- **CVE-2026-76504 authentication bypass.** The check submits a random
+  synthetic login to the documented encoded login path; it stores no token or
+  cookie, reads only the session's own role document, and changes no
+  configuration.
+- **CVE-2026-151497 AVideo.** The check replays the public `globalToken` the
+  landing page already serves to every visitor against the product's own
+  `verifyToken.json.php` endpoint, retains no token, and never calls the
+  restreamer or control endpoints; the response is checked only for the
+  verification fields it echoes back.
+- **CVE-2026-123728 Shiny.** The check opens one anonymous same-origin
+  WebSocket session and sends a single forged `datapath` value for the rendered
+  file input; it uploads no file, opens no path itself and writes nothing to
+  disk. The forged value becomes that input's reactive value, so the
+  application's own handlers for the input process it before the probe closes
+  the session.
 
 | Coverage | Count |
 | --- | ---: |
