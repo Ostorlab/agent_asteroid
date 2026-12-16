@@ -10,8 +10,8 @@
 **Agent Asteroid is an open-source scanner for known, remotely exploitable vulnerabilities.**
 It checks internet-facing IP addresses, domains and links for the products and
 versions associated with those vulnerabilities, using non-destructive probes
-that do not change appliance configuration, and change application data only
-where a check leaves a single webhook row such as the CVE-2026-73689
+that do not change appliance configuration and change application data only by
+inserting a normal webhook row per accepted request, as with the CVE-2026-73689
 `spool_result` insert. It is also one of the
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
@@ -1232,9 +1232,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
   hotfixes, backports and effective mitigations may require authenticated
   verification.
 - Remote checks use service metadata and bounded probes. Some findings
-  explicitly leave exploitability unconfirmed; checks that leave a webhook row
-  (the CVE-2026-73689 baseline leaves one `spool_result` row and a fixed host's
-  injected request may leave one more) document that in their module.
+  explicitly leave exploitability unconfirmed. Checks that leave a webhook row
+  — the CVE-2026-73689 baseline inserts one `spool_result` row, and a fixed
+  host's injected request may insert one more — document that in their module.
 - Credential-bypass checks that mint a token from a public in-product secret
   confirm it is accepted using non-sensitive identity, RBAC or version-metadata
   endpoints. These
