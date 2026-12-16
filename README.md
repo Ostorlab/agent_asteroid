@@ -43,7 +43,7 @@ response is checked only for the verification fields it echoes back.
 
 _Coverage snapshot: 16 December 2026._
 
-The yearly lists below contain 860 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 862 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
