@@ -84,6 +84,53 @@ def testParseReadme_whenHeadingHasVendorWhitespace_acceptsExactName() -> None:
     assert wordpress_metadata.parse_readme(body, ("Canto",)) == "3.0.4"
 
 
+def testParseReadme_whenPlainPluginNameFirstLine_acceptsExactName() -> None:
+    body = (
+        b"KiviCare - Clinic & Patient Management System (EHR)\n"
+        b"Contributors: iqonicdesign\nStable tag: 4.5.6\n"
+    )
+    assert (
+        wordpress_metadata.parse_readme(
+            body, ("KiviCare - Clinic & Patient Management System (EHR)",)
+        )
+        == "4.5.6"
+    )
+
+
+@pytest.mark.parametrize(
+    "first_line",
+    [
+        "KiviCare",
+        "KiviCare - Clinic & Patient Management System (EHR) Fork",
+        "Page not found",
+        "Stable tag: 4.5.6",
+    ],
+)
+def testParseReadme_whenPlainFirstLineIsNotTheExactName_returnsNone(
+    first_line: str,
+) -> None:
+    body = f"{first_line}\nStable tag: 4.5.6\n".encode()
+    assert (
+        wordpress_metadata.parse_readme(
+            body, ("KiviCare - Clinic & Patient Management System (EHR)",)
+        )
+        is None
+    )
+
+
+def testParseReadme_whenPlainNameAndLaterHeading_returnsNone() -> None:
+    body = (
+        b"KiviCare - Clinic & Patient Management System (EHR)\n"
+        b"Stable tag: 4.5.6\n== Description ==\n=== Another plugin ===\n"
+    )
+    assert (
+        wordpress_metadata.parse_readme(
+            body, ("KiviCare - Clinic & Patient Management System (EHR)",)
+        )
+        is None
+    )
+
+
 def testParseReadme_whenChangelogMentionsHtmlTitle_keepsDocumentMetadata() -> None:
     body = (
         b"=== Canto ===\nStable tag: 3.0.4\n== Changelog ==\nFix the `<title>` tag.\n"

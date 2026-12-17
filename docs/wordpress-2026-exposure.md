@@ -1,6 +1,6 @@
 # WordPress plugin potential exposure checks added in the 2026 gap batch
 
-Verified 2026-11-05, extended 2026-11-06, 2026-12-02, 2026-12-10, 2026-12-15 and 2026-12-16. This batch adds **27 independent remote CVE checks across 24 plugin slugs**, plus **one owner-inventory-only Avada Builder assessment** (25 slugs and 28 CVEs total).
+Verified 2026-11-05, extended 2026-11-06, 2026-12-02, 2026-12-10, 2026-12-15, 2026-12-16 and 2026-12-17. This batch adds **28 independent remote CVE checks across 25 plugin slugs**, plus **one owner-inventory-only Avada Builder assessment** (26 slugs and 29 CVEs total).
 
 The CVE year is not the batch year: the first 19 remote templates appeared on Nuclei main during 2026, while the 2026-11-06 extension (CVE-2026-119481, CVE-2026-65555 and CVE-2026-100109) was selected from the 2026-11-04T01:20Z–2026-11-06T01:20Z NVD window and the Patchstack, CVEProject and WPScan CNA records.
 
@@ -10,6 +10,7 @@ Recent extensions, all from the Wordfence CNA:
 - 2026-12-10: CVE-2026-130636 (Infocob CRM Forms).
 - 2026-12-15: CVE-2026-142461 (Sunshine Photo Cart).
 - 2026-12-16: CVE-2026-145201 (VikAppointments Services Booking Calendar) and CVE-2026-135648 (User Frontend).
+- 2026-12-17: CVE-2026-146736 (KiviCare Clinic & Patient Management System).
 
 Nuclei established candidate scope only for the first batch; the primary advisory and vendor readmes establish every policy.
 
@@ -116,6 +117,7 @@ key, so `custom_cve_list` selects exactly one CVE even for shared plugin slugs.
 | CVE-2026-142461 | `sunshine-photo-cart` | `<= 3.8.3` | High | Advertised readme release | [Wordfence CNA](https://www.wordfence.com/threat-intel/vulnerabilities/id/f0d3915f-56ab-441f-9283-86ca6304f9a7?source=cve) | — (NVD/advisory discovery) |
 | CVE-2026-145201 | `vikappointments` | `<= 1.2.24` | Critical | Advertised readme release | [Wordfence CNA](https://www.wordfence.com/threat-intel/vulnerabilities/id/cfa2b236-c0aa-4c6d-ab47-887262e28adb?source=cve) | — (NVD/advisory discovery) |
 | CVE-2026-135648 | `wp-user-frontend` | `<= 4.3.15` | Critical | Advertised readme release | [Wordfence CNA](https://www.wordfence.com/threat-intel/vulnerabilities/id/e0fd46fc-db45-4f45-8651-6215a28b25d7?source=cve) | — (NVD/advisory discovery) |
+| CVE-2026-146736 | `kivicare-clinic-management-system` | `<= 4.5.6` | High | Advertised readme release | [Wordfence CNA](https://www.wordfence.com/threat-intel/vulnerabilities/id/b96e726b-8b69-49df-9892-f8d3582fb668?source=cve) | — (NVD/advisory discovery) |
 
 CNA severity is retained except CVE-2024-5333 and CVE-2025-12841, whose Medium
 5.3 ratings come from CISA ADP enrichment in their CVE records. Meta Box
@@ -219,6 +221,17 @@ Its minimum WordPress role is unresolved.
   default installation needs at least a subscriber-level session to submit post
   content. The check reports only the advertised readme release; it never
   submits posts, registers accounts or invokes the form.
+- **KiviCare CVE-2026-146736:** the Wordfence CNA describes generic SQL
+  injection in the `appointmentStartDate` parameter through **4.5.6**, fixed in
+  **4.5.7** (CWE-89, CVSS 3.1 7.5). KiviCare's appointment API builds
+  a query from the caller-supplied value without preparation, so an attacker
+  who can reach the route can append SQL and read data from the WordPress
+  database. The advisory's unauthenticated rating holds only when KiviCare
+  patient self-registration is enabled (default-on after the General settings
+  page is saved) or WordPress "Anyone can register" is on; otherwise a
+  Patient-level or higher account is required. The check reports only the
+  advertised readme release; it never registers accounts, calls the appointment
+  route or sends an SQL payload.
 - Data/configuration prerequisites remain unknown: password-protected Events
   Calendar events; SureForms notification metadata; WPBookit customer records;
   Bookit payment options; WooCommerce document/template processing; GEO my WP
@@ -263,10 +276,12 @@ See the [publishing Wordfence advisory](https://www.wordfence.com/blog/2026/06/c
 
 Exact headings were checked at current trunk and representative affected tags,
 not every historical release. The test fixture
-`tests/exploits/fixtures/wordpress_readme_headers.json` preserves all 55 fetched
+`tests/exploits/fixtures/wordpress_readme_headers.json` preserves all 58 fetched
 header excerpts and the SHA-256 of each full source readme. Tests exercise each
 heading through the public detector, including version boundaries and unchanged
-vendor header whitespace. The reviewed source revision for candidate discovery
+vendor header whitespace. The KiviCare readme opens with the plain plugin name
+rather than a `=== ... ===` heading; that real-readme identity variant is the
+reason `parse_readme` accepts either exact first-line form. The reviewed source revision for candidate discovery
 is [Nuclei fef763cd6e1da264eca8668741edef52faa743f6](https://github.com/projectdiscovery/nuclei-templates/tree/fef763cd6e1da264eca8668741edef52faa743f6).
 
 - **CVE-2024-5333 / `the-events-calendar`:** [trunk](https://plugins.svn.wordpress.org/the-events-calendar/trunk/readme.txt); [tags/6.8.2](https://plugins.svn.wordpress.org/the-events-calendar/tags/6.8.2/readme.txt).
@@ -296,6 +311,7 @@ is [Nuclei fef763cd6e1da264eca8668741edef52faa743f6](https://github.com/projectd
 - **CVE-2026-142461 / `sunshine-photo-cart`:** [trunk](https://plugins.svn.wordpress.org/sunshine-photo-cart/trunk/readme.txt); [tags/3.8.3](https://plugins.svn.wordpress.org/sunshine-photo-cart/tags/3.8.3/readme.txt); [tags/3.8.4](https://plugins.svn.wordpress.org/sunshine-photo-cart/tags/3.8.4/readme.txt); [3.8.3 `misc.php`](https://plugins.trac.wordpress.org/browser/sunshine-photo-cart/tags/3.8.3/includes/functions/misc.php#L653).
 - **CVE-2026-145201 / `vikappointments`:** [trunk](https://plugins.svn.wordpress.org/vikappointments/trunk/readme.txt); [tags/1.2.24](https://plugins.svn.wordpress.org/vikappointments/tags/1.2.24/readme.txt); [tags/1.2.25](https://plugins.svn.wordpress.org/vikappointments/tags/1.2.25/readme.txt); [1.2.23 `media.php`](https://plugins.trac.wordpress.org/browser/vikappointments/tags/1.2.23/admin/controllers/media.php#L215); [1.2.23 `dispatcher.php`](https://plugins.trac.wordpress.org/browser/vikappointments/tags/1.2.23/libraries/adapter/event/dispatcher.php#L258).
 - **CVE-2026-135648 / `wp-user-frontend`:** [trunk](https://plugins.svn.wordpress.org/wp-user-frontend/trunk/readme.txt); [tags/4.3.15](https://plugins.svn.wordpress.org/wp-user-frontend/tags/4.3.15/readme.txt); [tags/4.3.16](https://plugins.svn.wordpress.org/wp-user-frontend/tags/4.3.16/readme.txt); [4.3.14 `Frontend_Form_Ajax.php`](https://plugins.trac.wordpress.org/browser/wp-user-frontend/tags/4.3.14/includes/Ajax/Frontend_Form_Ajax.php#L256); [4.3.14 `wpuf-functions.php`](https://plugins.trac.wordpress.org/browser/wp-user-frontend/tags/4.3.14/wpuf-functions.php#L5574).
+- **CVE-2026-146736 / `kivicare-clinic-management-system`:** [trunk](https://plugins.svn.wordpress.org/kivicare-clinic-management-system/trunk/readme.txt); [tags/4.5.6](https://plugins.svn.wordpress.org/kivicare-clinic-management-system/tags/4.5.6/readme.txt); [tags/4.5.7](https://plugins.svn.wordpress.org/kivicare-clinic-management-system/tags/4.5.7/readme.txt); [4.5.6 `KCQueryBuilder.php`](https://plugins.trac.wordpress.org/browser/kivicare-clinic-management-system/tags/4.5.6/app/baseClasses/KCQueryBuilder.php#L620).
 
 ## Deferred candidates
 

@@ -76,10 +76,12 @@ def parse_readme(
 ) -> str | None:
     """Read a single Stable tag from the exact plugin's initial metadata header.
 
-    Some plugin readmes use ``=== Section ===`` sub-headings in their body. The
-    default rejects them because a second plugin heading is ambiguous; a profile
-    that has verified that shape opts in with ``allow_section_headings`` while
-    the exact first-line heading and the single initial Stable tag stay required.
+    The first line may be a ``=== Plugin Name ===`` heading or the plain plugin
+    name; both are matched exactly against ``headings``. Some plugin readmes use
+    ``=== Section ===`` sub-headings in their body. The default rejects them
+    because a second plugin heading is ambiguous; a profile that has verified
+    that shape opts in with ``allow_section_headings`` while the exact first-line
+    name and the single initial Stable tag stay required.
     """
     try:
         text = content.decode("utf-8-sig")
@@ -98,7 +100,15 @@ def parse_readme(
     if len(lines) == 0:
         return None
     heading = re.fullmatch(r"===[ \t]+(.+?)[ \t]+===", lines[0])
-    if heading is None or heading.group(1) not in headings:
+    if heading is not None:
+        identity_name = heading.group(1)
+    else:
+        # Some WordPress.org readmes open with the plugin name as a plain
+        # first line instead of a ``=== Plugin Name ===`` heading. The exact
+        # name match below is unchanged, so prose, metadata or a lookalike
+        # first line cannot satisfy the identity gate.
+        identity_name = lines[0]
+    if identity_name not in headings:
         return None
     if (
         allow_section_headings is False
@@ -128,8 +138,8 @@ def parse_readme(
             if match is None:
                 return None
             explicit_versions.append(match.group(1))
-        name, separator, _ = line.partition(":")
-        field = re.sub(r"[ \t]+", " ", name.strip(_ASCII_SPACE).casefold())
+        field_name, separator, _ = line.partition(":")
+        field = re.sub(r"[ \t]+", " ", field_name.strip(_ASCII_SPACE).casefold())
         if separator != ":" or field not in _METADATA_FIELDS:
             in_header = False
     if len(stable_tags) != 1 or len(explicit_versions) > 1:
