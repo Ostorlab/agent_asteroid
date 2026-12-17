@@ -14,28 +14,29 @@ probes that do not change appliance configuration or application data. It is als
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
 
-A credential-bypass check that confirms a public in-product secret is accepted
-submits only locally minted bearer tokens for a fabricated identity to
-non-sensitive identity, RBAC or version-metadata endpoints (such as the read-only
-`GetVersion` method). A detector that proves an elevated
-role mints that role's claims (for example `roles: [public, admin]` with
-`options.showSettings: true`) and exercises them only against the identity
-endpoint and a non-existent-resource lookup that cannot succeed; it never
-performs an administrative action. Default-credential checks, such as the
-MLflow CVE-2026-2635 detector, read the affected account's own metadata and
-document that in their module. The
-separate CVE-2026-76504 authentication-bypass check submits a random synthetic
-login to the documented encoded login path to prove the bypass; it stores no
-token or cookie, reads only the session's
-own role document, and changes no configuration. The CVE-2026-151497 AVideo
-check replays the public `globalToken` the landing page already serves to
-every visitor against the product's own `verifyToken.json.php` endpoint,
-retains no token, and never calls the restreamer or control endpoints; the
-response is checked only for the verification fields it echoes back. The
-CVE-2026-154382 Monibuca check reads only the server's non-sensitive
-`/etc/hostname` through a bounded traversal of the LogRotate download route; it
-sends anonymous GETs, reads no secret or configuration value and changes no
-state.
+- **Credential-bypass checks:** a check that confirms a public in-product
+  secret is accepted submits only locally minted bearer tokens for a fabricated
+  identity to non-sensitive identity, RBAC or version-metadata endpoints (such
+  as the read-only `GetVersion` method).
+- **Elevated-role detectors:** a detector that proves an elevated role mints
+  that role's claims (for example `roles: [public, admin]` with
+  `options.showSettings: true`) and exercises them only against the identity
+  endpoint and a non-existent-resource lookup that cannot succeed; it never
+  performs an administrative action.
+- **Default-credential checks (CVE-2026-2635, MLflow):** read the affected
+  account's own metadata and document that in their module.
+- **CVE-2026-76504 authentication bypass:** submits a random synthetic login to
+  the documented encoded login path to prove the bypass; it stores no token or
+  cookie, reads only the session's own role document, and changes no
+  configuration.
+- **CVE-2026-151497 (AVideo):** replays the public `globalToken` the landing
+  page already serves to every visitor against the product's own
+  `verifyToken.json.php` endpoint, retains no token, and never calls the
+  restreamer or control endpoints; the response is checked only for the
+  verification fields it echoes back.
+- **CVE-2026-154382 (Monibuca LogRotate):** sends anonymous GETs only, reads
+  `/etc/hostname` through a bounded traversal of the download route, reads no
+  secret or configuration value and changes no state.
 
 | Coverage | Count |
 | --- | ---: |
