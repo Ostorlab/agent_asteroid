@@ -36,9 +36,11 @@ Checks that need more than a metadata read stay within these constraints:
   `verifyToken.json.php` endpoint, retains no token, and never calls the
   restreamer or control endpoints; the response is checked only for the
   verification fields it echoes back.
-- **CVE-2026-154382 (Monibuca LogRotate):** sends anonymous GETs only, reads
-  `/etc/hostname` through a bounded traversal of the download route, reads no
-  secret or configuration value and changes no state.
+- **CVE-2026-154382 (Monibuca LogRotate):** sends anonymous GETs only; after
+  attributing the landing page and list route and confirming a missing-name
+  error, requests `/etc/hostname` through a twelve-segment `..%2F` traversal of
+  the download route; reads no secret or configuration value and changes no
+  state.
 
 | Coverage | Count |
 | --- | ---: |
