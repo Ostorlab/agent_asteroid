@@ -50,18 +50,24 @@ Checks that need more than a metadata read stay within these constraints:
   handler path a carrier delivery receipt uses — with the scanner's own `name`
   and `spool_id` (`1` for the baseline, `0` on a fixed host after the cast) —
   and the check extracts no rows, reads no files and changes no configuration.
+- **CVE-2026-123728 Shiny for Python.** The check opens one anonymous same-origin
+  WebSocket session and sends a single forged `datapath` value for the rendered
+  file input; it uploads no file, opens no path itself, writes nothing to
+  disk and names no existing file in the forged datapath. The forged value
+  becomes that input's reactive value, so the application's own handlers for
+  the input process it before the probe closes the session.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 782 |
+| CVEs checked automatically during an `oxo` scan | 783 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **867** |
+| **Unique CVEs covered** | **868** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 17 December 2026._
 
-The yearly lists below contain 867 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 868 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -72,7 +78,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (782 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (783 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -233,7 +239,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **867 unique CVEs**, including 782 with remote checks and 85
+The table lists **868 unique CVEs**, including 783 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -241,7 +247,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 484 | 63 | 547 |
+| 2026 | 485 | 63 | 548 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -256,13 +262,14 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **782** | **85** | **867** |
+| **Total** | **783** | **85** | **868** |
 
-<details><summary><b>2026 — 547 CVEs</b></summary>
+<details><summary><b>2026 — 548 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-73689](agent/exploits/cve_2026_73689.py) | [ICTBroadcast response.php unauthenticated SQL injection](docs/cve-2026-73689.md) | Remote |
+| [CVE-2026-123728](agent/exploits/cve_2026_123728.py) | [Shiny for Python file-input datapath path traversal](docs/cve-2026-123728.md) | Remote |
 | [CVE-2026-146801](agent/exploits/cve_2026_146801.py) | [TZ Portfolio Joomla component unauthenticated portfolio-view SQL injection](docs/cve-2026-146801.md) | Remote |
 | [CVE-2026-146805](agent/exploits/cve_2026_146801.py) | [TZ Portfolio+ Joomla component unauthenticated portfolio-view SQL injection](docs/cve-2026-146801.md) | Remote |
 | [CVE-2026-86001](agent/exploits/cve_2026_86001.py) | [EleSync dashboard static-asset path traversal](docs/cve-2026-86001.md) | Remote |

@@ -643,6 +643,32 @@ def testAgent_whenIisPathEquivalenceCVERequested_loadsOnlyRequestedDetector() ->
     assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-105519"]
 
 
+def testAgent_whenShinyDatapathCVERequested_loadsOnlyRequestedDetector() -> None:
+    """The CVE-2026-123728 detector survives custom_cve_list selection."""
+    with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
+        definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
+    settings = runtime_definitions.AgentSettings(
+        key="agent/ostorlab/asteroid",
+        bus_url="NA",
+        bus_exchange_topic="NA",
+        args=[
+            utils_definitions.Arg(
+                name="custom_cve_list",
+                type="array",
+                value=json.dumps(["CVE-2026-123728"]).encode(),
+            )
+        ],
+        healthcheck_port=0,
+        redis_url="redis://guest:guest@localhost:6379",
+    )
+    agent = asteroid_module.AsteroidAgent(definition, settings)
+
+    assert [exploit.metadata.reference for exploit in agent.exploits] == [
+        "CVE-2026-123728"
+    ]
+    assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-123728"]
+
+
 def testProcess_whenTargetIsUnreachable_runsNoExploit(
     asteroid_agent_instance: asteroid_module.AsteroidAgent,
     scan_message_domain_name: message.Message,
