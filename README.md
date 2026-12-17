@@ -9,8 +9,11 @@
 
 **Agent Asteroid is an open-source scanner for known, remotely exploitable vulnerabilities.**
 It checks internet-facing IP addresses, domains and links for the products and
-versions associated with those vulnerabilities, using read-only, non-destructive
-probes that do not change appliance configuration or application data. It is also one of the
+versions associated with those vulnerabilities, using non-destructive probes
+that do not change appliance configuration and change application data only by
+inserting the webhook row an accepted delivery produces, tagged with the
+scanner's own probe name and spool_id; the CVE-2026-73689 check is the first
+detector to do so. It is also one of the
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
 
@@ -41,6 +44,12 @@ Checks that need more than a metadata read stay within these constraints:
   error, requests `/etc/hostname` through a twelve-segment `..%2F` traversal of
   the download route; reads no secret or configuration value and changes no
   state.
+- **CVE-2026-73689 (ICTBroadcast response.php):** sends two anonymous
+  `GET /response.php` requests, one benign and one carrying `SLEEP(3)` in
+  `sid`. Each accepted delivery inserts one `spool_result` row through the same
+  handler path a carrier delivery receipt uses — with the scanner's own `name`
+  and `spool_id` (`1` for the baseline, `0` on a fixed host after the cast) —
+  and the check extracts no rows, reads no files and changes no configuration.
 - **CVE-2026-123728 Shiny for Python.** The check opens one anonymous same-origin
   WebSocket session and sends a single forged `datapath` value for the rendered
   file input; it uploads no file, opens no path itself, writes nothing to
@@ -50,15 +59,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 782 |
+| CVEs checked automatically during an `oxo` scan | 783 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **867** |
+| **Unique CVEs covered** | **868** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 17 December 2026._
 
-The yearly lists below contain 867 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 868 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -69,7 +78,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (782 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (783 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -230,7 +239,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **867 unique CVEs**, including 782 with remote checks and 85
+The table lists **868 unique CVEs**, including 783 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -238,7 +247,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 484 | 63 | 547 |
+| 2026 | 485 | 63 | 548 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -253,12 +262,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **782** | **85** | **867** |
+| **Total** | **783** | **85** | **868** |
 
-<details><summary><b>2026 — 547 CVEs</b></summary>
+<details><summary><b>2026 — 548 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-73689](agent/exploits/cve_2026_73689.py) | [ICTBroadcast response.php unauthenticated SQL injection](docs/cve-2026-73689.md) | Remote |
 | [CVE-2026-123728](agent/exploits/cve_2026_123728.py) | [Shiny for Python file-input datapath path traversal](docs/cve-2026-123728.md) | Remote |
 | [CVE-2026-146801](agent/exploits/cve_2026_146801.py) | [TZ Portfolio Joomla component unauthenticated portfolio-view SQL injection](docs/cve-2026-146801.md) | Remote |
 | [CVE-2026-146805](agent/exploits/cve_2026_146801.py) | [TZ Portfolio+ Joomla component unauthenticated portfolio-view SQL injection](docs/cve-2026-146801.md) | Remote |
@@ -1243,8 +1253,11 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 - A missing finding does not establish that a target is patched. Installed
   hotfixes, backports and effective mitigations may require authenticated
   verification.
-- Remote checks use read-only service metadata. Some findings explicitly leave
-  exploitability unconfirmed.
+- Remote checks use service metadata and bounded probes. Some findings
+  explicitly leave exploitability unconfirmed. Checks that leave a webhook row
+  — the CVE-2026-73689 baseline inserts one `spool_result` row, and a fixed
+  host's injected request may insert one more — document that in the detector's
+  doc page, e.g. [docs/cve-2026-73689.md](docs/cve-2026-73689.md).
 - Credential-bypass checks that mint a token from a public in-product secret
   confirm it is accepted using non-sensitive identity, RBAC or version-metadata
   endpoints. These
