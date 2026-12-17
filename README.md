@@ -56,6 +56,13 @@ Checks that need more than a metadata read stay within these constraints:
   disk and names no existing file in the forged datapath. The forged value
   becomes that input's reactive value, so the application's own handlers for
   the input process it before the probe closes the session.
+- **CVE-2026-154269 (Drupal JSON:API):** sends anonymous same-origin GETs only
+  — `/jsonapi`, up to three advertised `node--*` collections with
+  `page[limit]=10`, and per collection a control filter, a fixed-state node
+  filter and up to three ranked mismatched relationship filters — within a
+  shared 30 s deadline and a 256 KiB body cap. It keeps no session, retains no
+  credential, follows no redirect, reads no restricted content and changes no
+  state.
 
 | Coverage | Count |
 | --- | ---: |
