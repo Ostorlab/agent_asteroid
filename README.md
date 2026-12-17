@@ -59,15 +59,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 784 |
+| CVEs checked automatically during an `oxo` scan | 785 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **869** |
+| **Unique CVEs covered** | **870** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 17 December 2026._
 
-The yearly lists below contain 869 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 870 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -78,7 +78,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (784 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (785 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -239,7 +239,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **869 unique CVEs**, including 784 with remote checks and 85
+The table lists **870 unique CVEs**, including 785 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -247,7 +247,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 486 | 63 | 549 |
+| 2026 | 487 | 63 | 550 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -262,9 +262,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **784** | **85** | **869** |
+| **Total** | **785** | **85** | **870** |
 
-<details><summary><b>2026 — 549 CVEs</b></summary>
+<details><summary><b>2026 — 550 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -745,6 +745,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-138113](agent/exploits/cve_2026_138113.py) | [Synaplan legacy API unauthenticated account actions](docs/cve-2026-138113.md) | Remote |
 | [CVE-2026-138294](agent/exploits/cve_2026_138294.py) | [GPAC httpout unauthenticated path traversal and file read](docs/cve-2026-138294.md) | Remote |
 | [CVE-2026-138331](agent/exploits/cve_2026_138331.py) | [Gopeed unauthenticated web proxy server-side request forgery](docs/cve-2026-138331.md) | Remote |
+| [CVE-2026-138352](agent/exploits/cve_2026_138352.py) | [Apache Pinot Controller release affected by the Protobuf codegen decoder RCE (potential exposure)](docs/cve-2026-138352.md) | Remote |
 | [CVE-2026-138520](agent/exploits/cve_2026_138520.py) | [VikBooking unauthenticated local file inclusion (advertised-release exposure)](docs/cve-2026-138520.md) | Remote |
 | [CVE-2026-138545](agent/exploits/cve_2026_138545.py) | [Contact Form Entries (Database for Contact Form 7, WPforms, Elementor forms) unauthenticated blind SQL injection (advertised-release exposure)](docs/cve-2026-138545.md) | Remote |
 | [CVE-2026-139893](agent/exploits/cve_2026_139893.py) | [blocky unauthenticated pprof debug endpoints](docs/cve-2026-139893.md) | Remote |
