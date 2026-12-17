@@ -746,6 +746,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-138113](agent/exploits/cve_2026_138113.py) | [Synaplan legacy API unauthenticated account actions](docs/cve-2026-138113.md) | Remote |
 | [CVE-2026-138294](agent/exploits/cve_2026_138294.py) | [GPAC httpout unauthenticated path traversal and file read](docs/cve-2026-138294.md) | Remote |
 | [CVE-2026-138331](agent/exploits/cve_2026_138331.py) | [Gopeed unauthenticated web proxy server-side request forgery](docs/cve-2026-138331.md) | Remote |
+| [CVE-2026-138352](agent/exploits/cve_2026_138352.py) | [Apache Pinot Controller release affected by the Protobuf codegen decoder RCE (potential exposure)](docs/cve-2026-138352.md) | Remote |
 | [CVE-2026-138520](agent/exploits/cve_2026_138520.py) | [VikBooking unauthenticated local file inclusion (advertised-release exposure)](docs/cve-2026-138520.md) | Remote |
 | [CVE-2026-138545](agent/exploits/cve_2026_138545.py) | [Contact Form Entries (Database for Contact Form 7, WPforms, Elementor forms) unauthenticated blind SQL injection (advertised-release exposure)](docs/cve-2026-138545.md) | Remote |
 | [CVE-2026-139893](agent/exploits/cve_2026_139893.py) | [blocky unauthenticated pprof debug endpoints](docs/cve-2026-139893.md) | Remote |
