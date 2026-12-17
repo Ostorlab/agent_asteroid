@@ -14,36 +14,45 @@ probes that do not change appliance configuration or application data. It is als
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
 
-A credential-bypass check that confirms a public in-product secret is accepted
-submits only locally minted bearer tokens for a fabricated identity to
-non-sensitive identity, RBAC or version-metadata endpoints (such as the read-only
-`GetVersion` method). A detector that proves an elevated
-role mints that role's claims (for example `roles: [public, admin]` with
-`options.showSettings: true`) and exercises them only against the identity
-endpoint and a non-existent-resource lookup that cannot succeed; it never
-performs an administrative action. Default-credential checks, such as the
-MLflow CVE-2026-2635 detector, read the affected account's own metadata and
-document that in their module. The
-separate CVE-2026-76504 authentication-bypass check submits a random synthetic
-login to the documented encoded login path to prove the bypass; it stores no
-token or cookie, reads only the session's
-own role document, and changes no configuration. The CVE-2026-151497 AVideo
-check replays the public `globalToken` the landing page already serves to
-every visitor against the product's own `verifyToken.json.php` endpoint,
-retains no token, and never calls the restreamer or control endpoints; the
-response is checked only for the verification fields it echoes back.
+Checks that need more than a metadata read stay within these constraints:
+
+- **Credential-bypass checks (in-product public secrets):** a check that
+  confirms a public in-product secret is accepted submits only locally minted
+  bearer tokens for a fabricated identity to non-sensitive identity, RBAC or
+  version-metadata endpoints (such as the read-only `GetVersion` method).
+- **Elevated-role detectors (elevated-role claim minting):** a detector that
+  proves an elevated role mints that role's claims (for example
+  `roles: [public, admin]` with `options.showSettings: true`) and exercises
+  them only against the identity endpoint and a non-existent-resource lookup
+  that cannot succeed; it never performs an administrative action.
+- **CVE-2026-2635 (MLflow default credentials):** reads only the affected
+  account's own metadata.
+- **CVE-2026-76504 (Cisco Catalyst SD-WAN Manager):** submits a random
+  synthetic login to the documented encoded login path to prove the bypass; it
+  stores no token or cookie, reads only the session's own role document, and
+  changes no configuration.
+- **CVE-2026-151497 (AVideo):** replays the public `globalToken` the landing
+  page already serves to every visitor against the product's own
+  `verifyToken.json.php` endpoint, retains no token, and never calls the
+  restreamer or control endpoints; the response is checked only for the
+  verification fields it echoes back.
+- **CVE-2026-154382 (Monibuca LogRotate):** sends anonymous GETs only; after
+  attributing the landing page and list route and confirming a missing-name
+  error, requests `/etc/hostname` through a twelve-segment `..%2F` traversal of
+  the download route; reads no secret or configuration value and changes no
+  state.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 777 |
+| CVEs checked automatically during an `oxo` scan | 778 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **862** |
+| **Unique CVEs covered** | **863** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 16 December 2026._
 
-The yearly lists below contain 862 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 863 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -54,7 +63,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (777 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (778 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -215,7 +224,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **862 unique CVEs**, including 777 with remote checks and 85
+The table lists **863 unique CVEs**, including 778 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -223,7 +232,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 479 | 63 | 542 |
+| 2026 | 480 | 63 | 543 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -238,15 +247,16 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **777** | **85** | **862** |
+| **Total** | **778** | **85** | **863** |
 
-<details><summary><b>2026 — 542 CVEs</b></summary>
+<details><summary><b>2026 — 543 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-92264](agent/exploits/cve_2026_92264.py) | [Lutece Blobstore unauthenticated arbitrary file read through DoDownloadBlob.jsp](docs/cve-2026-92264.md) | Remote |
 | [CVE-2026-127507](agent/exploits/cve_2026_127507.py) | [Oracle24Shell Oracle XML DB HTTP parser exposure over TNS 1521 and HTTP/HTTPS](docs/cve-2026-127507.md) | Remote + inventory |
 | [CVE-2026-152634](agent/exploits/cve_2026_152634.py) | [Schmitech ORBIT unauthenticated /mcp access through a spoofed Host header](docs/cve-2026-152634.md) | Remote |
+| [CVE-2026-154382](agent/exploits/cve_2026_154382.py) | [Monibuca LogRotate unauthenticated path traversal in the log download API](docs/cve-2026-154382.md) | Remote |
 | [CVE-2026-152979](agent/exploits/cve_2026_152979.py) | [mcp-atlassian unauthenticated SSE MCP sessions](docs/cve-2026-152979.md) | Remote |
 | [CVE-2026-77244](agent/exploits/cve_2026_77244.py) | [mcp-atlassian unauthenticated streamable-HTTP MCP transport (global credential fallback)](docs/cve-2026-77244.md) | Remote |
 | [CVE-2026-151497](agent/exploits/cve_2026_151497.py) | [AVideo accepts a public-page token as standalone live authentication](docs/cve-2026-151497.md) | Remote |
