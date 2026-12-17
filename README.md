@@ -1234,7 +1234,8 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 - Remote checks use service metadata and bounded probes. Some findings
   explicitly leave exploitability unconfirmed. Checks that leave a webhook row
   — the CVE-2026-73689 baseline inserts one `spool_result` row, and a fixed
-  host's injected request may insert one more — document that in their module.
+  host's injected request may insert one more — document that in the detector's
+  doc page, e.g. [docs/cve-2026-73689.md](docs/cve-2026-73689.md).
 - Credential-bypass checks that mint a token from a public in-product secret
   confirm it is accepted using non-sensitive identity, RBAC or version-metadata
   endpoints. These
