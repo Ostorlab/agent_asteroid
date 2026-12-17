@@ -56,10 +56,12 @@ Checks that need more than a metadata read stay within these constraints:
   disk and names no existing file in the forged datapath. The forged value
   becomes that input's reactive value, so the application's own handlers for
   the input process it before the probe closes the session.
-- **CVE-2026-152625 (Pangolin internal API):** sends anonymous GETs to
-  `/api/v1/idp` and up to three OIDC provider-detail routes on the scanned
-  origin and `http://<host>:3001`; checks only that `clientId` and
-  `clientSecret` are non-empty, and never retains, logs or reports the values.
+- **CVE-2026-152625 (Pangolin internal API):** sends at most five anonymous
+  GETs per candidate base — up to two `/api/v1/idp` list reads plus up to three
+  OIDC provider-detail reads — on the scanned origin and, when different,
+  `http://<host>:3001`, within a 20-second deadline; checks only that
+  `clientId` and `clientSecret` are non-empty, and never retains, logs or
+  reports the values.
 
 | Coverage | Count |
 | --- | ---: |
