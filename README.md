@@ -14,21 +14,21 @@ probes that do not change appliance configuration or application data. It is als
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
 
-- **Credential-bypass checks:** a check that confirms a public in-product
-  secret is accepted submits only locally minted bearer tokens for a fabricated
-  identity to non-sensitive identity, RBAC or version-metadata endpoints (such
-  as the read-only `GetVersion` method).
-- **Elevated-role detectors:** a detector that proves an elevated role mints
-  that role's claims (for example `roles: [public, admin]` with
-  `options.showSettings: true`) and exercises them only against the identity
-  endpoint and a non-existent-resource lookup that cannot succeed; it never
-  performs an administrative action.
-- **Default-credential checks (CVE-2026-2635, MLflow):** read the affected
-  account's own metadata and document that in their module.
-- **CVE-2026-76504 authentication bypass:** submits a random synthetic login to
-  the documented encoded login path to prove the bypass; it stores no token or
-  cookie, reads only the session's own role document, and changes no
-  configuration.
+- **Credential-bypass checks (in-product public secrets):** a check that
+  confirms a public in-product secret is accepted submits only locally minted
+  bearer tokens for a fabricated identity to non-sensitive identity, RBAC or
+  version-metadata endpoints (such as the read-only `GetVersion` method).
+- **Elevated-role detectors (elevated-role claim minting):** a detector that
+  proves an elevated role mints that role's claims (for example
+  `roles: [public, admin]` with `options.showSettings: true`) and exercises
+  them only against the identity endpoint and a non-existent-resource lookup
+  that cannot succeed; it never performs an administrative action.
+- **CVE-2026-2635 (MLflow default credentials):** reads only the affected
+  account's own metadata.
+- **CVE-2026-76504 (Cisco Catalyst SD-WAN Manager):** submits a random
+  synthetic login to the documented encoded login path to prove the bypass; it
+  stores no token or cookie, reads only the session's own role document, and
+  changes no configuration.
 - **CVE-2026-151497 (AVideo):** replays the public `globalToken` the landing
   page already serves to every visitor against the product's own
   `verifyToken.json.php` endpoint, retains no token, and never calls the
