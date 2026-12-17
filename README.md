@@ -244,8 +244,8 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
-| [CVE-2026-146801](agent/exploits/cve_2026_146801.py) | [TZ Portfolio unauthenticated portfolio-view SQL injection](docs/cve-2026-146801.md) | Remote |
-| [CVE-2026-146805](agent/exploits/cve_2026_146801.py) | [TZ Portfolio+ unauthenticated portfolio-view SQL injection](docs/cve-2026-146801.md) | Remote |
+| [CVE-2026-146801](agent/exploits/cve_2026_146801.py) | [TZ Portfolio Joomla component unauthenticated portfolio-view SQL injection](docs/cve-2026-146801.md) | Remote |
+| [CVE-2026-146805](agent/exploits/cve_2026_146801.py) | [TZ Portfolio+ Joomla component unauthenticated portfolio-view SQL injection](docs/cve-2026-146801.md) | Remote |
 | [CVE-2026-92264](agent/exploits/cve_2026_92264.py) | [Lutece Blobstore unauthenticated arbitrary file read through DoDownloadBlob.jsp](docs/cve-2026-92264.md) | Remote |
 | [CVE-2026-127507](agent/exploits/cve_2026_127507.py) | [Oracle24Shell Oracle XML DB HTTP parser exposure over TNS 1521 and HTTP/HTTPS](docs/cve-2026-127507.md) | Remote + inventory |
 | [CVE-2026-152634](agent/exploits/cve_2026_152634.py) | [Schmitech ORBIT unauthenticated /mcp access through a spoofed Host header](docs/cve-2026-152634.md) | Remote |
