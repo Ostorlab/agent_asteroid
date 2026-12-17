@@ -57,10 +57,11 @@ Checks that need more than a metadata read stay within these constraints:
   becomes that input's reactive value, so the application's own handlers for
   the input process it before the probe closes the session.
 - **CVE-2026-152979 / CVE-2026-152951 (mcp-atlassian SSE):** opens at most two
-  anonymous SSE sessions per candidate URL and sends at most three `initialize`
-  requests — one on the exact route with a malformed Basic placeholder, one
-  unauthenticated control POST on the exact route, one on a one-segment message
-  sub-path. The message-mount probe uses the synthetic bearer
+  bounded SSE sessions per candidate URL (one anonymous exact-route session and
+  one opened with the synthetic bearer) and sends at most three `initialize`
+  requests per candidate URL — one on the exact route with a malformed Basic
+  placeholder, one unauthenticated control POST on the exact route, one on a
+  one-segment message sub-path. The message-mount probe uses the synthetic bearer
   `ostorlab-mcp-sse-probe` (not a credential) purely to obtain a session id,
   and the bypass message is sent with no `Authorization` header. No
   `tools/list`, no `tools/call`, no Atlassian API call, and every session is
