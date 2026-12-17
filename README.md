@@ -269,7 +269,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-73689](agent/exploits/cve_2026_73689.py) | [ICTBroadcast response.php unauthenticated SQL injection](docs/cve-2026-73689.md) | Remote |
-| [CVE-2026-154269](agent/exploits/cve_2026_154269.py) | [Drupal core JSON:API restricted-data disclosure (potential exposure)](docs/cve-2026-154269.md) | Remote |
+| [CVE-2026-154269](agent/exploits/cve_2026_154269.py) | [Drupal core JSON:API restricted-data disclosure (direct omission or potential exposure)](docs/cve-2026-154269.md) | Remote |
 | [CVE-2026-123728](agent/exploits/cve_2026_123728.py) | [Shiny for Python file-input datapath path traversal](docs/cve-2026-123728.md) | Remote |
 | [CVE-2026-146801](agent/exploits/cve_2026_146801.py) | [TZ Portfolio Joomla component unauthenticated portfolio-view SQL injection](docs/cve-2026-146801.md) | Remote |
 | [CVE-2026-146805](agent/exploits/cve_2026_146801.py) | [TZ Portfolio+ Joomla component unauthenticated portfolio-view SQL injection](docs/cve-2026-146801.md) | Remote |
