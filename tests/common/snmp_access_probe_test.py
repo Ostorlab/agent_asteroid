@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import os
 import typing
 
 import pytest
 from pysnmp.proto import rfc1902
+from pytest_mock import plugin
 
 from agent.common import snmp_access_probe
 
@@ -136,3 +138,30 @@ def testProbe_whenTransportError_returnsNotAnswered(
 
     assert result.answered is False
     assert "SNMP transport error" in result.evidence
+
+
+def testProbe_whenQuerying_closesSnmpEngine(mocker: plugin.MockerFixture) -> None:
+    """The SNMP engine is closed after the request, even on a transport error."""
+    engine = mocker.patch("agent.common.snmp_access_probe.snmp_asyncio.SnmpEngine")
+    mocker.patch(
+        "agent.common.snmp_access_probe.snmp_asyncio.getCmd",
+        new=mocker.AsyncMock(side_effect=OSError("network unreachable")),
+    )
+
+    result = snmp_access_probe.probe("192.0.2.1")
+
+    assert result.answered is False
+    engine.return_value.closeDispatcher.assert_called_once_with()
+
+
+@pytest.mark.skipif(os.path.isdir("/proc/self/fd") is False, reason="requires procfs")
+def testProbe_whenNoSnmpResponse_releasesUdpSocket() -> None:
+    """A real engine is opened and closed per probe, leaving no file descriptor behind."""
+    snmp_access_probe.probe("127.0.0.1", port=9, timeout=0.05)
+    open_descriptors = len(os.listdir("/proc/self/fd"))
+
+    for _ in range(2):
+        result = snmp_access_probe.probe("127.0.0.1", port=9, timeout=0.05)
+
+    assert result.answered is False
+    assert len(os.listdir("/proc/self/fd")) == open_descriptors
