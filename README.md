@@ -34,8 +34,8 @@ check replays the public `globalToken` the landing page already serves to
 every visitor against the product's own `verifyToken.json.php` endpoint,
 retains no token, and never calls the restreamer or control endpoints; the
 response is checked only for the verification fields it echoes back. The
-CVE-2026-73689 ICTBroadcast check posts two `response.php` webhook deliveries,
-one benign and one carrying `SLEEP(3)` in `sid`. Each accepted delivery can
+CVE-2026-73689 ICTBroadcast check sends two `GET /response.php` requests, one
+benign and one carrying `SLEEP(3)` in `sid`. Each accepted delivery can
 insert one normal `spool_result` row — the same row a carrier delivery receipt
 creates — and the check extracts no rows, reads no files and changes no
 configuration.
