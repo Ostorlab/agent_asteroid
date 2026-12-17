@@ -565,6 +565,32 @@ def testAgent_whenDockerMcpGatewayCVERequested_loadsOnlyRequestedDetector() -> N
     assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-76092"]
 
 
+def testAgent_whenEleSyncCVERequested_loadsOnlyRequestedDetector() -> None:
+    """The EleSync static-asset traversal detector survives custom_cve_list."""
+    with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
+        definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
+    settings = runtime_definitions.AgentSettings(
+        key="agent/ostorlab/asteroid",
+        bus_url="NA",
+        bus_exchange_topic="NA",
+        args=[
+            utils_definitions.Arg(
+                name="custom_cve_list",
+                type="array",
+                value=json.dumps(["CVE-2026-86001"]).encode(),
+            )
+        ],
+        healthcheck_port=0,
+        redis_url="redis://guest:guest@localhost:6379",
+    )
+    agent = asteroid_module.AsteroidAgent(definition, settings)
+
+    assert [exploit.metadata.reference for exploit in agent.exploits] == [
+        "CVE-2026-86001"
+    ]
+    assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-86001"]
+
+
 def testAgent_whenOneApiCVERequested_loadsOnlyRequestedDetector() -> None:
     """The One API default-root-credentials detector survives custom_cve_list."""
     with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
