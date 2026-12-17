@@ -35,10 +35,11 @@ every visitor against the product's own `verifyToken.json.php` endpoint,
 retains no token, and never calls the restreamer or control endpoints; the
 response is checked only for the verification fields it echoes back. The
 CVE-2026-73689 ICTBroadcast check sends two `GET /response.php` requests, one
-benign and one carrying `SLEEP(3)` in `sid`. Each accepted delivery can
-insert one normal `spool_result` row — the same row a carrier delivery receipt
-creates — and the check extracts no rows, reads no files and changes no
-configuration.
+benign and one carrying `SLEEP(3)` in `sid`. Each accepted delivery inserts one
+`spool_result` row through the same handler path a carrier delivery receipt
+uses — with the scanner's own `name` and `spool_id` (`1` for the baseline, `0`
+on a fixed host after the cast) — and the check extracts no rows, reads no files
+and changes no configuration.
 
 | Coverage | Count |
 | --- | ---: |
