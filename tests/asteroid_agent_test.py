@@ -1331,7 +1331,7 @@ def testAgent_whenMcpAtlassianCveRequested_loadsTheDetector() -> None:
             utils_definitions.Arg(
                 name="custom_cve_list",
                 type="array",
-                value=json.dumps(["CVE-2026-152979"]).encode(),
+                value=json.dumps(["CVE-2026-152979", "CVE-2026-152951"]).encode(),
             )
         ],
         healthcheck_port=0,
@@ -1340,7 +1340,34 @@ def testAgent_whenMcpAtlassianCveRequested_loadsTheDetector() -> None:
     agent = asteroid_module.AsteroidAgent(definition, settings)
 
     assert len(agent.exploits) == 1
-    assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-152979"]
+    assert agent.exploits[0].metadata.cve_ids == [
+        "CVE-2026-152979",
+        "CVE-2026-152951",
+    ]
+
+
+def testAgent_whenMcpAtlassianSiblingCveRequested_loadsTheDetector() -> None:
+    """The sibling mcp-atlassian CVE selects the same detector."""
+    with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
+        definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
+    settings = runtime_definitions.AgentSettings(
+        key="agent/ostorlab/asteroid",
+        bus_url="NA",
+        bus_exchange_topic="NA",
+        args=[
+            utils_definitions.Arg(
+                name="custom_cve_list",
+                type="array",
+                value=json.dumps(["CVE-2026-152951"]).encode(),
+            )
+        ],
+        healthcheck_port=0,
+        redis_url="redis://guest:guest@localhost:6379",
+    )
+    agent = asteroid_module.AsteroidAgent(definition, settings)
+
+    assert len(agent.exploits) == 1
+    assert "CVE-2026-152951" in agent.exploits[0].metadata.cve_ids
 
 
 def testAgent_whenShinyPythonCveRequested_loadsTheDetector() -> None:
