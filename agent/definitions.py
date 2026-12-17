@@ -203,7 +203,7 @@ class Exploit(abc.ABC):
         Returns:
             Vulnerability instance with complete metadata
         """
-        selected = metadata or self.metadata
+        selected = self.metadata if metadata is None else metadata
 
         entry = kb.Entry(
             title=selected.title,
