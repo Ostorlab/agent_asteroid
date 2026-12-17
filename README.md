@@ -792,7 +792,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-145040](agent/exploits/cve_2026_145040.py) | [AVideo unauthenticated SQL expression injection in the public video-list ORDER BY](docs/cve-2026-145040.md) | Remote |
 | [CVE-2026-145191](agent/exploits/cve_2026_145191.py) | [ChronoFrame unauthenticated GitHub OAuth client-secret disclosure](docs/cve-2026-145191.md) | Remote |
 | [CVE-2026-145201](agent/exploits/wordpress_readme_2026.py) | [VikAppointments unauthenticated arbitrary file upload (advertised-release exposure)](docs/wordpress-2026-exposure.md) | Remote |
-| [CVE-2026-146736](agent/exploits/wordpress_readme_2026.py) | [KiviCare unauthenticated appointment SQL injection (advertised-release exposure; unauthenticated only with patient self-registration enabled)](docs/wordpress-2026-exposure.md) | Remote |
+| [CVE-2026-146736](agent/exploits/wordpress_readme_2026.py) | [KiviCare unauthenticated appointmentStartDate SQL injection (advertised-release exposure; unauthenticated only with KiviCare patient self-registration or WordPress "Anyone can register" enabled)](docs/wordpress-2026-exposure.md) | Remote |
 | [CVE-2026-145558](agent/exploits/cve_2026_145558.py) | [WuKongIM manager API authentication bypass via default JWT secret](docs/cve-2026-145558.md) | Remote |
 | [CVE-2026-145670](agent/exploits/cve_2026_145670.py) | [MediaMTX Control API credential disclosure](docs/cve-2026-145670.md) | Remote |
 | [CVE-2026-145808](agent/exploits/cve_2026_145808.py) | [Hugging Face Transformers serve does not enforce the pinned model on /load_model](docs/cve-2026-145808.md) | Remote |

@@ -101,14 +101,14 @@ def parse_readme(
         return None
     heading = re.fullmatch(r"===[ \t]+(.+?)[ \t]+===", lines[0])
     if heading is not None:
-        name = heading.group(1)
+        identity_name = heading.group(1)
     else:
         # Some WordPress.org readmes open with the plugin name as a plain
         # first line instead of a ``=== Plugin Name ===`` heading. The exact
         # name match below is unchanged, so prose, metadata or a lookalike
         # first line cannot satisfy the identity gate.
-        name = lines[0]
-    if name not in headings:
+        identity_name = lines[0]
+    if identity_name not in headings:
         return None
     if (
         allow_section_headings is False
@@ -138,8 +138,8 @@ def parse_readme(
             if match is None:
                 return None
             explicit_versions.append(match.group(1))
-        name, separator, _ = line.partition(":")
-        field = re.sub(r"[ \t]+", " ", name.strip(_ASCII_SPACE).casefold())
+        field_name, separator, _ = line.partition(":")
+        field = re.sub(r"[ \t]+", " ", field_name.strip(_ASCII_SPACE).casefold())
         if separator != ":" or field not in _METADATA_FIELDS:
             in_header = False
     if len(stable_tags) != 1 or len(explicit_versions) > 1:

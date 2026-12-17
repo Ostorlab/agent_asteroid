@@ -222,8 +222,8 @@ Its minimum WordPress role is unresolved.
   content. The check reports only the advertised readme release; it never
   submits posts, registers accounts or invokes the form.
 - **KiviCare CVE-2026-146736:** the Wordfence CNA describes generic SQL
-  injection through the `appointmentStartDate` parameter through **4.5.6**,
-  fixed in **4.5.7** (CWE-89, CVSS 3.1 7.5). KiviCare's appointment API builds
+  injection in the `appointmentStartDate` parameter through **4.5.6**, fixed in
+  **4.5.7** (CWE-89, CVSS 3.1 7.5). KiviCare's appointment API builds
   a query from the caller-supplied value without preparation, so an attacker
   who can reach the route can append SQL and read data from the WordPress
   database. The advisory's unauthenticated rating holds only when KiviCare
@@ -276,10 +276,12 @@ See the [publishing Wordfence advisory](https://www.wordfence.com/blog/2026/06/c
 
 Exact headings were checked at current trunk and representative affected tags,
 not every historical release. The test fixture
-`tests/exploits/fixtures/wordpress_readme_headers.json` preserves all 55 fetched
+`tests/exploits/fixtures/wordpress_readme_headers.json` preserves all 58 fetched
 header excerpts and the SHA-256 of each full source readme. Tests exercise each
 heading through the public detector, including version boundaries and unchanged
-vendor header whitespace. The reviewed source revision for candidate discovery
+vendor header whitespace. The KiviCare readme opens with the plain plugin name
+rather than a `=== ... ===` heading; that real-readme identity variant is the
+reason `parse_readme` accepts either exact first-line form. The reviewed source revision for candidate discovery
 is [Nuclei fef763cd6e1da264eca8668741edef52faa743f6](https://github.com/projectdiscovery/nuclei-templates/tree/fef763cd6e1da264eca8668741edef52faa743f6).
 
 - **CVE-2024-5333 / `the-events-calendar`:** [trunk](https://plugins.svn.wordpress.org/the-events-calendar/trunk/readme.txt); [tags/6.8.2](https://plugins.svn.wordpress.org/the-events-calendar/tags/6.8.2/readme.txt).
