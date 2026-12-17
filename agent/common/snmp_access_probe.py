@@ -67,17 +67,24 @@ def _text(value: object) -> str | None:
 
 
 async def _get(host: str, port: int, community: str, timeout: float) -> typing.Any:
-    return await snmp_asyncio.getCmd(
-        snmp_asyncio.SnmpEngine(),
-        snmp_asyncio.CommunityData(community, mpModel=1),
-        snmp_asyncio.UdpTransportTarget((host, port), timeout=timeout, retries=0),
-        snmp_asyncio.ContextData(),
-        snmp_asyncio.ObjectType(snmp_asyncio.ObjectIdentity(SYS_DESCR_OID)),
-        snmp_asyncio.ObjectType(snmp_asyncio.ObjectIdentity(SYS_OBJECT_ID_OID)),
-        snmp_asyncio.ObjectType(snmp_asyncio.ObjectIdentity(UCD_MEM_TOTAL_REAL_OID)),
-        snmp_asyncio.ObjectType(snmp_asyncio.ObjectIdentity(NS_MODULE_NAME_OID)),
-        lookupMib=False,
-    )
+    """Send the SNMP GET and close the engine before the event loop ends."""
+    engine = snmp_asyncio.SnmpEngine()
+    try:
+        return await snmp_asyncio.getCmd(
+            engine,
+            snmp_asyncio.CommunityData(community, mpModel=1),
+            snmp_asyncio.UdpTransportTarget((host, port), timeout=timeout, retries=0),
+            snmp_asyncio.ContextData(),
+            snmp_asyncio.ObjectType(snmp_asyncio.ObjectIdentity(SYS_DESCR_OID)),
+            snmp_asyncio.ObjectType(snmp_asyncio.ObjectIdentity(SYS_OBJECT_ID_OID)),
+            snmp_asyncio.ObjectType(
+                snmp_asyncio.ObjectIdentity(UCD_MEM_TOTAL_REAL_OID)
+            ),
+            snmp_asyncio.ObjectType(snmp_asyncio.ObjectIdentity(NS_MODULE_NAME_OID)),
+            lookupMib=False,
+        )
+    finally:
+        engine.closeDispatcher()
 
 
 def probe(

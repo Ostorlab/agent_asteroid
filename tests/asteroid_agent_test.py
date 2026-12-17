@@ -115,6 +115,7 @@ from agent.exploits import cve_2025_22457
         ("CVE-2026-92264", "CVE202692264Exploit"),
         ("CVE-2026-127507", "CVE2026127507Exploit"),
         ("CVE-2026-77244", "CVE202677244Exploit"),
+        ("CVE-2026-154382", "CVE2026154382Exploit"),
     ],
 )
 def testAgent_whenWebMetadataCveSelected_loadsItsRegisteredDetector(
@@ -261,6 +262,7 @@ def testAgent_whenWordPressCveSelected_loadsExactlyOneProfile() -> None:
         "CVE-2026-145201",
         "CVE-2026-135648",
         "CVE-2026-92264",
+        "CVE-2026-154382",
     )
     with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
         definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
@@ -903,6 +905,64 @@ def testProcess_whenCustomCveListContainsVirtueMartCve_selectsIt() -> None:
         "CVE-2026-133335"
     ]
     assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-133335"]
+
+
+def testProcess_whenCustomCveListContainsTzPortfolioCve_selectsIt() -> None:
+    """The TZ Portfolio detector survives custom_cve_list selection."""
+    with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
+        definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
+    settings = runtime_definitions.AgentSettings(
+        key="agent/ostorlab/asteroid",
+        bus_url="NA",
+        bus_exchange_topic="NA",
+        args=[
+            utils_definitions.Arg(
+                name="custom_cve_list",
+                type="array",
+                value=json.dumps(["CVE-2026-146801"]).encode(),
+            )
+        ],
+        healthcheck_port=0,
+        redis_url="redis://guest:guest@localhost:6379",
+    )
+    agent = asteroid_module.AsteroidAgent(definition, settings)
+
+    assert [exploit.metadata.reference for exploit in agent.exploits] == [
+        "CVE-2026-146801"
+    ]
+    assert agent.exploits[0].metadata.cve_ids == [
+        "CVE-2026-146801",
+        "CVE-2026-146805",
+    ]
+
+
+def testProcess_whenCustomCveListContainsTzPortfolioPlusCve_selectsIt() -> None:
+    """The second CVE selects the same TZ Portfolio detector."""
+    with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
+        definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
+    settings = runtime_definitions.AgentSettings(
+        key="agent/ostorlab/asteroid",
+        bus_url="NA",
+        bus_exchange_topic="NA",
+        args=[
+            utils_definitions.Arg(
+                name="custom_cve_list",
+                type="array",
+                value=json.dumps(["CVE-2026-146805"]).encode(),
+            )
+        ],
+        healthcheck_port=0,
+        redis_url="redis://guest:guest@localhost:6379",
+    )
+    agent = asteroid_module.AsteroidAgent(definition, settings)
+
+    assert [exploit.metadata.reference for exploit in agent.exploits] == [
+        "CVE-2026-146801"
+    ]
+    assert agent.exploits[0].metadata.cve_ids == [
+        "CVE-2026-146801",
+        "CVE-2026-146805",
+    ]
 
 
 def testProcess_whenCustomCveListContainsSeaweedfsCve_selectsIt() -> None:
