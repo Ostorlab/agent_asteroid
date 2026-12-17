@@ -190,49 +190,52 @@ class Exploit(abc.ABC):
     def create_vulnerability(
         self,
         target: Target,
+        metadata: VulnerabilityMetadata | None = None,
     ) -> Vulnerability:
         """Creates a vulnerability instance with consistent metadata.
 
         Args:
             target: The target being checked
+            metadata: Optional metadata variant to build the finding from.
+                Defaults to ``self.metadata``; a rule that reports more than
+                one weakness passes the variant that matches its evidence.
 
         Returns:
             Vulnerability instance with complete metadata
         """
+        selected = metadata or self.metadata
 
         entry = kb.Entry(
-            title=self.metadata.title,
-            risk_rating=self.metadata.risk_rating,
-            short_description=self.metadata.short_description
-            or self.metadata.description,
-            description=self.metadata.description,
-            references=self.metadata.get_references(),
-            recommendation=self.metadata.recommendation,
-            security_issue=self.metadata.security_issue,
-            privacy_issue=self.metadata.privacy_issue,
-            has_public_exploit=self.metadata.has_public_exploit,
-            targeted_by_malware=self.metadata.targeted_by_malware,
-            targeted_by_ransomware=self.metadata.targeted_by_ransomware,
-            targeted_by_nation_state=self.metadata.targeted_by_nation_state,
+            title=selected.title,
+            risk_rating=selected.risk_rating,
+            short_description=selected.short_description or selected.description,
+            description=selected.description,
+            references=selected.get_references(),
+            recommendation=selected.recommendation,
+            security_issue=selected.security_issue,
+            privacy_issue=selected.privacy_issue,
+            has_public_exploit=selected.has_public_exploit,
+            targeted_by_malware=selected.targeted_by_malware,
+            targeted_by_ransomware=selected.targeted_by_ransomware,
+            targeted_by_nation_state=selected.targeted_by_nation_state,
         )
 
-        if self.metadata.reference is not None:
+        if selected.reference is not None:
             technical_detail = (
-                f"{target.url} is vulnerable to {self.metadata.reference}, "
-                f"{self.metadata.title}"
+                f"{target.url} is vulnerable to {selected.reference}, {selected.title}"
             )
         else:
-            technical_detail = f"{target.url} is vulnerable to {self.metadata.title}"
+            technical_detail = f"{target.url} is vulnerable to {selected.title}"
         vulnerability_location = common.build_vuln_location(target.url)
         dna = common.compute_dna(
-            vulnerability_title=self.metadata.title,
+            vulnerability_title=selected.title,
             vuln_location=vulnerability_location,
         )
 
         return Vulnerability(
             entry=entry,
             technical_detail=technical_detail,
-            risk_rating=vuln_mixin.RiskRating[self.metadata.risk_rating.upper()],
+            risk_rating=vuln_mixin.RiskRating[selected.risk_rating.upper()],
             vulnerability_location=vulnerability_location,
             dna=dna,
         )
