@@ -61,7 +61,8 @@ Checks that need more than a metadata read stay within these constraints:
   malformed Basic placeholder and one opened with the synthetic bearer — and
   sends at most three `initialize` requests per candidate URL — one on the exact
   route, one unauthenticated control POST on the exact route, one on a
-  one-segment message sub-path — across at most two candidate URLs
+  one-segment message sub-path — plus at most one `HEAD /sse` fallback check
+  when the exact control is fallback-accepted, across at most two candidate URLs
   (`<scanned mount>/sse` and the origin `/sse`). The message-mount probe uses
   the synthetic bearer `ostorlab-mcp-sse-probe` (not a credential) purely to
   obtain a session id, and the bypass message is sent with no `Authorization`
