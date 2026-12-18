@@ -74,6 +74,15 @@ Checks that need more than a metadata read stay within these constraints:
   `http://<host>:3001`, within a 20-second deadline; checks only that
   `clientId` and `clientSecret` are non-empty, and never retains, logs or
   reports the values.
+- **CVE-2026-155113 (lab-dash fallback JWT secret):** after attributing the
+  landing `<title>Lab Dash</title>` and the anonymous `/api/config` layout
+  envelope, sends one anonymous backup-status control plus two locally minted
+  HS256 administrator tokens
+  (`{"username":"ostorlab-detector","role":"admin"}`) — one signed with an
+  unrelated secret, one with the published `@jZCgtn^qg8So*^^6A2M` literal — to
+  the read-only `GET /api/config/backup/status`; it retains the two 401 error
+  messages and the `lastBackupTime`/`nextBackupTime`/`backupExists` keys, reads
+  no configuration value, follows no redirect and changes no state.
 - **CVE-2026-154269 (Drupal JSON:API):** sends anonymous same-origin GETs only
   — `/jsonapi`, up to three advertised `node--*` collections with
   `page[limit]=10`, and per collection a control filter, a fixed-state node
@@ -293,6 +302,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-155113](agent/exploits/cve_2026_155113.py) | [lab-dash public fallback JWT secret administrator token forgery](docs/cve-2026-155113.md) | Remote |
 | [CVE-2026-73689](agent/exploits/cve_2026_73689.py) | [ICTBroadcast response.php unauthenticated SQL injection](docs/cve-2026-73689.md) | Remote |
 | [CVE-2026-154269](agent/exploits/cve_2026_154269.py) | [Drupal core JSON:API restricted-data disclosure (direct omission or potential exposure)](docs/cve-2026-154269.md) | Remote |
 | [CVE-2026-123728](agent/exploits/cve_2026_123728.py) | [Shiny for Python file-input datapath path traversal](docs/cve-2026-123728.md) | Remote |
@@ -1292,12 +1302,16 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
   doc page, e.g. [docs/cve-2026-73689.md](docs/cve-2026-73689.md).
 - Credential-bypass checks that mint a token from a public in-product secret
   confirm it is accepted using non-sensitive identity, RBAC or version-metadata
-  endpoints. These
+  endpoints, except for the explicit read-only exception enumerated under
+  "Checks that need more than a metadata read" (CVE-2026-155113). These
   checks do not read user records, API tokens or per-user data and do not
-  change state. The inspected bodies are limited to the forged token's own
-  echoed claims, non-sensitive release metadata (such as `GetVersion`), the
-  non-sensitive RBAC role listing (checked only for shape
-  and never reported), and, for an elevated-role proof, a missing-resource
+  change state. Except for the enumerated CVE-2026-155113 exception — the
+  anonymous `/api/config` layout envelope and the three backup-scheduling keys
+  (`lastBackupTime`, `nextBackupTime`, `backupExists`), checked for presence
+  only — the inspected bodies are limited to the forged token's own echoed
+  claims, non-sensitive release metadata (such as `GetVersion`), the
+  non-sensitive RBAC role listing (checked only for shape and never reported),
+  and, for an elevated-role proof, a missing-resource
   response envelope that cannot contain application data. Default-credential
   checks read the affected account's own metadata and are documented in their
   modules.
