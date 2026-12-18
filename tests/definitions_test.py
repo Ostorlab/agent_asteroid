@@ -216,6 +216,46 @@ def testCreateVulnerability_whenBasicMetadata_createsCorrectVulnerability() -> N
     assert vulnerability.risk_rating == agent_report_vulnerability_mixin.RiskRating.HIGH
 
 
+def testCreateVulnerability_whenMetadataVariant_usesTheVariant() -> None:
+    """A rule can build a finding from a metadata variant it passes in."""
+
+    class TestExploit(definitions.Exploit):
+        """Test exploit class."""
+
+        metadata = definitions.VulnerabilityMetadata(
+            title="Base Vulnerability",
+            description="Base Description",
+            reference="CVE-2024-1234",
+            risk_rating="CRITICAL",
+        )
+
+        def accept(self, target: definitions.Target) -> bool:
+            return True
+
+        def check(self, target: definitions.Target) -> list[definitions.Vulnerability]:
+            return []
+
+    variant = definitions.VulnerabilityMetadata(
+        title="Variant Vulnerability",
+        description="Variant Description",
+        reference="CVE-2024-5678",
+        risk_rating="MEDIUM",
+    )
+    target = definitions.Target(scheme="https", host="example.com", port=443)
+    exploit = TestExploit()
+    vulnerability = exploit.create_vulnerability(target, metadata=variant)
+
+    assert vulnerability.entry.title == "Variant Vulnerability"
+    assert vulnerability.entry.risk_rating == "MEDIUM"
+    assert vulnerability.entry.description == "Variant Description"
+    assert (
+        vulnerability.risk_rating == agent_report_vulnerability_mixin.RiskRating.MEDIUM
+    )
+    assert vulnerability.technical_detail == (
+        "https://example.com:443/ is vulnerable to CVE-2024-5678, Variant Vulnerability"
+    )
+
+
 def testCreateVulnerability_whenCustomReferences_includesAllReferences() -> None:
     """Test creation of vulnerability with custom references."""
 
