@@ -859,6 +859,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-150741](agent/exploits/cve_2026_150741.py) | [mcp-tinybird unauthenticated MCP SSE transport exposes the Tinybird tools](docs/cve-2026-150741.md) | Remote |
 | [CVE-2026-110683](agent/exploits/cve_2026_110683.py) | [RSVPMaker unauthenticated arbitrary option update through the leftover tmp-rest-diagnose.php script](docs/cve-2026-110683.md) | Remote |
 | [CVE-2026-143945](agent/exploits/cve_2026_143945.py) | [Node.js 26.x/27 alpha V8 JSON parser use-after-free (potential exposure)](docs/cve-2026-143945.md) | Remote |
+| [CVE-2026-154827](agent/exploits/cve_2026_154827.py) | [Monoscope unauthenticated SQL injection via chart_data_shot query_sql](docs/cve-2026-154827.md) | Remote |
 
 </details>
 
