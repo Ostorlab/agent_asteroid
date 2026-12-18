@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 import os
 import typing
 
@@ -158,6 +159,7 @@ def testProbe_whenQuerying_closesSnmpEngine(mocker: plugin.MockerFixture) -> Non
 def testProbe_whenNoSnmpResponse_releasesUdpSocket() -> None:
     """A real engine is opened and closed per probe, leaving no file descriptor behind."""
     snmp_access_probe.probe("127.0.0.1", port=9, timeout=0.05)
+    gc.collect()
     open_descriptors = len(os.listdir("/proc/self/fd"))
 
     for _ in range(2):
