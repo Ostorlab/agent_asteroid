@@ -74,6 +74,15 @@ Checks that need more than a metadata read stay within these constraints:
   `http://<host>:3001`, within a 20-second deadline; checks only that
   `clientId` and `clientSecret` are non-empty, and never retains, logs or
   reports the values.
+- **CVE-2026-155113 (lab-dash fallback JWT secret):** after attributing the
+  landing `<title>Lab Dash</title>` and the anonymous `/api/config` layout
+  envelope, sends one anonymous backup-status control plus two locally minted
+  HS256 administrator tokens
+  (`{"username":"ostorlab-detector","role":"admin"}`) — one signed with an
+  unrelated secret, one with the published `@jZCgtn^qg8So*^^6A2M` literal — to
+  the read-only `GET /api/config/backup/status`; it retains the two 401 error
+  messages and the `lastBackupTime`/`nextBackupTime`/`backupExists` keys, reads
+  no configuration value, follows no redirect and changes no state.
 - **CVE-2026-154269 (Drupal JSON:API):** sends anonymous same-origin GETs only
   — `/jsonapi`, up to three advertised `node--*` collections with
   `page[limit]=10`, and per collection a control filter, a fixed-state node
@@ -84,15 +93,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 789 |
+| CVEs checked automatically during an `oxo` scan | 790 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **874** |
+| **Unique CVEs covered** | **875** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 17 December 2026._
+_Coverage snapshot: 18 December 2026._
 
-The yearly lists below contain 874 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 875 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -103,7 +112,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (789 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (790 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -264,7 +273,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **874 unique CVEs**, including 789 with remote checks and 85
+The table lists **875 unique CVEs**, including 790 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -272,7 +281,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 491 | 63 | 554 |
+| 2026 | 492 | 63 | 555 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -287,12 +296,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **789** | **85** | **874** |
+| **Total** | **790** | **85** | **875** |
 
-<details><summary><b>2026 — 554 CVEs</b></summary>
+<details><summary><b>2026 — 555 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-155113](agent/exploits/cve_2026_155113.py) | [lab-dash public fallback JWT secret administrator token forgery](docs/cve-2026-155113.md) | Remote |
 | [CVE-2026-73689](agent/exploits/cve_2026_73689.py) | [ICTBroadcast response.php unauthenticated SQL injection](docs/cve-2026-73689.md) | Remote |
 | [CVE-2026-154269](agent/exploits/cve_2026_154269.py) | [Drupal core JSON:API restricted-data disclosure (direct omission or potential exposure)](docs/cve-2026-154269.md) | Remote |
 | [CVE-2026-123728](agent/exploits/cve_2026_123728.py) | [Shiny for Python file-input datapath path traversal](docs/cve-2026-123728.md) | Remote |
@@ -1291,12 +1301,16 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
   doc page, e.g. [docs/cve-2026-73689.md](docs/cve-2026-73689.md).
 - Credential-bypass checks that mint a token from a public in-product secret
   confirm it is accepted using non-sensitive identity, RBAC or version-metadata
-  endpoints. These
+  endpoints, except for the explicit read-only exception enumerated under
+  "Checks that need more than a metadata read" (CVE-2026-155113). These
   checks do not read user records, API tokens or per-user data and do not
-  change state. The inspected bodies are limited to the forged token's own
-  echoed claims, non-sensitive release metadata (such as `GetVersion`), the
-  non-sensitive RBAC role listing (checked only for shape
-  and never reported), and, for an elevated-role proof, a missing-resource
+  change state. Except for the enumerated CVE-2026-155113 exception — the
+  anonymous `/api/config` layout envelope and the three backup-scheduling keys
+  (`lastBackupTime`, `nextBackupTime`, `backupExists`), checked for presence
+  only — the inspected bodies are limited to the forged token's own echoed
+  claims, non-sensitive release metadata (such as `GetVersion`), the
+  non-sensitive RBAC role listing (checked only for shape and never reported),
+  and, for an elevated-role proof, a missing-resource
   response envelope that cannot contain application data. Default-credential
   checks read the affected account's own metadata and are documented in their
   modules.
