@@ -85,12 +85,14 @@ Checks that need more than a metadata read stay within these constraints:
 | Coverage | Count |
 | --- | ---: |
 | CVEs checked automatically during an `oxo` scan | 789 |
+| Additional CVEs assessed from owner-supplied inventory | 85 |
+| **Unique CVEs covered** | **874** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 17 December 2026._
 
-The yearly lists below contain 874 distinct CVE IDs.
+The yearly lists below contain 874 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -101,7 +103,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (789 CVEs).**
+- **Remote checks (789 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -286,6 +288,8 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
 | **Total** | **789** | **85** | **874** |
+
+<details><summary><b>2026 — 554 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
