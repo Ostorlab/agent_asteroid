@@ -56,18 +56,30 @@ Checks that need more than a metadata read stay within these constraints:
   disk and names no existing file in the forged datapath. The forged value
   becomes that input's reactive value, so the application's own handlers for
   the input process it before the probe closes the session.
+- **CVE-2026-152979 / CVE-2026-152951 (mcp-atlassian SSE):** opens at most two
+  bounded SSE sessions per candidate URL — one exact-route session carrying the
+  malformed Basic placeholder and one opened with the synthetic bearer — and
+  sends at most three `initialize` requests per candidate URL — one on the exact
+  route, one unauthenticated control POST on the exact route, one on a
+  one-segment message sub-path — plus at most one `HEAD /sse` fallback check
+  when the exact control is fallback-accepted, across at most two candidate URLs
+  (`<scanned mount>/sse` and the origin `/sse`). The message-mount probe uses
+  the synthetic bearer `ostorlab-mcp-sse-probe` (not a credential) purely to
+  obtain a session id, and the bypass message is sent with no `Authorization`
+  header. No `tools/list`, no `tools/call`, no Atlassian API call, and every
+  session is closed immediately.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 785 |
+| CVEs checked automatically during an `oxo` scan | 786 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **870** |
+| **Unique CVEs covered** | **871** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 17 December 2026._
 
-The yearly lists below contain 870 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 871 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -78,7 +90,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (785 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (786 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -239,7 +251,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **870 unique CVEs**, including 785 with remote checks and 85
+The table lists **871 unique CVEs**, including 786 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -247,7 +259,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 487 | 63 | 550 |
+| 2026 | 488 | 63 | 551 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -262,9 +274,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **785** | **85** | **870** |
+| **Total** | **786** | **85** | **871** |
 
-<details><summary><b>2026 — 550 CVEs</b></summary>
+<details><summary><b>2026 — 551 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -278,6 +290,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-152634](agent/exploits/cve_2026_152634.py) | [Schmitech ORBIT unauthenticated /mcp access through a spoofed Host header](docs/cve-2026-152634.md) | Remote |
 | [CVE-2026-154382](agent/exploits/cve_2026_154382.py) | [Monibuca LogRotate unauthenticated path traversal in the log download API](docs/cve-2026-154382.md) | Remote |
 | [CVE-2026-152979](agent/exploits/cve_2026_152979.py) | [mcp-atlassian unauthenticated SSE MCP sessions](docs/cve-2026-152979.md) | Remote |
+| [CVE-2026-152951](agent/exploits/cve_2026_152979.py) | [mcp-atlassian SSE message-mount authentication bypass](docs/cve-2026-152979.md) | Remote |
 | [CVE-2026-77244](agent/exploits/cve_2026_77244.py) | [mcp-atlassian unauthenticated streamable-HTTP MCP transport (global credential fallback)](docs/cve-2026-77244.md) | Remote |
 | [CVE-2026-151497](agent/exploits/cve_2026_151497.py) | [AVideo accepts a public-page token as standalone live authentication](docs/cve-2026-151497.md) | Remote |
 | [CVE-2026-151973](agent/exploits/cve_2026_151973.py) | [Net-SNMP snmpd missing community authorization (read-only random-community GET)](docs/cve-2026-151973.md) | Remote |
