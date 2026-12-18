@@ -56,18 +56,41 @@ Checks that need more than a metadata read stay within these constraints:
   disk and names no existing file in the forged datapath. The forged value
   becomes that input's reactive value, so the application's own handlers for
   the input process it before the probe closes the session.
+- **CVE-2026-152979 / CVE-2026-152951 (mcp-atlassian SSE):** opens at most two
+  bounded SSE sessions per candidate URL — one exact-route session carrying the
+  malformed Basic placeholder and one opened with the synthetic bearer — and
+  sends at most three `initialize` requests per candidate URL — one on the exact
+  route, one unauthenticated control POST on the exact route, one on a
+  one-segment message sub-path — plus at most one `HEAD /sse` fallback check
+  when the exact control is fallback-accepted, across at most two candidate URLs
+  (`<scanned mount>/sse` and the origin `/sse`). The message-mount probe uses
+  the synthetic bearer `ostorlab-mcp-sse-probe` (not a credential) purely to
+  obtain a session id, and the bypass message is sent with no `Authorization`
+  header. No `tools/list`, no `tools/call`, no Atlassian API call, and every
+  session is closed immediately.
+- **CVE-2026-152625 (Pangolin internal API):** sends at most five anonymous
+  GETs per candidate base — up to two `/api/v1/idp` list reads plus up to three
+  OIDC provider-detail reads — on the scanned origin and, when different,
+  `http://<host>:3001`, within a 20-second deadline; checks only that
+  `clientId` and `clientSecret` are non-empty, and never retains, logs or
+  reports the values.
+- **CVE-2026-154269 (Drupal JSON:API):** sends anonymous same-origin GETs only
+  — `/jsonapi`, up to three advertised `node--*` collections with
+  `page[limit]=10`, and per collection a control filter, a fixed-state node
+  filter and up to three ranked mismatched relationship filters — within a
+  shared 30 s deadline and a 256 KiB body cap. It keeps no session, retains no
+  credential, follows no redirect, reads no restricted content and changes no
+  state.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 786 |
-| Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **871** |
+| CVEs checked automatically during an `oxo` scan | 789 |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 17 December 2026._
 
-The yearly lists below contain 871 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 874 distinct CVE IDs.
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -78,7 +101,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (786 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (789 CVEs).**
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -239,7 +262,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **871 unique CVEs**, including 786 with remote checks and 85
+The table lists **874 unique CVEs**, including 789 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -247,7 +270,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 488 | 63 | 551 |
+| 2026 | 491 | 63 | 554 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -262,13 +285,12 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **786** | **85** | **871** |
-
-<details><summary><b>2026 — 551 CVEs</b></summary>
+| **Total** | **789** | **85** | **874** |
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-73689](agent/exploits/cve_2026_73689.py) | [ICTBroadcast response.php unauthenticated SQL injection](docs/cve-2026-73689.md) | Remote |
+| [CVE-2026-154269](agent/exploits/cve_2026_154269.py) | [Drupal core JSON:API restricted-data disclosure (direct omission or potential exposure)](docs/cve-2026-154269.md) | Remote |
 | [CVE-2026-123728](agent/exploits/cve_2026_123728.py) | [Shiny for Python file-input datapath path traversal](docs/cve-2026-123728.md) | Remote |
 | [CVE-2026-146801](agent/exploits/cve_2026_146801.py) | [TZ Portfolio Joomla component unauthenticated portfolio-view SQL injection](docs/cve-2026-146801.md) | Remote |
 | [CVE-2026-146805](agent/exploits/cve_2026_146801.py) | [TZ Portfolio+ Joomla component unauthenticated portfolio-view SQL injection](docs/cve-2026-146801.md) | Remote |
@@ -278,6 +300,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-152634](agent/exploits/cve_2026_152634.py) | [Schmitech ORBIT unauthenticated /mcp access through a spoofed Host header](docs/cve-2026-152634.md) | Remote |
 | [CVE-2026-154382](agent/exploits/cve_2026_154382.py) | [Monibuca LogRotate unauthenticated path traversal in the log download API](docs/cve-2026-154382.md) | Remote |
 | [CVE-2026-152979](agent/exploits/cve_2026_152979.py) | [mcp-atlassian unauthenticated SSE MCP sessions](docs/cve-2026-152979.md) | Remote |
+| [CVE-2026-152951](agent/exploits/cve_2026_152979.py) | [mcp-atlassian SSE message-mount authentication bypass](docs/cve-2026-152979.md) | Remote |
 | [CVE-2026-77244](agent/exploits/cve_2026_77244.py) | [mcp-atlassian unauthenticated streamable-HTTP MCP transport (global credential fallback)](docs/cve-2026-77244.md) | Remote |
 | [CVE-2026-151497](agent/exploits/cve_2026_151497.py) | [AVideo accepts a public-page token as standalone live authentication](docs/cve-2026-151497.md) | Remote |
 | [CVE-2026-151973](agent/exploits/cve_2026_151973.py) | [Net-SNMP snmpd missing community authorization (read-only random-community GET)](docs/cve-2026-151973.md) | Remote |
@@ -727,6 +750,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-136071](agent/exploits/cve_2026_136071.py) | [Tim's Nextcloud SSO OAuth2 privilege escalation (advertised-release exposure)](docs/cve-2026-136071.md) | Remote |
 | [CVE-2026-136113](agent/exploits/cve_2026_136113.py) | [Hello Clever Gateway for WooCommerce unauthenticated SQL injection](docs/cve-2026-136113.md) | Remote |
 | [CVE-2026-136132](agent/exploits/cve_2026_136132.py) | [Pangolin path-based access-rule bypass through encoded slashes](docs/cve-2026-136132.md) | Remote |
+| [CVE-2026-152625](agent/exploits/cve_2026_152625.py) | [Pangolin internal API returns decrypted OIDC client credentials](docs/cve-2026-152625.md) | Remote |
 | [CVE-2026-136177](agent/exploits/cve_2026_136177.py) | [Gitea Mirror unauthenticated connection-test server-side request forgery](docs/cve-2026-136177.md) | Remote |
 | [CVE-2026-136181](agent/exploits/cve_2026_136181.py) | [cnpmcore unauthenticated upstream registry authToken disclosure](docs/cve-2026-136181.md) | Remote |
 | [CVE-2026-136488](agent/exploits/cve_2026_136488.py) | [GeoDirectory unauthenticated SQL injection (advertised-release exposure)](docs/cve-2026-136488.md) | Remote |
