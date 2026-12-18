@@ -818,7 +818,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-150650](agent/exploits/cve_2026_82489.py) | openIMIS ReportBro preview arbitrary file read (same flaw as CVE-2026-82489) | Remote |
 | [CVE-2026-150702](agent/exploits/cve_2026_150702.py) | [LANserve double-decoded path traversal outside the shared directory](docs/cve-2026-150702.md) | Remote |
 | [CVE-2026-150741](agent/exploits/cve_2026_150741.py) | [mcp-tinybird unauthenticated MCP SSE transport exposes the Tinybird tools](docs/cve-2026-150741.md) | Remote |
-| [CVE-2026-110683](agent/exploits/cve_2026_110683.py) | [RSVPMaker unauthenticated administrator impersonation through the leftover tmp-rest-diagnose.php script](docs/cve-2026-110683.md) | Remote |
+| [CVE-2026-110683](agent/exploits/cve_2026_110683.py) | [RSVPMaker unauthenticated arbitrary option update through the leftover tmp-rest-diagnose.php script](docs/cve-2026-110683.md) | Remote |
 
 </details>
 
