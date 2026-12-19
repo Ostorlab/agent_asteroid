@@ -109,8 +109,8 @@ Checks that need more than a metadata read stay within these constraints:
   body cap: the landing document, then three probes against the nonexistent
   `/api/admin/ostorlab-agenta-auth-probe` — no credential, the unrelated control
   token `Access ostorlab-agenta-probe-not-the-auth-key`, and the published
-  `Access replace-me` placeholder — and, when that path does not produce the
-  401/401/404 differential, the same three on
+  `Access replace-me` placeholder. When that path does not produce the
+  401/401/404 differential, it repeats the same three probes on
   `/admin/ostorlab-agenta-auth-probe`. It requires 401, 401 and 404
   respectively, so the middleware accepted the placeholder and routing found no
   handler; it sends no cookie or body, follows no redirect, creates no account
