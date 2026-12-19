@@ -118,8 +118,9 @@ Checks that need more than a metadata read stay within these constraints:
 - **CVE-2026-150738 (Apache Jena Fuseki SHACL SERVICE):** sends anonymous
   metadata reads and, per candidate dataset (at most three), at most one
   control POST; only when that control returns a `sh:ValidationReport` does it
-  send at most one `ASK {}` to the dataset's own query endpoint and at most one
-  probe shapes-graph POST to `shacl`. The `SERVICE`
+  send `ASK {}` to each of that dataset's query-endpoint candidates until one
+  returns a SPARQL boolean, then at most one probe shapes-graph POST to
+  `shacl`. The `SERVICE`
   target is that same scanned query endpoint, so no internal, third-party or
   metadata host is contacted; it reads no dataset content, sends no credential
   or cookie, follows no redirect and changes no state. A fixed 6.4.0 server
