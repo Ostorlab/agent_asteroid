@@ -91,14 +91,18 @@ Checks that need more than a metadata read stay within these constraints:
   the read-only `GET /api/config/backup/status`; it retains the two 401 error
   messages and the `lastBackupTime`/`nextBackupTime`/`backupExists` keys, reads
   no configuration value, follows no redirect and changes no state.
-- **CVE-2026-32855 (IFM remoteUpload SSRF):** after attributing the landing
-  title and the anonymous `getConfig` keys, sends one POST to `remoteUpload`
+- **CVE-2026-32855 (IFM remoteUpload SSRF):** after attributing across at most
+  seven candidate landing endpoints deepest-first — the scanned directory or
+  script path, up to five parent directories, then the origin root — and
+  reading the anonymous `getConfig` keys, sends one POST to `remoteUpload`
   with a unique `ostorlab-ifm-ssrf-<random>.txt` name and a URL whose validated
   host is the fixed public literal `1.1.1.1` and whose decoded authority is the
   server's own loopback or host name. It reads the fetched i18n document back
   through `getContent` (or `download`), requires the two i18n markers, and
-  deletes the file in the same run. It contacts no other internal host and
-  retains no application data.
+  requests the file's deletion in the same run within a 25-second shared
+  deadline and a 64 KiB body cap; if the delete is refused, one small
+  `ostorlab-ifm-ssrf-<random>.txt` file can remain in the file-manager root.
+  It contacts no other internal host and retains no application data.
 - **CVE-2026-154269 (Drupal JSON:API):** sends anonymous same-origin GETs only
   — `/jsonapi`, up to three advertised `node--*` collections with
   `page[limit]=10`, and per collection a control filter, a fixed-state node
