@@ -97,7 +97,7 @@ Checks that need more than a metadata read stay within these constraints:
   database content; the check needs each distinct constant in `data_float`
   with `rows_count` 1.
 - **CVE-2026-155908 (Agenta default admin key):** after attributing the landing
-  `<title>Agenta</title>` and `og:site_name` marker, sends at most six anonymous
+  `<title>Agenta</title>` and `og:site_name` `Agenta` markers, sends at most five anonymous
   same-origin GETs to a nonexistent `/api/admin/` or `/admin/` path: one with no
   credential, one with the fixed control token
   `Access ostorlab-agenta-probe-not-the-auth-key`, and one with the published
