@@ -118,15 +118,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 795 |
+| CVEs checked automatically during an `oxo` scan | 796 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **880** |
+| **Unique CVEs covered** | **881** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 19 December 2026._
 
-The yearly lists below contain 880 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 881 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -137,7 +137,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (795 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (796 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -298,7 +298,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **880 unique CVEs**, including 795 with remote checks and 85
+The table lists **881 unique CVEs**, including 796 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -306,7 +306,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 497 | 63 | 560 |
+| 2026 | 498 | 63 | 561 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -321,12 +321,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **795** | **85** | **880** |
+| **Total** | **796** | **85** | **881** |
 
-<details><summary><b>2026 — 560 CVEs</b></summary>
+<details><summary><b>2026 — 561 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-32855](agent/exploits/cve_2026_32855.py) | [IFM remoteUpload URL-parsing server-side request forgery](docs/cve-2026-32855.md) | Remote |
 | [CVE-2026-155908](agent/exploits/cve_2026_155908.py) | [Agenta default administrator authentication key accepted](docs/cve-2026-155908.md) | Remote |
 | [CVE-2026-155664](agent/exploits/cve_2026_155664.py) | [Astron RPA scheduler unauthenticated terminal and executor access](docs/cve-2026-155664.md) | Remote |
 | [CVE-2026-144039](agent/exploits/cve_2026_144039.py) | [WPO365 incorrect privilege assignment (advertised-release exposure)](docs/cve-2026-144039.md) | Remote |
@@ -1328,7 +1329,11 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
   explicitly leave exploitability unconfirmed. Checks that leave a webhook row
   — the CVE-2026-73689 baseline inserts one `spool_result` row, and a fixed
   host's injected request may insert one more — document that in the detector's
-  doc page, e.g. [docs/cve-2026-73689.md](docs/cve-2026-73689.md).
+  doc page, e.g. [docs/cve-2026-73689.md](docs/cve-2026-73689.md). The IFM
+  CVE-2026-32855 probe uses the affected remote-upload action itself: it writes
+  one uniquely named file under the file-manager root, reads only the server's
+  own i18n document, and deletes the file in the same run; see
+  [docs/cve-2026-32855.md](docs/cve-2026-32855.md).
 - Credential-bypass checks that mint a token from a public in-product secret
   confirm it is accepted using non-sensitive identity, RBAC or version-metadata
   endpoints, except for the explicit read-only exception enumerated under
