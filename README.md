@@ -120,11 +120,11 @@ Checks that need more than a metadata read stay within these constraints:
   control POST; only when that control returns a `sh:ValidationReport` does it
   send `ASK {}` to each of that dataset's query-endpoint candidates until one
   returns a SPARQL boolean, then at most one probe shapes-graph POST to
-  `shacl`. The `SERVICE`
-  target is that same scanned query endpoint, so no internal, third-party or
-  metadata host is contacted; it reads no dataset content, sends no credential
-  or cookie, follows no redirect and changes no state. A fixed 6.4.0 server
-  answers the probe with HTTP 400 `SERVICE found in query`.
+  `shacl`. The `SERVICE` target is that same scanned query endpoint, so no
+  internal, third-party or metadata host is contacted; it reads no dataset
+  content, sends no credential or cookie, follows no redirect and changes no
+  state. Any non-200 probe response, including a fixed 6.4.0 server's HTTP 400
+  `SERVICE found in query`, is not reported.
 
 | Coverage | Count |
 | --- | ---: |
