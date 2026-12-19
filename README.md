@@ -100,7 +100,7 @@ Checks that need more than a metadata read stay within these constraints:
   `<title>Agenta</title>` and `og:site_name` `Agenta` markers, spends at most
   seven anonymous same-origin GETs within a 20-second shared budget and a 64 KiB
   body cap: the landing document, then three probes against a nonexistent
-  `/api/admin/<probe>` — no credential, the fixed control token
+  `/api/admin/<probe>` — no credential, the unrelated control token
   `Access ostorlab-agenta-probe-not-the-auth-key`, and the published
   `Access replace-me` placeholder — and, when that path does not produce the
   401/401/404 differential, the same three on `/admin/<probe>`. It requires
