@@ -13,8 +13,8 @@ versions associated with those vulnerabilities, using non-destructive probes
 that do not change appliance configuration and change application data only by
 inserting the webhook row an accepted delivery produces, tagged with the
 scanner's own probe name and spool_id (CVE-2026-73689), or, in one check, by
-writing and deleting a single uniquely named file in the application's own
-file-manager root (CVE-2026-32855). It is also one of the
+writing and then deleting, in the same run, a single uniquely named file in the
+application's own file-manager root (CVE-2026-32855). It is also one of the
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
 
@@ -1341,8 +1341,11 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
   doc page, e.g. [docs/cve-2026-73689.md](docs/cve-2026-73689.md).
 - The CVE-2026-32855 probe uses the affected remote-upload action itself: it
   writes one uniquely named file under the application's file-manager root,
-  reads only the server's own i18n document, and deletes the file in the same
-  run; see [docs/cve-2026-32855.md](docs/cve-2026-32855.md).
+  reads only the server's own i18n document, and requests the file's deletion
+  in the same run; if the delete is refused, one small
+  `ostorlab-ifm-ssrf-<random>.txt` file can remain. It contacts no other
+  internal host and retains no application data; see
+  [docs/cve-2026-32855.md](docs/cve-2026-32855.md).
 - Credential-bypass checks that mint a token from a public in-product secret
   confirm it is accepted using non-sensitive identity, RBAC or version-metadata
   endpoints, except for the explicit read-only exception enumerated under
