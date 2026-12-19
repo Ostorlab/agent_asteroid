@@ -97,14 +97,16 @@ Checks that need more than a metadata read stay within these constraints:
   database content; the check needs each distinct constant in `data_float`
   with `rows_count` 1.
 - **CVE-2026-155908 (Agenta default admin key):** after attributing the landing
-  `<title>Agenta</title>` and `og:site_name` `Agenta` markers, sends at most five anonymous
-  same-origin GETs to a nonexistent `/api/admin/` or `/admin/` path: one with no
-  credential, one with the fixed control token
-  `Access ostorlab-agenta-probe-not-the-auth-key`, and one with the published
-  `Access replace-me` placeholder, per candidate prefix. It requires
-  401, 401 and 404 respectively, so the middleware accepted the placeholder and
-  routing found no handler; it sends no cookie or body, follows no redirect,
-  creates no account or key and changes no state.
+  `<title>Agenta</title>` and `og:site_name` `Agenta` markers, spends at most
+  five anonymous same-origin GETs within a 20-second shared budget and a 64 KiB
+  body cap: the landing document, then three probes against a nonexistent
+  `/api/admin/<probe>` — no credential, the fixed control token
+  `Access ostorlab-agenta-probe-not-the-auth-key`, and the published
+  `Access replace-me` placeholder — or one unrouted first-prefix request plus
+  the same three on `/admin/<probe>`. It requires 401, 401 and 404
+  respectively, so the middleware accepted the placeholder and routing found no
+  handler; it sends no cookie or body, follows no redirect, creates no account
+  or key and changes no state.
 
 | Coverage | Count |
 | --- | ---: |
