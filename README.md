@@ -48,9 +48,9 @@ Checks that need more than a metadata read stay within these constraints:
   and `/terminal/ping`), follows no redirect, caps each body at 64 KiB and
   shares a 16-second budget; sends no credential, body or cookie. The
   `/terminal/ping` read stops at the status keys, so on a terminal-mode host
-  the desktop screenshot the handler would return is not consumed; the check
-  never retains or reports the image or a task, project or log name, and
-  does not start or stop a project or toggle terminal mode.
+  the screenshot value the handler returns is never parsed, retained or
+  reported; the check keeps no task, project or log name, and does not start
+  or stop a project or toggle terminal mode.
 - **CVE-2026-73689 (ICTBroadcast response.php):** sends two anonymous
   `GET /response.php` requests, one benign and one carrying `SLEEP(3)` in
   `sid`. Each accepted delivery inserts one `spool_result` row through the same
