@@ -44,6 +44,13 @@ Checks that need more than a metadata read stay within these constraints:
   error, requests `/etc/hostname` through a twelve-segment `..%2F` traversal of
   the download route; reads no secret or configuration value and changes no
   state.
+- **CVE-2026-155664 (Astron RPA scheduler):** sends two anonymous GETs (`/`
+  and `/terminal/ping`), follows no redirect, caps each body at 64 KiB and
+  shares a 16-second budget; sends no credential, body or cookie. The
+  `/terminal/ping` read stops at the status keys, so on a terminal-mode host
+  the desktop screenshot the handler would return is not consumed; the check
+  never retains or reports the image or a task, project or log name, and
+  does not start or stop a project or toggle terminal mode.
 - **CVE-2026-73689 (ICTBroadcast response.php):** sends two anonymous
   `GET /response.php` requests, one benign and one carrying `SLEEP(3)` in
   `sid`. Each accepted delivery inserts one `spool_result` row through the same
@@ -99,15 +106,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 793 |
+| CVEs checked automatically during an `oxo` scan | 794 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **878** |
+| **Unique CVEs covered** | **879** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 18 December 2026._
+_Coverage snapshot: 19 December 2026._
 
-The yearly lists below contain 878 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 879 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -118,7 +125,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (793 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (794 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -279,7 +286,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **878 unique CVEs**, including 793 with remote checks and 85
+The table lists **879 unique CVEs**, including 794 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -287,7 +294,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 495 | 63 | 558 |
+| 2026 | 496 | 63 | 559 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -302,12 +309,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **793** | **85** | **878** |
+| **Total** | **794** | **85** | **879** |
 
-<details><summary><b>2026 — 558 CVEs</b></summary>
+<details><summary><b>2026 — 559 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-155664](agent/exploits/cve_2026_155664.py) | [Astron RPA scheduler unauthenticated terminal and executor access](docs/cve-2026-155664.md) | Remote |
 | [CVE-2026-144039](agent/exploits/cve_2026_144039.py) | [WPO365 incorrect privilege assignment (advertised-release exposure)](docs/cve-2026-144039.md) | Remote |
 | [CVE-2026-155113](agent/exploits/cve_2026_155113.py) | [lab-dash public fallback JWT secret administrator token forgery](docs/cve-2026-155113.md) | Remote |
 | [CVE-2026-73689](agent/exploits/cve_2026_73689.py) | [ICTBroadcast response.php unauthenticated SQL injection](docs/cve-2026-73689.md) | Remote |
