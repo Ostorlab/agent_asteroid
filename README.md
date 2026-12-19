@@ -96,18 +96,26 @@ Checks that need more than a metadata read stay within these constraints:
   a 256 KiB body cap. The queries read no table, write no row and return no
   database content; the check needs each distinct constant in `data_float`
   with `rows_count` 1.
+- **CVE-2026-155908 (Agenta default admin key):** after attributing the landing
+  `<title>Agenta</title>` and `og:site_name` marker, sends at most six anonymous
+  same-origin GETs to a nonexistent `/api/admin/` or `/admin/` path: one with no
+  credential, one with the fixed unrelated `Access` token, and one with the
+  published `Access replace-me` placeholder, per candidate prefix. It requires
+  401, 401 and 404 respectively, so the middleware accepted the placeholder and
+  routing found no handler; it sends no cookie or body, follows no redirect,
+  creates no account or key and changes no state.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 793 |
+| CVEs checked automatically during an `oxo` scan | 794 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **878** |
+| **Unique CVEs covered** | **879** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 18 December 2026._
+_Coverage snapshot: 19 December 2026._
 
-The yearly lists below contain 878 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 879 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -118,7 +126,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (793 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (794 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -279,7 +287,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **878 unique CVEs**, including 793 with remote checks and 85
+The table lists **879 unique CVEs**, including 794 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -287,7 +295,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 495 | 63 | 558 |
+| 2026 | 496 | 63 | 559 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -302,12 +310,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **793** | **85** | **878** |
+| **Total** | **794** | **85** | **879** |
 
-<details><summary><b>2026 — 558 CVEs</b></summary>
+<details><summary><b>2026 — 559 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-155908](agent/exploits/cve_2026_155908.py) | [Agenta default administrator authentication key accepted](docs/cve-2026-155908.md) | Remote |
 | [CVE-2026-144039](agent/exploits/cve_2026_144039.py) | [WPO365 incorrect privilege assignment (advertised-release exposure)](docs/cve-2026-144039.md) | Remote |
 | [CVE-2026-155113](agent/exploits/cve_2026_155113.py) | [lab-dash public fallback JWT secret administrator token forgery](docs/cve-2026-155113.md) | Remote |
 | [CVE-2026-73689](agent/exploits/cve_2026_73689.py) | [ICTBroadcast response.php unauthenticated SQL injection](docs/cve-2026-73689.md) | Remote |
