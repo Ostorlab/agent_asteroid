@@ -142,9 +142,13 @@ Checks that need more than a metadata read stay within these constraints:
 - **CVE-2026-125632 (Samba svcctl heap disclosure):** attributes Samba from the
   anonymous `srvsvc` server comment or its `IPC$` share remark (`IPC Service
   (...)`), and, when that banner is denied, unreadable or undecodable, falls
-  back to a bounded svcctl leak signature: one 64-byte reply with a non-zero
-  tail, then two 8192-byte replies with differing non-zero tails (at most
-  three requests). A banner-attributed server gets one anonymous `svcctl`
+  back to three anonymous `svcctl` `QueryServiceStatusEx` requests for the
+  built-in `Spooler` service — one with a 64-byte buffer, then two with
+  8192-byte buffers — each opening a fresh `svcctl` transport within the
+  15-second per-connection timeout, and reports only when the 64-byte reply
+  extends past the 36-byte `SERVICE_STATUS_PROCESS` structure with non-zero
+  remaining bytes and the two 8192-byte replies carry differing non-zero
+  remaining bytes. A banner-attributed server gets one anonymous `svcctl`
   `QueryServiceStatusEx` for the built-in `Spooler` service with an 8 KiB
   buffer on a fresh connection within a 15-second per-connection timeout, and
   is reported only when the reply is longer than the 36-byte
