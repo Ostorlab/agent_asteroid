@@ -147,9 +147,9 @@ Checks that need more than a metadata read stay within these constraints:
   `SERVICE_STATUS_PROCESS` structure and at least one byte of the remaining
   buffer is non-zero. It sends only empty anonymous SMB sessions (no username
   or password) and changes no state. Reading past the allocation can crash
-  `rpcd_classic`, so a reset or timeout is inconclusive; a server whose
-  `server string` no longer contains `Samba` is not attributed and is not
-  reported.
+  `rpcd_classic` and drop the SMB sessions it serves, so a reset or timeout is
+  inconclusive; a server whose `server string` no longer contains `Samba` is
+  not attributed and is not reported.
 - **CVE-2026-150738 (Apache Jena Fuseki SHACL SERVICE):** sends anonymous
   metadata reads within a 20-second shared budget and a 64 KiB body cap and,
   per candidate dataset (at most three), at most one
