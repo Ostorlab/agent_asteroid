@@ -12,8 +12,9 @@ It checks internet-facing IP addresses, domains and links for the products and
 versions associated with those vulnerabilities, using non-destructive probes
 that do not change appliance configuration and change application data only by
 inserting the webhook row an accepted delivery produces, tagged with the
-scanner's own probe name and spool_id; the CVE-2026-73689 check is the first
-detector to do so. It is also one of the
+scanner's own probe name and spool_id (CVE-2026-73689), or, in one check, by
+writing a single uniquely named file in the application's own file-manager root
+and requesting its deletion in the same run (CVE-2026-32855). It is also one of the
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
 
@@ -90,6 +91,24 @@ Checks that need more than a metadata read stay within these constraints:
   the read-only `GET /api/config/backup/status`; it retains the two 401 error
   messages and the `lastBackupTime`/`nextBackupTime`/`backupExists` keys, reads
   no configuration value, follows no redirect and changes no state.
+- **CVE-2026-32855 (IFM remoteUpload SSRF):** after attributing across at most
+  seven candidate landing endpoints deepest-first — the scanned directory or
+  script path, up to five parent directories, then the origin root — and
+  reading the anonymous `getConfig` keys, sends one POST to `remoteUpload` only
+  when `getConfig` reports `remoteupload` enabled, with a unique
+  `ostorlab-ifm-ssrf-<random>.txt` name and a URL whose validated host is the
+  fixed public literal `1.1.1.1` and whose decoded authority is loopback on
+  HTTP targets or the scanned host on HTTPS targets. It reads the uploaded file
+  back through `getContent` (or `download`) and requires the two i18n markers.
+  Because the upload precedes the vulnerable/fixed read-back, the file is
+  created on every attributed target that accepts the probe upload (a target
+  whose `getConfig` reports `remoteupload` disabled is never uploaded to, and a
+  session-bound 4.2.0 CSRF policy rejects the cookie-less upload; neither
+  creates a file). In the same run, within the 25-second shared deadline and
+  the 64 KiB body cap, it requests the file's deletion when budget remains; if
+  the delete is refused or the deadline expires before it can be requested, one
+  small `ostorlab-ifm-ssrf-<random>.txt` file can remain in the file-manager
+  root. It contacts no other internal host and retains no application data.
 - **CVE-2026-154269 (Drupal JSON:API):** sends anonymous same-origin GETs only
   — `/jsonapi`, up to three advertised `node--*` collections with
   `page[limit]=10`, and per collection a control filter, a fixed-state node
@@ -338,6 +357,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-32855](agent/exploits/cve_2026_32855.py) | [IFM remoteUpload URL-parsing server-side request forgery](docs/cve-2026-32855.md) | Remote |
 | [CVE-2026-150738](agent/exploits/cve_2026_150738.py) | [Apache Jena Fuseki SHACL validation SERVICE-clause SSRF](docs/cve-2026-150738.md) | Remote |
 | [CVE-2026-155908](agent/exploits/cve_2026_155908.py) | [Agenta default administrator authentication key accepted](docs/cve-2026-155908.md) | Remote |
 | [CVE-2026-155664](agent/exploits/cve_2026_155664.py) | [Astron RPA scheduler unauthenticated terminal and executor access](docs/cve-2026-155664.md) | Remote |
@@ -1341,6 +1361,19 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
   — the CVE-2026-73689 baseline inserts one `spool_result` row, and a fixed
   host's injected request may insert one more — document that in the detector's
   doc page, e.g. [docs/cve-2026-73689.md](docs/cve-2026-73689.md).
+- The CVE-2026-32855 probe uses the affected remote-upload action itself: it
+  writes one uniquely named file under the application's file-manager root on a
+  target that accepts the cookie-less upload (any pre-4.2.0 target with remote
+  upload enabled, or a 4.2.0 deployment whose CSRF check does not bind the token
+  to a session; upstream 4.2.0's session-bound CSRF check rejects the upload and
+  writes nothing), reads back only the file it uploaded (the server's own i18n
+  document on a vulnerable host; no read-back occurs on upstream 4.2.0, where
+  the session-bound CSRF check rejects the upload), and requests the file's
+  deletion in the same run when the shared deadline has not expired; if the
+  delete is refused or the deadline expires before it can be requested, one
+  small `ostorlab-ifm-ssrf-<random>.txt` file can remain. It contacts no other
+  internal host and retains no application data; see
+  [docs/cve-2026-32855.md](docs/cve-2026-32855.md).
 - Credential-bypass checks that mint a token from a public in-product secret
   confirm it is accepted using non-sensitive identity, RBAC or version-metadata
   endpoints, except for the explicit read-only exception enumerated under
