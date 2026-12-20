@@ -269,6 +269,10 @@ def testAgent_whenWordPressCveSelected_loadsExactlyOneProfile() -> None:
         "CVE-2026-92264",
         "CVE-2026-154382",
         "CVE-2026-138352",
+        "CVE-2026-150885",
+        "CVE-2026-150907",
+        "CVE-2026-150940",
+        "CVE-2026-150953",
     )
     with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
         definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
