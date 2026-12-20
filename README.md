@@ -134,6 +134,17 @@ Checks that need more than a metadata read stay within these constraints:
   respectively, so the middleware accepted the placeholder and routing found no
   handler; it sends no cookie or body, follows no redirect, creates no account
   or key and changes no state.
+- **CVE-2026-150738 (Apache Jena Fuseki SHACL SERVICE):** sends anonymous
+  metadata reads within a 20-second shared budget and a 64 KiB body cap and,
+  per candidate dataset (at most three), at most one
+  control POST; only when that control returns a `sh:ValidationReport` does it
+  send `ASK {}` to each of that dataset's query-endpoint candidates until one
+  returns a SPARQL boolean, then at most one probe shapes-graph POST to
+  `shacl`. The `SERVICE` target is that same scanned query endpoint, so no
+  internal, third-party or metadata host is contacted; it reads no dataset
+  content, sends no credential or cookie, follows no redirect and changes no
+  state. Any non-200 probe response, including a fixed 6.4.0 server's HTTP 400
+  `SERVICE found in query`, is not reported.
 
 | Coverage | Count |
 | --- | ---: |
@@ -347,6 +358,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-32855](agent/exploits/cve_2026_32855.py) | [IFM remoteUpload URL-parsing server-side request forgery](docs/cve-2026-32855.md) | Remote |
+| [CVE-2026-150738](agent/exploits/cve_2026_150738.py) | [Apache Jena Fuseki SHACL validation SERVICE-clause SSRF](docs/cve-2026-150738.md) | Remote |
 | [CVE-2026-155908](agent/exploits/cve_2026_155908.py) | [Agenta default administrator authentication key accepted](docs/cve-2026-155908.md) | Remote |
 | [CVE-2026-155664](agent/exploits/cve_2026_155664.py) | [Astron RPA scheduler unauthenticated terminal and executor access](docs/cve-2026-155664.md) | Remote |
 | [CVE-2026-144039](agent/exploits/cve_2026_144039.py) | [WPO365 incorrect privilege assignment (advertised-release exposure)](docs/cve-2026-144039.md) | Remote |
