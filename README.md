@@ -101,8 +101,8 @@ Checks that need more than a metadata read stay within these constraints:
   uploaded file back
   through `getContent` (or `download`) and requires the two i18n markers.
   Because the upload precedes the vulnerable/fixed read-back, the file is
-  created on every attributed target with `remoteupload` enabled, fixed 4.2.0
-  hosts included. In the same run, within the 25-second shared deadline and
+  created on every attributed target that accepts the probe upload, fixed
+  4.2.0 hosts included (a session-bound 4.2.0 CSRF policy creates nothing). In the same run, within the 25-second shared deadline and
   the 64 KiB body cap, it requests the file's deletion; if the delete is
   refused, one small
   `ostorlab-ifm-ssrf-<random>.txt` file can remain in the file-manager root.
