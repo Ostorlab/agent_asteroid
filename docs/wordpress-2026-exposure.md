@@ -1,17 +1,17 @@
 # WordPress plugin potential exposure checks added in the 2026 gap batch
 
-Verified 2026-11-05, extended 2026-11-06, 2026-12-02, 2026-12-10, 2026-12-15, 2026-12-16, 2026-12-17 and 2026-12-20. This batch adds **32 independent remote CVE checks across 29 plugin slugs**, plus **one owner-inventory-only Avada Builder assessment** (30 slugs and 33 CVEs total).
+These checks report **POTENTIAL ADVERTISED-RELEASE EXPOSURE** for WordPress plugins: the reader fetches the plugin's exact public readme only after same-origin WordPress REST index corroboration and a 404 negative control, and never calls a plugin endpoint, submits a form or sends an SQL payload. The batch now covers **32 remote CVE checks across 29 plugin slugs** plus **one owner-inventory-only Avada Builder assessment** (30 slugs, 33 CVEs total), verified 2026-11-05 through 2026-12-20.
 
 The CVE year is not the batch year: the first 19 remote templates appeared on Nuclei main during 2026, while the 2026-11-06 extension (CVE-2026-119481, CVE-2026-65555 and CVE-2026-100109) was selected from the 2026-11-04T01:20Z–2026-11-06T01:20Z NVD window and the Patchstack, CVEProject and WPScan CNA records.
 
-Recent extensions, all from the Wordfence CNA:
+Recent extensions from the Wordfence and Patchstack CNAs:
 
 - 2026-12-02: CVE-2026-126756 (Listdom).
 - 2026-12-10: CVE-2026-130636 (Infocob CRM Forms).
 - 2026-12-15: CVE-2026-142461 (Sunshine Photo Cart).
 - 2026-12-16: CVE-2026-145201 (VikAppointments Services Booking Calendar) and CVE-2026-135648 (User Frontend).
 - 2026-12-17: CVE-2026-146736 (KiviCare Clinic & Patient Management System).
-- 2026-12-20: CVE-2026-150885 (Advanced Custom Fields: Extended), CVE-2026-150907 (WP Travel Engine), CVE-2026-150940 (Relevanssi Live Ajax Search) and CVE-2026-150953 (VikBooking Hotel Booking Engine & PMS), all from Patchstack CNA records in the 2026-12-18T08:04Z–2026-12-20T08:04Z NVD window. The 2026-12-20 additions use the Patchstack CNA, not Wordfence.
+- 2026-12-20 (Patchstack CNA, NVD window 2026-12-18T08:04Z–2026-12-20T08:04Z): CVE-2026-150885 (Advanced Custom Fields: Extended), CVE-2026-150907 (WP Travel Engine), CVE-2026-150940 (Relevanssi Live Ajax Search) and CVE-2026-150953 (VikBooking Hotel Booking Engine & PMS).
 
 Nuclei established candidate scope only for the first batch; the primary advisory and vendor readmes establish every policy.
 
@@ -49,8 +49,8 @@ under `/blog`. Host/scheme/port mismatches, URL credentials, query strings,
 encoded or dot path segments and inconsistent bases are rejected.
 
 After that independent WordPress evidence, the reader fetches only the profile's
-exact static `wp-content/plugins/<slug>/readme.txt` path (`README.txt` for
-WPBookit). It requires an exact observed plugin heading, allowing an initial
+exact static readme path — wordpress.org's `readme.txt`, or `README.txt` for
+WPBookit and WP Travel Engine — with the filename set per profile. It requires an exact observed plugin heading, allowing an initial
 UTF-8 BOM and surrounding ASCII whitespace, and exactly one canonical `Stable
 tag` in the initial block of recognized metadata fields. Markdown/WordPress
 headings, free-form prose and unknown fields end that block; later tags cannot
@@ -238,7 +238,7 @@ Its minimum WordPress role is unresolved.
   advertised readme release; it never registers accounts, calls the appointment
   route or sends an SQL payload.
 - **ACF Extended CVE-2026-150885:** the Patchstack CNA describes unauthenticated
-  incorrect privilege assignment through **0.9.2.8**, fixed in **0.9.3**
+  improper privilege management through **0.9.2.8**, fixed in **0.9.3**
   (CWE-269, CVSS 3.1 7.3). The advisory publishes no endpoint, request or proof
   of concept, and the 0.9.3 changelog describes form field-restriction and
   validation hardening without naming a privilege-escalation sink. The check
@@ -251,7 +251,7 @@ Its minimum WordPress role is unresolved.
   not the SQL injection. The CNA's fixed release is therefore retained without
   claiming a specific query; the check never sends an SQL payload, calls a
   search or booking route, or reads private records. WP Travel Engine ships
-  `README.txt`, not `readme.txt`.
+  `README.txt`, not `readme.txt`; the profile sets that exact path.
 - **Relevanssi Live Ajax Search CVE-2026-150940:** the Patchstack CNA describes
   unauthenticated blind SQL injection through **2.6**, fixed in **2.7**
   (CWE-89, CVSS 3.1 9.3). The 2.7 changelog is unusually explicit: it calls the
@@ -313,7 +313,7 @@ See the [publishing Wordfence advisory](https://www.wordfence.com/blog/2026/06/c
 
 Exact headings were checked at current trunk and representative affected tags,
 not every historical release. The test fixture
-`tests/exploits/fixtures/wordpress_readme_headers.json` preserves all 58 fetched
+`tests/exploits/fixtures/wordpress_readme_headers.json` preserves all 62 fetched
 header excerpts and the SHA-256 of each full source readme. Tests exercise each
 heading through the public detector, including version boundaries and unchanged
 vendor header whitespace. The KiviCare readme opens with the plain plugin name
@@ -351,20 +351,20 @@ is [Nuclei fef763cd6e1da264eca8668741edef52faa743f6](https://github.com/projectd
 - **CVE-2026-146736 / `kivicare-clinic-management-system`:** [trunk](https://plugins.svn.wordpress.org/kivicare-clinic-management-system/trunk/readme.txt); [tags/4.5.6](https://plugins.svn.wordpress.org/kivicare-clinic-management-system/tags/4.5.6/readme.txt); [tags/4.5.7](https://plugins.svn.wordpress.org/kivicare-clinic-management-system/tags/4.5.7/readme.txt); [4.5.6 `KCQueryBuilder.php`](https://plugins.trac.wordpress.org/browser/kivicare-clinic-management-system/tags/4.5.6/app/baseClasses/KCQueryBuilder.php#L620).
 - **CVE-2026-150885 / `acf-extended`:** [trunk](https://plugins.svn.wordpress.org/acf-extended/trunk/readme.txt); [tags/0.9.2.8](https://plugins.svn.wordpress.org/acf-extended/tags/0.9.2.8/readme.txt); [tags/0.9.3](https://plugins.svn.wordpress.org/acf-extended/tags/0.9.3/readme.txt).
 - **CVE-2026-150907 / `wp-travel-engine`:** [trunk](https://plugins.svn.wordpress.org/wp-travel-engine/trunk/README.txt); [tags/6.9.2](https://plugins.svn.wordpress.org/wp-travel-engine/tags/6.9.2/README.txt); [tags/6.9.3](https://plugins.svn.wordpress.org/wp-travel-engine/tags/6.9.3/README.txt).
-- **CVE-2026-150940 / `relevanssi-live-ajax-search`:** [trunk](https://plugins.svn.wordpress.org/relevanssi-live-ajax-search/trunk/readme.txt); [tags/2.6](https://plugins.svn.wordpress.org/relevanssi-live-ajax-search/tags/2.6/readme.txt); [tags/2.7](https://plugins.svn.wordpress.org/relevanssi-live-ajax-search/tags/2.7/readme.txt); [2.7 `class-relevanssi-live-search-client.php`](https://plugins.trac.wordpress.org/browser/relevanssi-live-ajax-search/tags/2.7/includes/class-relevanssi-live-search-client.php).
-- **CVE-2026-150953 / `vikbooking`:** [trunk](https://plugins.svn.wordpress.org/vikbooking/trunk/readme.txt); [tags/1.8.23](https://plugins.svn.wordpress.org/vikbooking/tags/1.8.23/readme.txt); [tags/1.8.24](https://plugins.svn.wordpress.org/vikbooking/tags/1.8.24/readme.txt); [1.8.24 `cpin.php`](https://plugins.trac.wordpress.org/browser/vikbooking/tags/1.8.24/site/helpers/cpin.php).
+- **CVE-2026-150940 / `relevanssi-live-ajax-search`:** [trunk](https://plugins.svn.wordpress.org/relevanssi-live-ajax-search/trunk/readme.txt); [tags/2.6](https://plugins.svn.wordpress.org/relevanssi-live-ajax-search/tags/2.6/readme.txt); [tags/2.7](https://plugins.svn.wordpress.org/relevanssi-live-ajax-search/tags/2.7/readme.txt); [2.7 `class-relevanssi-live-search-client.php`](https://plugins.trac.wordpress.org/browser/relevanssi-live-ajax-search/tags/2.7/includes/class-relevanssi-live-search-client.php#L93).
+- **CVE-2026-150953 / `vikbooking`:** [trunk](https://plugins.svn.wordpress.org/vikbooking/trunk/readme.txt); [tags/1.8.23](https://plugins.svn.wordpress.org/vikbooking/tags/1.8.23/readme.txt); [tags/1.8.24](https://plugins.svn.wordpress.org/vikbooking/tags/1.8.24/readme.txt); [1.8.24 `cpin.php`](https://plugins.trac.wordpress.org/browser/vikbooking/tags/1.8.24/site/helpers/cpin.php#L711).
 
 ## Deferred candidates
 
-The 2026-12-20 window also contained four stronger-sounding but not-yet-runnable
-items, kept out of this batch with explicit reasons:
+The 2026-12-20 window also contained three candidates that cannot be validated
+yet, plus two runnable candidates deferred behind this batch:
 
 - **Gravity Forms CVE-2026-152596** (unauthenticated arbitrary file download,
   CVSS 3.1 7.5, Patchstack lists it as known to be exploited, fixed 3.1.0.3).
-  Gravity Forms is a premium, licence-gated plugin; no distributable affected
-  or fixed package and no verifiable readme are available in this environment,
-  so neither the heading nor the tag interval can be established without
-  inventing evidence. Deferred until a legitimate fixture is available.
+  Gravity Forms is a premium, licence-gated plugin, so no affected or fixed
+  package and no public readme exist outside a paid licence; neither the
+  heading nor the tag interval can be established without inventing evidence.
+  Deferred until a legitimate fixture is available.
 - **Melhor Envio CVE-2026-150243** (unauthenticated missing authorization in
   `get_payload`, CVSS 3.1 5.3). A read-only handler-presence oracle is feasible,
   but the free plugin ships `readme.md`, while the reader and the WordPress
@@ -377,8 +377,11 @@ items, kept out of this batch with explicit reasons:
 - **Church Admin CVE-2026-150849** (unauthenticated PHP object injection,
   CVSS 3.1 9.8, fixed 5.1.17) and **Fluent Support CVE-2026-148780**
   (unauthenticated broken authentication, CVSS 3.1 6.5, fixed 2.5.2) are
-  recorded as the next batch candidates; neither outranks the four delivered
-  here on combined prevalence and severity.
+  recorded as the next batch candidates. Their wordpress.org active-install
+  base is smaller than the four shipped here (~100k for `acf-extended`, ~20k
+  for `wp-travel-engine`, ~7k each for `relevanssi-live-ajax-search` and
+  `vikbooking`), so they rank below this batch on combined prevalence and
+  severity.
 
 **CVE-2025-2558** and **CVE-2026-3326** concern WordPress themes. Neither is
 implemented or counted as covered by this plugin batch. Separate verified theme

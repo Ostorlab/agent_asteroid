@@ -894,8 +894,8 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-146736](agent/exploits/wordpress_readme_2026.py) | [KiviCare unauthenticated appointmentStartDate SQL injection (advertised-release exposure; unauthenticated only with KiviCare patient self-registration or WordPress "Anyone can register" enabled)](docs/wordpress-2026-exposure.md) | Remote |
 | [CVE-2026-150885](agent/exploits/wordpress_readme_2026.py) | [ACF Extended unauthenticated privilege escalation (advertised-release exposure)](docs/wordpress-2026-exposure.md) | Remote |
 | [CVE-2026-150907](agent/exploits/wordpress_readme_2026.py) | [WP Travel Engine unauthenticated blind SQL injection (advertised-release exposure)](docs/wordpress-2026-exposure.md) | Remote |
-| [CVE-2026-150940](agent/exploits/wordpress_readme_2026.py) | [Relevanssi Live Ajax Search unauthenticated blind SQL injection (advertised-release exposure)](docs/wordpress-2026-exposure.md) | Remote |
-| [CVE-2026-150953](agent/exploits/wordpress_readme_2026.py) | [VikBooking unauthenticated authentication bypass by alternate name (advertised-release exposure)](docs/wordpress-2026-exposure.md) | Remote |
+| [CVE-2026-150940](agent/exploits/wordpress_readme_2026.py) | [Relevanssi Live Ajax Search unauthenticated blind SQL injection (advertised-release exposure; SQLi path additionally requires Relevanssi core and its live-search route active)](docs/wordpress-2026-exposure.md) | Remote |
+| [CVE-2026-150953](agent/exploits/wordpress_readme_2026.py) | [VikBooking unauthenticated existing-customer record access (CWE-289 authentication bypass by alternate name; advertised-release exposure)](docs/wordpress-2026-exposure.md) | Remote |
 | [CVE-2026-145558](agent/exploits/cve_2026_145558.py) | [WuKongIM manager API authentication bypass via default JWT secret](docs/cve-2026-145558.md) | Remote |
 | [CVE-2026-145670](agent/exploits/cve_2026_145670.py) | [MediaMTX Control API credential disclosure](docs/cve-2026-145670.md) | Remote |
 | [CVE-2026-145808](agent/exploits/cve_2026_145808.py) | [Hugging Face Transformers serve does not enforce the pinned model on /load_model](docs/cve-2026-145808.md) | Remote |
