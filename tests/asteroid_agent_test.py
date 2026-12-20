@@ -121,6 +121,7 @@ from agent.exploits import cve_2025_22457
         ("CVE-2026-32855", "CVE202632855Exploit"),
         ("CVE-2026-155908", "CVE2026155908Exploit"),
         ("CVE-2026-155664", "CVE2026155664Exploit"),
+        ("CVE-2026-155660", "CVE2026155660Exploit"),
     ],
 )
 def testAgent_whenWebMetadataCveSelected_loadsItsRegisteredDetector(
