@@ -139,17 +139,21 @@ Checks that need more than a metadata read stay within these constraints:
   respectively, so the middleware accepted the placeholder and routing found no
   handler; it sends no cookie or body, follows no redirect, creates no account
   or key and changes no state.
-- **CVE-2026-125632 (Samba svcctl heap disclosure):** after attributing Samba
-  from the anonymous `srvsvc` server comment, opens a fresh connection and
-  sends one anonymous `svcctl` `QueryServiceStatusEx` for the built-in
-  `Spooler` service with an 8 KiB buffer within a 15-second per-connection
-  timeout, and reports only when the reply is longer than the 36-byte
+- **CVE-2026-125632 (Samba svcctl heap disclosure):** attributes Samba from the
+  anonymous `srvsvc` server comment or its `IPC$` share remark (`IPC Service
+  (...)`), and, when that banner is denied, unreadable or undecodable, falls
+  back to a bounded svcctl leak signature: one 64-byte reply with a non-zero
+  tail, then two 8192-byte replies with differing non-zero tails (at most
+  three requests). A banner-attributed server gets one anonymous `svcctl`
+  `QueryServiceStatusEx` for the built-in `Spooler` service with an 8 KiB
+  buffer on a fresh connection within a 15-second per-connection timeout, and
+  is reported only when the reply is longer than the 36-byte
   `SERVICE_STATUS_PROCESS` structure and at least one byte of the remaining
   buffer is non-zero. It sends only empty anonymous SMB sessions (no username
   or password) and changes no state. Reading past the allocation can crash
   `rpcd_classic` and drop the SMB sessions it serves, so a reset or timeout is
-  inconclusive; a server whose `server string` no longer contains `Samba` is
-  not attributed and is not reported.
+  inconclusive; a host whose `srvsvc` banner answers with neither marker is not
+  probed.
 - **CVE-2026-150738 (Apache Jena Fuseki SHACL SERVICE):** sends anonymous
   metadata reads within a 20-second shared budget and a 64 KiB body cap and,
   per candidate dataset (at most three), at most one
