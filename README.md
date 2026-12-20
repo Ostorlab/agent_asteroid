@@ -145,10 +145,11 @@ Checks that need more than a metadata read stay within these constraints:
   `Spooler` service with an 8 KiB buffer within a 15-second per-connection
   timeout, and reports only when the reply is longer than the 36-byte
   `SERVICE_STATUS_PROCESS` structure and at least one byte of the remaining
-  buffer is non-zero. It sends no authentication attempt and changes no state.
-  Reading past the allocation can crash `rpcd_classic`, so a reset or timeout
-  is inconclusive; a server whose `server string` no longer contains `Samba`
-  is not attributed and is not reported.
+  buffer is non-zero. It sends only empty anonymous SMB sessions (no username
+  or password) and changes no state. Reading past the allocation can crash
+  `rpcd_classic`, so a reset or timeout is inconclusive; a server whose
+  `server string` no longer contains `Samba` is not attributed and is not
+  reported.
 - **CVE-2026-150738 (Apache Jena Fuseki SHACL SERVICE):** sends anonymous
   metadata reads within a 20-second shared budget and a 64 KiB body cap and,
   per candidate dataset (at most three), at most one
