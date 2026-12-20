@@ -149,29 +149,29 @@ Checks that need more than a metadata read stay within these constraints:
   respectively, so the middleware accepted the placeholder and routing found no
   handler; it sends no cookie or body, follows no redirect, creates no account
   or key and changes no state.
-- **CVE-2026-125632 (Samba svcctl heap disclosure):** attributes Samba from the
-  anonymous `srvsvc` server comment or its `IPC$` share remark (`IPC Service
-  (...)`), and, when that banner is denied, unreadable or undecodable, falls
-  back to three anonymous `svcctl` `QueryServiceStatusEx` requests for the
-  built-in `Spooler` service — one with a 64-byte buffer, then two with
-  8192-byte buffers — each opening a fresh `svcctl` transport within the
-  15-second per-connection timeout, and reports only when the 64-byte reply
-  extends past the 36-byte `SERVICE_STATUS_PROCESS` structure with non-zero
-  remaining bytes and the two 8192-byte replies carry differing non-zero
-  remaining bytes. This fallback is behavioural, not a Samba fingerprint: a
-  non-Samba SMB server that exposes `svcctl` and returns differing non-zero
-  tails would also be reported. A banner-attributed server gets one anonymous `svcctl`
-  `QueryServiceStatusEx` for the built-in `Spooler` service with an 8 KiB
-  buffer on a fresh connection within a 15-second per-connection timeout, and
-  is reported only when the reply is longer than the 36-byte
-  `SERVICE_STATUS_PROCESS` structure and at least one byte of the remaining
-  buffer is non-zero. It sends only empty anonymous SMB sessions (no username
-  or password) and writes no data or configuration. It keeps only the reply
-  length, `pcbBytesNeeded` and the count of non-zero trailing bytes; the leaked
-  heap contents are never parsed, retained or reported. Reading past the
-  allocation can crash `rpcd_classic` and drop the SMB sessions it serves, so a
-  reset or timeout is inconclusive; a host whose `srvsvc` banner answers with
-  neither marker receives no `svcctl` probe.
+- **CVE-2026-125632 (Samba svcctl heap disclosure):** attributes Samba when
+  the anonymous `srvsvc` `NetrShareEnum` `IPC$` share remark starts with
+  `IPC Service (` or the `NetrServerGetInfo` server comment contains `Samba`,
+  then sends one anonymous `svcctl` `QueryServiceStatusEx` for the built-in
+  `Spooler` service with an 8 KiB buffer on a fresh connection and reports only
+  when the reply is longer than the 36-byte `SERVICE_STATUS_PROCESS` structure
+  with at least one non-zero tail byte. When that banner is denied, unreadable
+  or undecodable, it falls back to three anonymous `svcctl`
+  `QueryServiceStatusEx` requests — one with a 64-byte buffer, then two with
+  8,192-byte buffers — each opening a fresh `svcctl` transport within the
+  15-second per-connection timeout, and reports only when the 64-byte reply is
+  exactly 64 bytes with non-zero bytes past the 36-byte
+  `SERVICE_STATUS_PROCESS` structure, and the two 8,192-byte replies carry
+  non-zero tails that differ. This fallback is behavioural, not a Samba
+  fingerprint: a non-Samba SMB server that exposes `svcctl` and returns
+  differing non-zero tails would also be reported. It sends only empty
+  anonymous SMB sessions (no username or password) and writes no data or
+  configuration. It keeps only the reply length, `pcbBytesNeeded` and the
+  count of non-zero trailing bytes; the leaked heap contents are never parsed,
+  retained or reported. Reading past the allocation can crash `rpcd_classic`
+  and drop the SMB sessions it serves, so a reset or timeout is inconclusive;
+  a host whose `srvsvc` banner answers with neither marker receives no
+  `svcctl` probe.
 - **CVE-2026-150738 (Apache Jena Fuseki SHACL SERVICE):** sends anonymous
   metadata reads within a 20-second shared budget and a 64 KiB body cap and,
   per candidate dataset (at most three), at most one
