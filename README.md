@@ -166,10 +166,12 @@ Checks that need more than a metadata read stay within these constraints:
   is reported only when the reply is longer than the 36-byte
   `SERVICE_STATUS_PROCESS` structure and at least one byte of the remaining
   buffer is non-zero. It sends only empty anonymous SMB sessions (no username
-  or password) and writes no data or configuration. Reading past the allocation
-  can crash `rpcd_classic` and drop the SMB sessions it serves, so a reset or
-  timeout is inconclusive; a host whose `srvsvc` banner answers with neither
-  marker receives no `svcctl` probe.
+  or password) and writes no data or configuration. It keeps only the reply
+  length, `pcbBytesNeeded` and the count of non-zero trailing bytes; the leaked
+  heap contents are never parsed, retained or reported. Reading past the
+  allocation can crash `rpcd_classic` and drop the SMB sessions it serves, so a
+  reset or timeout is inconclusive; a host whose `srvsvc` banner answers with
+  neither marker receives no `svcctl` probe.
 - **CVE-2026-150738 (Apache Jena Fuseki SHACL SERVICE):** sends anonymous
   metadata reads within a 20-second shared budget and a 64 KiB body cap and,
   per candidate dataset (at most three), at most one
