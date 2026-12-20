@@ -97,12 +97,13 @@ Checks that need more than a metadata read stay within these constraints:
   reading the anonymous `getConfig` keys, sends one POST to `remoteUpload`
   with a unique `ostorlab-ifm-ssrf-<random>.txt` name and a URL whose validated
   host is the fixed public literal `1.1.1.1` and whose decoded authority is the
-  server's own loopback or host name. It reads the fetched i18n document back
+  server's own loopback or host name. It reads the uploaded file back
   through `getContent` (or `download`), requires the two i18n markers, and
   requests the file's deletion in the same run within a 25-second shared
   deadline and a 64 KiB body cap; the upload happens before the probe can tell
   a vulnerable from a fixed host, so the file is also created on a fixed 4.2.0
-  target and deleted in the same run, and if the delete is refused one small
+  target; its deletion is requested in the same run, and if the delete is
+  refused one small
   `ostorlab-ifm-ssrf-<random>.txt` file can remain in the file-manager root.
   It contacts no other internal host and retains no application data.
 - **CVE-2026-154269 (Drupal JSON:API):** sends anonymous same-origin GETs only
@@ -1347,7 +1348,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
   doc page, e.g. [docs/cve-2026-73689.md](docs/cve-2026-73689.md).
 - The CVE-2026-32855 probe uses the affected remote-upload action itself: it
   writes one uniquely named file under the application's file-manager root,
-  reads only the server's own i18n document, and requests the file's deletion
+  reads back only the file it uploaded (the server's own i18n document on a
+  vulnerable host; the benign public response on a fixed one), and requests the
+  file's deletion
   in the same run; if the delete is refused, one small
   `ostorlab-ifm-ssrf-<random>.txt` file can remain. It contacts no other
   internal host and retains no application data; see
