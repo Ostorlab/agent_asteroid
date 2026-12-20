@@ -100,7 +100,9 @@ Checks that need more than a metadata read stay within these constraints:
   server's own loopback or host name. It reads the fetched i18n document back
   through `getContent` (or `download`), requires the two i18n markers, and
   requests the file's deletion in the same run within a 25-second shared
-  deadline and a 64 KiB body cap; if the delete is refused, one small
+  deadline and a 64 KiB body cap; the upload happens before the probe can tell
+  a vulnerable from a fixed host, so the file is also created on a fixed 4.2.0
+  target and deleted in the same run, and if the delete is refused one small
   `ostorlab-ifm-ssrf-<random>.txt` file can remain in the file-manager root.
   It contacts no other internal host and retains no application data.
 - **CVE-2026-154269 (Drupal JSON:API):** sends anonymous same-origin GETs only
