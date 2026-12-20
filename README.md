@@ -150,6 +150,15 @@ Checks that need more than a metadata read stay within these constraints:
   `rpcd_classic` and drop the SMB sessions it serves, so a reset or timeout is
   inconclusive; a server whose `server string` no longer contains `Samba` is
   not attributed and is not reported.
+- **CVE-2026-155920 (llama.cpp ggml-rpc zero-stride tensor):** opens one
+  anonymous TCP connection to a `tcp`-scheme asset's port (the
+  `ggml-rpc-server` default is 50052; a bare `ip` or domain-name asset is
+  prepared as `https`/443 and is not probed), performs the ggml-rpc `HELLO`
+  handshake, and sends two `GET_ALLOC_SIZE` requests — one for a benign Q8_0
+  tensor (`ne[0] = 32`, `nb[0] = 34`) and one with `nb[0] = 0`. Neither
+  request carries tensor data, opens an authenticated session or sends
+  `GRAPH_COMPUTE`; the check reports only when the server answers both with an
+  eight-byte allocation size.
 - **CVE-2026-150738 (Apache Jena Fuseki SHACL SERVICE):** sends anonymous
   metadata reads within a 20-second shared budget and a 64 KiB body cap and,
   per candidate dataset (at most three), at most one
