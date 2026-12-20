@@ -116,7 +116,8 @@ Checks that need more than a metadata read stay within these constraints:
   handler; it sends no cookie or body, follows no redirect, creates no account
   or key and changes no state.
 - **CVE-2026-150738 (Apache Jena Fuseki SHACL SERVICE):** sends anonymous
-  metadata reads and, per candidate dataset (at most three), at most one
+  metadata reads within a 20-second shared budget and a 64 KiB body cap and,
+  per candidate dataset (at most three), at most one
   control POST; only when that control returns a `sh:ValidationReport` does it
   send `ASK {}` to each of that dataset's query-endpoint candidates until one
   returns a SPARQL boolean, then at most one probe shapes-graph POST to
