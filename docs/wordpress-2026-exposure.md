@@ -360,28 +360,32 @@ The 2026-12-20 window also contained three candidates that cannot be validated
 yet, plus two runnable candidates deferred behind this batch:
 
 - **Gravity Forms CVE-2026-152596** (unauthenticated arbitrary file download,
-  CVSS 3.1 7.5, Patchstack lists it as known to be exploited, fixed 3.1.0.3).
+  CVSS 3.1 7.5, Patchstack lists it as known to be exploited, fixed 3.1.0.3;
+  [advisory](https://patchstack.com/database/wordpress/plugin/gravityforms/vulnerability/wordpress-gravity-forms-plugin-3-1-0-3-arbitrary-file-download-vulnerability?_s_id=cve)).
   Gravity Forms is a premium, licence-gated plugin, so no affected or fixed
   package and no public readme exist outside a paid licence; neither the
   heading nor the tag interval can be established without inventing evidence.
   Deferred until a legitimate fixture is available.
 - **Melhor Envio CVE-2026-150243** (unauthenticated missing authorization in
-  `get_payload`, CVSS 3.1 5.3). A read-only handler-presence oracle is feasible,
+  `get_payload`, CVSS 3.1 5.3; [advisory](https://www.vulncheck.com/advisories/melhor-envio-through-3-2-0-unauthenticated-missing-authorization-in-get-payload-ajax-action)). A read-only handler-presence oracle is feasible,
   but the free plugin ships `readme.md`, while the reader and the WordPress
   fingerprint agent use `readme.txt`/`README.txt`; binding it needs a separate
   readme-filename change and validation first.
 - **JSON API User CVE-2026-152319** (unauthenticated privilege escalation,
-  CVSS 3.1 9.8, `<= 4.1.4`). The wordpress.org release is still 4.1.4 and no
+  CVSS 3.1 9.8, `<= 4.1.4`; [advisory](https://patchstack.com/database/wordpress/plugin/json-api-user/vulnerability/wordpress-json-api-user-plugin-4-1-4-privilege-escalation-vulnerability?_s_id=cve)). The wordpress.org release is still 4.1.4 and no
   fixed tag is published, while the only meaningful confirmation would create
   an account. Deferred pending a fixed release and a non-state-changing oracle.
 - **Church Admin CVE-2026-150849** (unauthenticated PHP object injection,
-  CVSS 3.1 9.8, fixed 5.1.17) and **Fluent Support CVE-2026-148780**
-  (unauthenticated broken authentication, CVSS 3.1 6.5, fixed 2.5.2) are
+  CVSS 3.1 9.8, fixed 5.1.17;
+  [advisory](https://patchstack.com/database/wordpress/plugin/church-admin/vulnerability/wordpress-church-admin-plugin-5-1-16-php-object-injection-vulnerability?_s_id=cve))
+  and **Fluent Support CVE-2026-148780** (unauthenticated broken
+  authentication, CVSS 3.1 6.5, fixed 2.5.2;
+  [advisory](https://patchstack.com/database/wordpress/plugin/fluent-support/vulnerability/wordpress-fluent-support-plugin-2-5-1-broken-authentication-vulnerability?_s_id=cve)) are
   recorded as the next batch candidates. Their wordpress.org active-install
   base is smaller than the four shipped here (~100k for `acf-extended`, ~20k
   for `wp-travel-engine`, ~7k each for `relevanssi-live-ajax-search` and
-  `vikbooking`), so they rank below this batch on combined prevalence and
-  severity.
+  `vikbooking`), so active-install prevalence places them below this batch despite
+  Church Admin's 9.8 severity.
 
 **CVE-2025-2558** and **CVE-2026-3326** concern WordPress themes. Neither is
 implemented or counted as covered by this plugin batch. Separate verified theme
