@@ -13,8 +13,8 @@ versions associated with those vulnerabilities, using non-destructive probes
 that do not change appliance configuration and change application data only by
 inserting the webhook row an accepted delivery produces, tagged with the
 scanner's own probe name and spool_id (CVE-2026-73689), or, in one check, by
-writing and then deleting, in the same run, a single uniquely named file in the
-application's own file-manager root (CVE-2026-32855). It is also one of the
+writing a single uniquely named file in the application's own file-manager root
+and requesting its deletion in the same run (CVE-2026-32855). It is also one of the
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
 
@@ -98,12 +98,12 @@ Checks that need more than a metadata read stay within these constraints:
   with a unique `ostorlab-ifm-ssrf-<random>.txt` name and a URL whose validated
   host is the fixed public literal `1.1.1.1` and whose decoded authority is the
   server's own loopback or host name. It reads the uploaded file back
-  through `getContent` (or `download`), requires the two i18n markers, and
-  requests the file's deletion in the same run within a 25-second shared
-  deadline and a 64 KiB body cap; the upload happens before the probe can tell
-  a vulnerable from a fixed host, so the file is also created on a fixed 4.2.0
-  target; its deletion is requested in the same run, and if the delete is
-  refused one small
+  through `getContent` (or `download`) and requires the two i18n markers.
+  Because the upload precedes the vulnerable/fixed read-back, the file is
+  created on every attributed target with `remoteupload` enabled, fixed 4.2.0
+  hosts included. In the same run, within the 25-second shared deadline and
+  the 64 KiB body cap, it requests the file's deletion; if the delete is
+  refused, one small
   `ostorlab-ifm-ssrf-<random>.txt` file can remain in the file-manager root.
   It contacts no other internal host and retains no application data.
 - **CVE-2026-154269 (Drupal JSON:API):** sends anonymous same-origin GETs only
