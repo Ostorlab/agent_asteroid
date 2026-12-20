@@ -94,19 +94,21 @@ Checks that need more than a metadata read stay within these constraints:
 - **CVE-2026-32855 (IFM remoteUpload SSRF):** after attributing across at most
   seven candidate landing endpoints deepest-first — the scanned directory or
   script path, up to five parent directories, then the origin root — and
-  reading the anonymous `getConfig` keys, sends one POST to `remoteUpload`
-  with a unique `ostorlab-ifm-ssrf-<random>.txt` name and a URL whose validated
-  host is the fixed public literal `1.1.1.1` and whose decoded authority is
-  loopback on HTTP targets or the scanned host on HTTPS targets. It reads the
-  uploaded file back
-  through `getContent` (or `download`) and requires the two i18n markers.
+  reading the anonymous `getConfig` keys, sends one POST to `remoteUpload` only
+  when `getConfig` reports `remoteupload` enabled, with a unique
+  `ostorlab-ifm-ssrf-<random>.txt` name and a URL whose validated host is the
+  fixed public literal `1.1.1.1` and whose decoded authority is loopback on
+  HTTP targets or the scanned host on HTTPS targets. It reads the uploaded file
+  back through `getContent` (or `download`) and requires the two i18n markers.
   Because the upload precedes the vulnerable/fixed read-back, the file is
-  created on every attributed target that accepts the probe upload, fixed
-  4.2.0 hosts included (a session-bound 4.2.0 CSRF policy creates nothing). In the same run, within the 25-second shared deadline and
-  the 64 KiB body cap, it requests the file's deletion; if the delete is
-  refused, one small
-  `ostorlab-ifm-ssrf-<random>.txt` file can remain in the file-manager root.
-  It contacts no other internal host and retains no application data.
+  created on every attributed target that accepts the probe upload (a target
+  whose `getConfig` reports `remoteupload` disabled is never uploaded to, and a
+  session-bound 4.2.0 CSRF policy rejects the cookie-less upload; neither
+  creates a file). In the same run, within the 25-second shared deadline and
+  the 64 KiB body cap, it requests the file's deletion when budget remains; if
+  the delete is refused or the deadline expires before it can be requested, one
+  small `ostorlab-ifm-ssrf-<random>.txt` file can remain in the file-manager
+  root. It contacts no other internal host and retains no application data.
 - **CVE-2026-154269 (Drupal JSON:API):** sends anonymous same-origin GETs only
   — `/jsonapi`, up to three advertised `node--*` collections with
   `page[limit]=10`, and per collection a control filter, a fixed-state node
@@ -1348,13 +1350,15 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
   host's injected request may insert one more — document that in the detector's
   doc page, e.g. [docs/cve-2026-73689.md](docs/cve-2026-73689.md).
 - The CVE-2026-32855 probe uses the affected remote-upload action itself: it
-  writes one uniquely named file under the application's file-manager root,
-  reads back only the file it uploaded (the server's own i18n document on a
-  vulnerable host; the benign public response on a fixed one), and requests the
-  file's deletion
-  in the same run; if the delete is refused, one small
-  `ostorlab-ifm-ssrf-<random>.txt` file can remain. It contacts no other
-  internal host and retains no application data; see
+  writes one uniquely named file under the application's file-manager root
+  on a target that accepts the cookie-less upload (any 4.1.x target with remote
+  upload enabled; upstream 4.2.0's session-bound CSRF check rejects the upload
+  and writes nothing), reads back only the file it uploaded (the server's own
+  i18n document on a vulnerable host; no read-back occurs on 4.2.0), and
+  requests the file's deletion in the same run when the shared deadline has not
+  expired; if the delete is refused or the deadline expires before it can be
+  requested, one small `ostorlab-ifm-ssrf-<random>.txt` file can remain. It
+  contacts no other internal host and retains no application data; see
   [docs/cve-2026-32855.md](docs/cve-2026-32855.md).
 - Credential-bypass checks that mint a token from a public in-product secret
   confirm it is accepted using non-sensitive identity, RBAC or version-metadata
