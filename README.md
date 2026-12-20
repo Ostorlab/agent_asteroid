@@ -1350,15 +1350,17 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
   host's injected request may insert one more — document that in the detector's
   doc page, e.g. [docs/cve-2026-73689.md](docs/cve-2026-73689.md).
 - The CVE-2026-32855 probe uses the affected remote-upload action itself: it
-  writes one uniquely named file under the application's file-manager root
-  on a target that accepts the cookie-less upload (any 4.1.x target with remote
-  upload enabled; upstream 4.2.0's session-bound CSRF check rejects the upload
-  and writes nothing), reads back only the file it uploaded (the server's own
-  i18n document on a vulnerable host; no read-back occurs on 4.2.0), and
-  requests the file's deletion in the same run when the shared deadline has not
-  expired; if the delete is refused or the deadline expires before it can be
-  requested, one small `ostorlab-ifm-ssrf-<random>.txt` file can remain. It
-  contacts no other internal host and retains no application data; see
+  writes one uniquely named file under the application's file-manager root on a
+  target that accepts the cookie-less upload (any pre-4.2.0 target with remote
+  upload enabled, or a 4.2.0 deployment whose CSRF check does not bind the token
+  to a session; upstream 4.2.0's session-bound CSRF check rejects the upload and
+  writes nothing), reads back only the file it uploaded (the server's own i18n
+  document on a vulnerable host; no read-back occurs on upstream 4.2.0, where
+  the session-bound CSRF check rejects the upload), and requests the file's
+  deletion in the same run when the shared deadline has not expired; if the
+  delete is refused or the deadline expires before it can be requested, one
+  small `ostorlab-ifm-ssrf-<random>.txt` file can remain. It contacts no other
+  internal host and retains no application data; see
   [docs/cve-2026-32855.md](docs/cve-2026-32855.md).
 - Credential-bypass checks that mint a token from a public in-product secret
   confirm it is accepted using non-sensitive identity, RBAC or version-metadata
