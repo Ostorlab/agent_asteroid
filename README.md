@@ -96,8 +96,9 @@ Checks that need more than a metadata read stay within these constraints:
   script path, up to five parent directories, then the origin root — and
   reading the anonymous `getConfig` keys, sends one POST to `remoteUpload`
   with a unique `ostorlab-ifm-ssrf-<random>.txt` name and a URL whose validated
-  host is the fixed public literal `1.1.1.1` and whose decoded authority is the
-  server's own loopback or host name. It reads the uploaded file back
+  host is the fixed public literal `1.1.1.1` and whose decoded authority is
+  loopback on HTTP targets or the scanned host on HTTPS targets. It reads the
+  uploaded file back
   through `getContent` (or `download`) and requires the two i18n markers.
   Because the upload precedes the vulnerable/fixed read-back, the file is
   created on every attributed target with `remoteupload` enabled, fixed 4.2.0
