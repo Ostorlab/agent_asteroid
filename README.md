@@ -172,7 +172,7 @@ Checks that need more than a metadata read stay within these constraints:
 
 _Coverage snapshot: 20 December 2026._
 
-The yearly lists below contain 887 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 888 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -183,7 +183,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (802 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (803 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -344,7 +344,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **887 unique CVEs**, including 802 with remote checks and 85
+The table lists **888 unique CVEs**, including 803 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -352,7 +352,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 504 | 63 | 567 |
+| 2026 | 505 | 63 | 568 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -367,12 +367,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **802** | **85** | **887** |
+| **Total** | **803** | **85** | **888** |
 
-<details><summary><b>2026 — 567 CVEs</b></summary>
+<details><summary><b>2026 — 568 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-155920](agent/exploits/cve_2026_155920.py) | [llama.cpp ggml-rpc zero-stride tensor validation bypass](docs/cve-2026-155920.md) | Remote |
 | [CVE-2026-155660](agent/exploits/cve_2026_155660.py) | [Robusta runner unauthenticated external action trigger](docs/cve-2026-155660.md) | Remote |
 | [CVE-2026-32855](agent/exploits/cve_2026_32855.py) | [IFM remoteUpload URL-parsing server-side request forgery](docs/cve-2026-32855.md) | Remote |
 | [CVE-2026-150738](agent/exploits/cve_2026_150738.py) | [Apache Jena Fuseki SHACL validation SERVICE-clause SSRF](docs/cve-2026-150738.md) | Remote |
