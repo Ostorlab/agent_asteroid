@@ -148,7 +148,9 @@ Checks that need more than a metadata read stay within these constraints:
   15-second per-connection timeout, and reports only when the 64-byte reply
   extends past the 36-byte `SERVICE_STATUS_PROCESS` structure with non-zero
   remaining bytes and the two 8192-byte replies carry differing non-zero
-  remaining bytes. A banner-attributed server gets one anonymous `svcctl`
+  remaining bytes. This fallback is behavioural, not a Samba fingerprint: a
+  non-Samba SMB server that exposes `svcctl` and returns differing non-zero
+  tails would also be reported. A banner-attributed server gets one anonymous `svcctl`
   `QueryServiceStatusEx` for the built-in `Spooler` service with an 8 KiB
   buffer on a fresh connection within a 15-second per-connection timeout, and
   is reported only when the reply is longer than the 36-byte
