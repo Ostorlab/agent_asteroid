@@ -36,8 +36,9 @@ Checks that need more than a metadata read stay within these constraints:
   handshake, and sends two `GET_ALLOC_SIZE` requests — one for a benign Q8_0
   tensor (`ne[0] = 32`, `nb[0] = 34`) and one with `nb[0] = 0`. Neither
   request carries tensor data, opens an authenticated session or sends
-  `GRAPH_COMPUTE`; the check reports only when the server answers both with an
-  eight-byte allocation size.
+  `GRAPH_COMPUTE`; the check reports only when the control request returns a
+  non-zero allocation size and the zero-stride request also receives an
+  eight-byte allocation-size response.
 - **CVE-2026-2635 (MLflow default credentials):** reads only the affected
   account's own metadata.
 - **CVE-2026-76504 (Cisco Catalyst SD-WAN Manager):** submits a random
