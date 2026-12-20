@@ -134,6 +134,15 @@ Checks that need more than a metadata read stay within these constraints:
   respectively, so the middleware accepted the placeholder and routing found no
   handler; it sends no cookie or body, follows no redirect, creates no account
   or key and changes no state.
+- **CVE-2026-125632 (Samba svcctl heap disclosure):** after attributing Samba
+  from the anonymous `srvsvc` server comment, sends one anonymous `svcctl`
+  `QueryServiceStatusEx` for the built-in `Spooler` service with an 8 KiB
+  buffer and reports only when the reply tail after the 36-byte
+  `SERVICE_STATUS_PROCESS` structure is non-zero. It sends no authentication
+  attempt and changes no state. Reading past the allocation can crash
+  `rpcd_classic`, so a reset or timeout is inconclusive; a server whose
+  `server string` no longer contains `Samba` is not attributed and is not
+  reported.
 - **CVE-2026-150738 (Apache Jena Fuseki SHACL SERVICE):** sends anonymous
   metadata reads within a 20-second shared budget and a 64 KiB body cap and,
   per candidate dataset (at most three), at most one
@@ -148,15 +157,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 800 |
+| CVEs checked automatically during an `oxo` scan | 801 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **885** |
+| **Unique CVEs covered** | **886** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 20 December 2026._
 
-The yearly lists below contain 885 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 886 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -167,7 +176,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (800 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (801 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -328,7 +337,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **885 unique CVEs**, including 800 with remote checks and 85
+The table lists **886 unique CVEs**, including 801 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -336,7 +345,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 502 | 63 | 565 |
+| 2026 | 503 | 63 | 566 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -351,9 +360,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **800** | **85** | **885** |
+| **Total** | **801** | **85** | **886** |
 
-<details><summary><b>2026 — 565 CVEs</b></summary>
+<details><summary><b>2026 — 566 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -898,6 +907,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-150953](agent/exploits/wordpress_readme_2026.py) | [VikBooking unauthenticated existing-customer record access (CWE-289 authentication bypass by alternate name; advertised-release exposure)](docs/wordpress-2026-exposure.md) | Remote |
 | [CVE-2026-145558](agent/exploits/cve_2026_145558.py) | [WuKongIM manager API authentication bypass via default JWT secret](docs/cve-2026-145558.md) | Remote |
 | [CVE-2026-145670](agent/exploits/cve_2026_145670.py) | [MediaMTX Control API credential disclosure](docs/cve-2026-145670.md) | Remote |
+| [CVE-2026-125632](agent/exploits/cve_2026_125632.py) | [Samba svcctl QueryServiceStatusEx unauthenticated heap memory disclosure](docs/cve-2026-125632.md) | Remote |
 | [CVE-2026-145808](agent/exploits/cve_2026_145808.py) | [Hugging Face Transformers serve does not enforce the pinned model on /load_model](docs/cve-2026-145808.md) | Remote |
 | [CVE-2026-145811](agent/exploits/cve_2026_145811.py) | [Mycodo unauthenticated daemon Pyro5 RPC](docs/cve-2026-145811.md) | Remote |
 | [CVE-2026-145825](agent/exploits/cve_2026_145825.py) | [Memphis default root password](docs/cve-2026-145825.md) | Remote |
