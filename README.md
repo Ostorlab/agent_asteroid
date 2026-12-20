@@ -53,10 +53,10 @@ Checks that need more than a metadata read stay within these constraints:
   reported; the check keeps no task, project or log name, and does not start
   or stop a project or toggle terminal mode.
 - **CVE-2026-155660 (Robusta runner):** sends two anonymous
-  `POST /api/trigger` requests, one empty and one naming a random
-  non-existent action, follows no redirect, caps each body at 64 KiB and
-  shares a 16-second budget; sends no credential, cookie or real action name
-  and runs no playbook action.
+  `POST /api/trigger` requests, one carrying an empty JSON object and one naming
+  a random non-existent action, follows no redirect, caps each body at 64 KiB
+  and shares a 16-second budget; sends no credential, cookie or real action
+  name and runs no playbook action.
 - **CVE-2026-73689 (ICTBroadcast response.php):** sends two anonymous
   `GET /response.php` requests, one benign and one carrying `SLEEP(3)` in
   `sid`. Each accepted delivery inserts one `spool_result` row through the same
