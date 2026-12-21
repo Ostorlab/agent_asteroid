@@ -34,8 +34,10 @@ Checks that need more than a metadata read stay within these constraints:
   them only against the identity endpoint and a non-existent-resource lookup
   that cannot succeed; it never performs an administrative action.
 - **CVE-2026-156570 (gpt4free MCP shell_execute exposure):** sends at most
-  three anonymous POSTs: a JSON-RPC `initialize` at the scanned mount path and
-  the origin fallback, then one `tools/list` at the path that answered. It
+  three anonymous POSTs: a JSON-RPC `initialize` at the scanned mount path,
+  `initialize` at the origin only when that path does not answer the handshake,
+  then one `tools/list` at whichever path answered — two POSTs when the mount
+  path responds, three when the origin fallback answers. It
   reports only when the handshake identifies `gpt4free-mcp-server` with
   `safe_mode=false` and the tool list contains `shell_execute`. It never sends
   `tools/call`, a command or a credential, so it confirms the unauthenticated
