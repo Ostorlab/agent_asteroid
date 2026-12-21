@@ -41,9 +41,9 @@ Checks that need more than a metadata read stay within these constraints:
   `tools/call`, a command or a credential, so it confirms the unauthenticated
   exposure of the shell tool and does not execute anything on the target. A
   key-protected endpoint, a safe-mode server, a different MCP server and a
-  malformed response are not reported. Both reads share a 20-second deadline,
-  a 10-second per-request timeout and a 64 KiB body cap; no redirect is
-  followed and nothing is retried.
+  malformed response are not reported. All probe requests share a 20-second
+  deadline, a 10-second per-request timeout and a 64 KiB body cap; no redirect
+  is followed and nothing is retried.
 - **CVE-2026-156577 (Alerta missing authorization):** sends anonymous GETs
   only: `GET <base>/config` to attribute Alerta and read `auth_required` and
   `allow_readonly` (both must be `true`) and `readonly_scopes` (no entry may
