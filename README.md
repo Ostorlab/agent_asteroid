@@ -32,6 +32,16 @@ Checks that need more than a metadata read stay within these constraints:
   `roles: [public, admin]` with `options.showSettings: true`) and exercises
   them only against the identity endpoint and a non-existent-resource lookup
   that cannot succeed; it never performs an administrative action.
+- **CVE-2026-155382 (Tapflow relay static traversal):** after attributing
+  the dashboard from `GET /` (the `tapflow` title, the `id="root"` element and
+  the shipped `/assets/index-*.js` and `/assets/vendor-react-*` bundle
+  markers), the check sends one raw `GET /../package.json` with the literal
+  `..` on the wire, and one raw request for a missing sibling file. Only the
+  relay package's own non-sensitive `package.json` is read; the database,
+  JWT secret, environment, configuration and every other private file are
+  never requested. It sends no credential, cookie or body, follows no
+  redirect and changes no state; the missing-file control must not return
+  the same JSON.
 - **CVE-2026-156125 (Snipe-IT remote-user header):** after attributing
   `GET /login` via the `window.snipeit` bootstrap object and
   `/css/dist/all.css`, the probe sends one `GET /login` per documented header
@@ -206,15 +216,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 805 |
+| CVEs checked automatically during an `oxo` scan | 806 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **890** |
+| **Unique CVEs covered** | **891** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 21 December 2026._
 
-The yearly lists below contain 890 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 891 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -386,7 +396,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **890 unique CVEs**, including 805 with remote checks and 85
+The table lists **891 unique CVEs**, including 806 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -394,7 +404,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 507 | 63 | 570 |
+| 2026 | 508 | 63 | 571 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -409,12 +419,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **805** | **85** | **890** |
+| **Total** | **806** | **85** | **891** |
 
-<details><summary><b>2026 — 570 CVEs</b></summary>
+<details><summary><b>2026 — 571 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-155382](agent/exploits/cve_2026_155382.py) | [Tapflow relay unauthenticated static-file path traversal](docs/cve-2026-155382.md) | Remote |
 | [CVE-2026-156125](agent/exploits/cve_2026_156125.py) | [Snipe-IT remote-user header authentication bypass](docs/cve-2026-156125.md) | Remote |
 | [CVE-2026-156015](agent/exploits/cve_2026_156015.py) | [Wallos SQLite database downloadable from the web root](docs/cve-2026-156015.md) | Remote |
 | [CVE-2026-155920](agent/exploits/cve_2026_155920.py) | [llama.cpp ggml-rpc zero-stride tensor validation bypass](docs/cve-2026-155920.md) | Remote |
