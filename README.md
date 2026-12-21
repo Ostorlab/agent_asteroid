@@ -35,12 +35,14 @@ Checks that need more than a metadata read stay within these constraints:
   that cannot succeed; it never performs an administrative action.
 - **CVE-2026-156189 (ComfyUI-Manager sharing-credential routes):** sends
   anonymous GETs only: `GET /manager/version`, then `GET
-  /v2/manager/version` when the legacy path does not return a release document;
-  one random `asteroid-missing-*` 404 control per prefix it attributes; and then
-  the credential routes for the matched release line (`get_matrix_auth`,
-  `youml/settings`, plus `get_openart_auth` and `get_comfyworkflows_auth` on
-  2.x/3.x). No credential route is requested until the release is attributed
-  to an affected range. It reports only a 200 JSON document carrying a
+  /v2/manager/version` when the legacy path does not return a release document
+  or its `asteroid-missing-*` control is not `404`; one random
+  `asteroid-missing-*` 404 control per prefix that answers with an affected
+  release; and then the credential routes for the matched prefix
+  (`get_matrix_auth` and `youml/settings`, plus `get_openart_auth` and
+  `get_comfyworkflows_auth` under `/manager/` on the legacy prefix). No
+  credential route is requested until the release is attributed to an
+  affected range. It reports only a 200 JSON document carrying a
   non-empty `password`, `openart_key` or `comfyworkflows_sharekey`, or a
   non-empty YouML settings object; the YouML `POST` route is never used and no
   field value is retained, logged or reported: the finding names the route and
