@@ -10,11 +10,14 @@
 **Agent Asteroid is an open-source scanner for known, remotely exploitable vulnerabilities.**
 It checks internet-facing IP addresses, domains and links for the products and
 versions associated with those vulnerabilities, using non-destructive probes
-that do not change appliance configuration and change application data only by
-inserting the webhook row an accepted delivery produces, tagged with the
-scanner's own probe name and spool_id (CVE-2026-73689), or, in one check, by
-writing a single uniquely named file in the application's own file-manager root
-and requesting its deletion in the same run (CVE-2026-32855). It is also one of the
+that do not change appliance configuration and change application data only
+through the bounded state each check documents: inserting the webhook row an
+accepted delivery produces, tagged with the scanner's own probe name and
+spool_id (CVE-2026-73689); writing a single uniquely named file in the
+application's own file-manager root and requesting its deletion in the same
+run (CVE-2026-32855); or leaving the authenticated session and successful
+`login_attempts` row that a confirmed spoofed Snipe-IT login creates
+(CVE-2026-156125). It is also one of the
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
 
@@ -29,6 +32,20 @@ Checks that need more than a metadata read stay within these constraints:
   `roles: [public, admin]` with `options.showSettings: true`) and exercises
   them only against the identity endpoint and a non-existent-resource lookup
   that cannot succeed; it never performs an administrative action.
+- **CVE-2026-156125 (Snipe-IT remote-user header):** after attributing
+  `GET /login` via the `window.snipeit` bootstrap object and
+  `/css/dist/all.css`, the probe sends one `GET /login` per documented header
+  (`X-Remote-User`, `X-Auth-User`, `Remote-User`) and seeded username
+  (`admin`, `snipe`), carries no body or credential, submits no form, follows
+  no redirect and never logs, reports or persists the session cookie value (it
+  replays the cookie only to the same origin in the landing-page confirmation
+  GET). All requests share a 25-second deadline with a 10-second per-request
+  timeout and a 64 KiB body cap; a run makes at most six login attempts plus at
+  most one landing-page confirmation GET per redirecting attempt, and a reset
+  or timeout is never retried. On a vulnerable target the spoofed login opens
+  an authenticated session (a server-side session entry) and Snipe-IT's
+  `Login` listener writes a `login_attempts` row with `successful = 1`; the
+  probe never logs that session out.
 - **CVE-2026-155920 (llama.cpp ggml-rpc zero-stride tensor):** opens one
   anonymous TCP connection to a `tcp`-scheme asset's port (the
   `ggml-rpc-server` default is 50052; a bare `ip` or domain-name asset is
