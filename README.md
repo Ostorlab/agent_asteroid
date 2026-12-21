@@ -33,21 +33,22 @@ Checks that need more than a metadata read stay within these constraints:
   them only against the identity endpoint and a non-existent-resource lookup
   that cannot succeed; it never performs an administrative action.
 - **CVE-2026-86036 (WeeChat relay plain-hash bypass):** sends at most three
-  anonymous `GET /api/version` requests to the scanned relay port: a synthetic
+  `GET /api/version` requests to the scanned relay port: a synthetic
   credential-free `hash:plain:` authorization, the same request without
-  authorization, and a fixed wrong plain password. It reports only when the
+  authorization, and a fixed wrong plain password. The `hash:plain:` request is
+  the only one that can authenticate, and on a vulnerable relay it opens the
+  short-lived relay client session that the response closes; no request reads a
+  buffer or message, runs a relay command, changes relay state, or logs or
+  reports a secret. It reports only when the
   bypass request returns WeeChat's relay version document (`weechat_version`,
   `weechat_version_number`, `relay_api_version` and
   `relay_api_version_number`) with a version in the affected 4.3.0-4.9.3
   range, the anonymous request is refused with `401 Missing password`, and the
-  wrong password is refused with `401 Invalid password`. Apart from the
-  short-lived authenticated relay client connection the bypass itself opens and
-  closes with the response, it reads no buffer or message, runs no relay
-  command, changes no relay state and never logs or reports a secret. All
-  requests share a 20-second deadline with a 10-second per-request timeout and
-  a 64 KiB body cap; a reset or timeout is never retried. A relay with no
-  password, a relay that disallows plain hashing, a TOTP-gated relay, a fixed
-  4.9.4 relay and a non-WeeChat HTTP look-alike are not reported.
+  wrong password is refused with `401 Invalid password`. All requests share a
+  20-second deadline with a 10-second per-request timeout and a 64 KiB body
+  cap; a reset or timeout is never retried. A relay with no password, a relay
+  that disallows plain hashing, a TOTP-gated relay, a fixed 4.9.4 relay and a
+  non-WeeChat HTTP look-alike are not reported.
 - **CVE-2026-156125 (Snipe-IT remote-user header):** after attributing
   `GET /login` via the `window.snipeit` bootstrap object and
   `/css/dist/all.css`, the probe sends one `GET /login` per documented header
