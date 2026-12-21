@@ -40,8 +40,10 @@ Checks that need more than a metadata read stay within these constraints:
   no redirect and never logs, reports or persists the session cookie value (it
   replays the cookie only to the same origin in the landing-page confirmation
   GET). All requests share a 25-second deadline with a 10-second per-request
-  timeout and a 64 KiB body cap; a run makes at most six login attempts plus at
-  most one landing-page confirmation GET per redirecting attempt, and a reset
+  timeout and a 64 KiB body cap; attribution tries the scanned deployment mount
+  prefix first and the origin root second, and a run makes at most two
+  attribution GETs, six login attempts and at most one landing-page
+  confirmation GET per redirecting attempt (at most 14 requests total); a reset
   or timeout is never retried. On a vulnerable target the spoofed login opens
   an authenticated session (a server-side session entry) and Snipe-IT's
   `Login` listener writes a `login_attempts` row with `successful = 1`; the
