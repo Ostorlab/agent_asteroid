@@ -40,10 +40,11 @@ Checks that need more than a metadata read stay within these constraints:
   the port Daptin derives from the scanned HTTP port (`port - 1000` above
   2000, otherwise `port + 1000`) and sends one RESP `STATS` command. It reports
   only when the response is an Olric statistics document with a
-  `release_version` string and a `member.name` ending in the derived port. It
-  sends no credential, cookie, body or mutating command, reads no cache value,
-  follows no redirect and retries nothing; 64 KiB statistics body cap, 5 s
-  connect and 5 s read timeouts, 12 s total.
+  `release_version` string and a non-loopback `member.name` ending in the
+  derived port. It sends no credential, cookie, body or mutating command, reads
+  no cache value, follows no redirect and retries nothing; 128 KiB landing and
+  64 KiB list caps with a 15 s timeout per attribution read, then a 5 s connect
+  and a 12 s read deadline with a 64 KiB RESP bulk body cap.
 - **CVE-2026-156570 (gpt4free MCP shell_execute exposure):** sends at most
   three anonymous POSTs: a JSON-RPC `initialize` at the scanned mount path,
   `initialize` at the origin only when that path does not answer the handshake,
