@@ -37,9 +37,10 @@ Checks that need more than a metadata read stay within these constraints:
   credential-free `hash:plain:` authorization, the same request without
   authorization, and a fixed wrong plain password. The `hash:plain:` request is
   the only one that can authenticate, and on a vulnerable relay it opens the
-  short-lived relay client session that the response closes; no request reads a
-  buffer or message, runs a relay command, changes relay state, or logs or
-  reports a secret. It reports only when the
+  short-lived relay client session that the response closes. Apart from that
+  short-lived session, no request reads a buffer or message, runs a relay
+  command, changes relay state, or logs or reports a secret. It reports only
+  when the
   bypass request returns WeeChat's relay version document (`weechat_version`,
   `weechat_version_number`, `relay_api_version` and
   `relay_api_version_number`) with a version in the affected 4.3.0-4.9.3
