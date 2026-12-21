@@ -17,7 +17,8 @@ spool_id (CVE-2026-73689); writing a single uniquely named file in the
 application's own file-manager root and requesting its deletion in the same
 run (CVE-2026-32855); or leaving the authenticated session and successful
 `login_attempts` row that a confirmed spoofed Snipe-IT login creates
-(CVE-2026-156125). It is also one of the
+(CVE-2026-156125); or opening the short-lived relay client session that the
+`/api/version` response closes (CVE-2026-86036). It is also one of the
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
 
