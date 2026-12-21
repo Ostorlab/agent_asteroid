@@ -9,6 +9,7 @@ packaging
 pygments
 semantic_version
 impacket
+pynetdicom>=3.0,<4
 pysnmp>=6.2.6,<7.0.0
 pyasn1==0.6.0
 jaydebeapi

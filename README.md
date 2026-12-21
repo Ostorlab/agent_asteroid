@@ -66,6 +66,17 @@ Checks that need more than a metadata read stay within these constraints:
   requested. The missing-file control must not answer 200 with a JSON object;
   a deployment that serves a 200 JSON error document for a missing path is not
   reported.
+- **CVE-2026-144471 (dcm4che StoreSCP UID path traversal):** attributes
+  dcm4che from the `1.2.40.0.13` implementation class UID or the
+  `dcm4che-<version>` implementation version name in the A-ASSOCIATE-AC, then
+  sends one C-STORE whose Affected SOP Instance UID is
+  `../ostorlab-probe-<random>`. It reports only when the SCP answers
+  `Success` (0x0000); a fixed SCP answers `ProcessingFailure` (0x0110). The
+  random suffix means an existing file is not overwritten on a well-behaved
+  system, and the stored object is never read back. A `--filepath` build that
+  deliberately keeps the old naming is reported the same way. Called AE titles
+  outside the defaults and the host are a documented limitation, and the
+  nmap `-sV` fingerprint for this non-HTTP service is a recorded gap.
 - **CVE-2026-156125 (Snipe-IT remote-user header):** after attributing
   `GET /login` via the `window.snipeit` bootstrap object and
   `/css/dist/all.css`, the probe sends one `GET /login` per documented header
@@ -428,7 +439,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 509 | 63 | 572 |
+| 2026 | 510 | 63 | 573 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -443,12 +454,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **807** | **85** | **892** |
+| **Total** | **808** | **85** | **893** |
 
-<details><summary><b>2026 — 572 CVEs</b></summary>
+<details><summary><b>2026 — 573 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-144471](agent/exploits/cve_2026_144471.py) | [dcm4che StoreSCP unauthenticated arbitrary file write via Affected SOP Instance UID path traversal](docs/cve-2026-144471.md) | Remote |
 | [CVE-2026-155382](agent/exploits/cve_2026_155382.py) | [Tapflow relay unauthenticated static-file path traversal](docs/cve-2026-155382.md) | Remote |
 | [CVE-2026-86036](agent/exploits/cve_2026_86036.py) | [WeeChat relay password authentication bypass with the plain hash algorithm](docs/cve-2026-86036.md) | Remote |
 | [CVE-2026-156125](agent/exploits/cve_2026_156125.py) | [Snipe-IT remote-user header authentication bypass](docs/cve-2026-156125.md) | Remote |
