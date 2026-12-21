@@ -71,12 +71,15 @@ Checks that need more than a metadata read stay within these constraints:
   `dcm4che-<version>` implementation version name in the A-ASSOCIATE-AC, then
   sends one C-STORE whose Affected SOP Instance UID is
   `../ostorlab-probe-<random>`. It reports only when the SCP answers
-  `Success` (0x0000); a fixed SCP answers `ProcessingFailure` (0x0110). The
-  random suffix means an existing file is not overwritten on a well-behaved
-  system, and the stored object is never read back. A `--filepath` build that
-  deliberately keeps the old naming is reported the same way. Called AE titles
-  outside the defaults and the host are a documented limitation, and the
-  nmap `-sV` fingerprint for this non-HTTP service is a recorded gap.
+  `Success` (0x0000); a fixed SCP answers `ProcessingFailure` (0x0110) and
+  writes nothing. On a vulnerable SCP the probe leaves one small
+  `ostorlab-probe-<random>` file next to the storage directory — that write is
+  the proof — the random suffix prevents overwriting an existing file, the
+  stored object is never read back, and the file is not deleted. A `--filepath`
+  build that deliberately keeps the old naming is reported the same way.
+  Called AE titles outside `DCM4CLI`, `DCM4CHEE`, `STORESCP`, `ORTHANC`,
+  `DCM4CHE`, the host label and the full host are a documented limitation, and
+  the nmap `-sV` fingerprint for this non-HTTP service is a recorded gap.
 - **CVE-2026-156125 (Snipe-IT remote-user header):** after attributing
   `GET /login` via the `window.snipeit` bootstrap object and
   `/css/dist/all.css`, the probe sends one `GET /login` per documented header
@@ -251,15 +254,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 807 |
+| CVEs checked automatically during an `oxo` scan | 808 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **892** |
+| **Unique CVEs covered** | **893** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 21 December 2026._
 
-The yearly lists below contain 892 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 893 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -270,7 +273,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (807 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (808 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -431,7 +434,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **892 unique CVEs**, including 807 with remote checks and 85
+The table lists **893 unique CVEs**, including 808 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
