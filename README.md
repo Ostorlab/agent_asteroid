@@ -43,11 +43,11 @@ Checks that need more than a metadata read stay within these constraints:
   wrong password is refused with `401 Invalid password`. Apart from the
   short-lived authenticated relay client connection the bypass itself opens and
   closes with the response, it reads no buffer or message, runs no relay
-  command, changes no relay state and never logs or reports a secret. All requests share a 20-second deadline with a 10-second
-  per-request timeout and a 64 KiB body cap; a reset or timeout is never
-  retried. A relay with no password, a relay that disallows plain hashing, a
-  TOTP-gated relay, a fixed 4.9.4 relay and a non-WeeChat HTTP look-alike are
-  not reported.
+  command, changes no relay state and never logs or reports a secret. All
+  requests share a 20-second deadline with a 10-second per-request timeout and
+  a 64 KiB body cap; a reset or timeout is never retried. A relay with no
+  password, a relay that disallows plain hashing, a TOTP-gated relay, a fixed
+  4.9.4 relay and a non-WeeChat HTTP look-alike are not reported.
 - **CVE-2026-156125 (Snipe-IT remote-user header):** after attributing
   `GET /login` via the `window.snipeit` bootstrap object and
   `/css/dist/all.css`, the probe sends one `GET /login` per documented header
