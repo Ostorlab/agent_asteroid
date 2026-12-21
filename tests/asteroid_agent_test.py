@@ -1480,3 +1480,27 @@ def testAgent_whenWallosCveRequested_loadsTheDetector() -> None:
 
     assert len(agent.exploits) == 1
     assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-156015"]
+
+
+def testAgent_whenGpt4FreeMcpCveRequested_loadsTheDetector() -> None:
+    """The gpt4free MCP exposure detector survives custom_cve_list."""
+    with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
+        definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
+    settings = runtime_definitions.AgentSettings(
+        key="agent/ostorlab/asteroid",
+        bus_url="NA",
+        bus_exchange_topic="NA",
+        args=[
+            utils_definitions.Arg(
+                name="custom_cve_list",
+                type="array",
+                value=json.dumps(["CVE-2026-156570"]).encode(),
+            )
+        ],
+        healthcheck_port=0,
+        redis_url="redis://guest:guest@localhost:6379",
+    )
+    agent = asteroid_module.AsteroidAgent(definition, settings)
+
+    assert len(agent.exploits) == 1
+    assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-156570"]
