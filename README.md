@@ -35,8 +35,8 @@ Checks that need more than a metadata read stay within these constraints:
   that cannot succeed; it never performs an administrative action.
 - **CVE-2026-156577 (Alerta missing authorization):** sends anonymous GETs
   only: `GET <base>/config` to attribute Alerta and read `auth_required` and
-  `allow_readonly` (both must be `true`) and `readonly_scopes` (which must not
-  contain an `admin` or `write` scope), then one anonymous `GET /users` per
+  `allow_readonly` (both must be `true`) and `readonly_scopes` (no entry may
+  begin with `admin`), then one anonymous `GET /users` per
   candidate base to confirm the users listing envelope. At most three candidate bases, one configuration
   read and one users read per base, 64 KiB per body and one shared 15-second
   deadline; no redirect, credential, cookie or state change; only the listing's
