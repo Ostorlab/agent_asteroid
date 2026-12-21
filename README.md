@@ -34,14 +34,16 @@ Checks that need more than a metadata read stay within these constraints:
   that cannot succeed; it never performs an administrative action.
 - **CVE-2026-155382 (Tapflow relay static traversal):** after attributing
   the dashboard from `GET /` (the `tapflow` title, the `id="root"` element and
-  the shipped `/assets/index-*.js` and `/assets/vendor-react-*` bundle
-  markers), the check sends one raw `GET /../package.json` with the literal
-  `..` on the wire, and one raw request for a missing sibling file. Only the
-  relay package's own non-sensitive `package.json` is read; the database,
-  JWT secret, environment, configuration and every other private file are
-  never requested. It sends no credential, cookie or body, follows no
-  redirect and changes no state; the missing-file control must not return
-  the same JSON.
+  either the `og:description` link-preview marker or both the
+  `/assets/index-*.js` and `/assets/vendor-react-*.js` bundle references), the
+  check sends at most three anonymous GETs: the landing page, one raw
+  `GET /../package.json` with the literal `..` on the wire, and one control
+  `GET /../ostorlab-missing-package.json`. It uses a 10-second timeout per
+  request and a 64 KiB body cap, follows no redirect, sends no credential,
+  cookie or body, and caches positives per origin. Only the relay package's
+  own non-sensitive `package.json` is read; the database, JWT secret,
+  environment, configuration and every other private file are never requested.
+  The missing-file control must not return the same JSON.
 - **CVE-2026-156125 (Snipe-IT remote-user header):** after attributing
   `GET /login` via the `window.snipeit` bootstrap object and
   `/css/dist/all.css`, the probe sends one `GET /login` per documented header
@@ -235,7 +237,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (805 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (806 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
