@@ -46,8 +46,8 @@ Checks that need more than a metadata read stay within these constraints:
   field value is retained, logged or reported: the finding names the route and
   the field (or the YouML key names) only. Version reads are capped at 4 KiB,
   credential bodies at 64 KiB, all reads share a 30-second deadline renewed
-  once for the credential reads when a cached attribution budget has expired;
-  no redirect is followed and nothing is retried.
+  once for the credential reads when a cached attribution budget has already
+  expired; no redirect is followed and nothing is retried.
 - **CVE-2026-86036 (WeeChat relay plain-hash bypass):** sends at most three
   `GET /api/version` requests to the scanned relay port: a synthetic
   credential-free `hash:plain:` authorization, the same request without
