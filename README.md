@@ -32,19 +32,20 @@ Checks that need more than a metadata read stay within these constraints:
   `roles: [public, admin]` with `options.showSettings: true`) and exercises
   them only against the identity endpoint and a non-existent-resource lookup
   that cannot succeed; it never performs an administrative action.
-- **CVE-2026-155382 (Tapflow relay static traversal):** after attributing
-  the dashboard from `GET /` (the `tapflow` title, the `id="root"` element and
-  either the `og:description` link-preview marker or both the
-  `/assets/index-*.js` and `/assets/vendor-react-*.js` bundle references), the
-  check makes at most three anonymous GETs — the landing `GET /` used for
-  attribution, one raw `GET /../package.json` with the literal `..` on the
-  wire, and one control `GET /../ostorlab-missing-package.json`. All three
-  share a 20-second probe deadline and a 64 KiB body cap; it follows no
-  redirect, sends no credential, cookie or body, and caches positives per
-  origin. Only the relay package's
-  own non-sensitive `package.json` is read; the database, JWT secret,
-  environment, configuration and every other private file are never requested.
-  The missing-file control must not return the same JSON.
+- **CVE-2026-155382 (Tapflow relay static traversal):** the check makes at
+  most three anonymous GETs: the landing `GET /` used for attribution (the
+  `tapflow` title, the `id="root"` element and either the `og:description`
+  link-preview marker or both the `/assets/index-*.js` and
+  `/assets/vendor-react-*.js` bundle references), one raw
+  `GET /../package.json` with the literal `..` on the wire, and one control
+  `GET /../ostorlab-missing-package.json`. All three share a 20-second probe
+  deadline and a 64 KiB body cap; the check follows no redirect, sends no
+  credential, cookie or body, and caches positives per origin. Only the relay
+  package's own non-sensitive `package.json` is read; the database, JWT
+  secret, environment, configuration and every other private file are never
+  requested. The missing-file control must not answer 200 with a JSON object;
+  a deployment that serves a JSON error document for a missing path is not
+  reported.
 - **CVE-2026-156125 (Snipe-IT remote-user header):** after attributing
   `GET /login` via the `window.snipeit` bootstrap object and
   `/css/dist/all.css`, the probe sends one `GET /login` per documented header
