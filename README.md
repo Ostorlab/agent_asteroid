@@ -44,7 +44,7 @@ Checks that need more than a metadata read stay within these constraints:
   package's own non-sensitive `package.json` is read; the database, JWT
   secret, environment, configuration and every other private file are never
   requested. The missing-file control must not answer 200 with a JSON object;
-  a deployment that serves a JSON error document for a missing path is not
+  a deployment that serves a 200 JSON error document for a missing path is not
   reported.
 - **CVE-2026-156125 (Snipe-IT remote-user header):** after attributing
   `GET /login` via the `window.snipeit` bootstrap object and
