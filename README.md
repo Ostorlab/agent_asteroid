@@ -39,7 +39,7 @@ Checks that need more than a metadata read stay within these constraints:
   `GRAPH_COMPUTE`; the check reports only when the control request returns a
   non-zero allocation size and the zero-stride request also receives an
   eight-byte allocation-size response.
-- **CVE-2026-156015 (Wallos):** reads the public login/registration page for the product markers, then requests `db/wallos.db` with `Range: bytes=0-63`; it keeps only the 16-byte SQLite header, never reads the schema or any stored value, and sends no credential, cookie or state change.
+- **CVE-2026-156015 (Wallos):** if `login.php` is not a Wallos landing page it reads `registration.php` instead, then requests `db/wallos.db` with `Range: bytes=0-63` — at most three anonymous GETs within a shared 15-second deadline, landing body capped at 64 KiB and database prefix at 64 bytes, no redirect followed, no credential, cookie or state change; it retains only the 16-byte SQLite header plus the declared size from `Content-Range`/`Content-Length`, and never reads the schema or any stored value.
 - **CVE-2026-2635 (MLflow default credentials):** reads only the affected
   account's own metadata.
 - **CVE-2026-76504 (Cisco Catalyst SD-WAN Manager):** submits a random
