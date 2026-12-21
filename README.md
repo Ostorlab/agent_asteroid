@@ -39,6 +39,7 @@ Checks that need more than a metadata read stay within these constraints:
   `GRAPH_COMPUTE`; the check reports only when the control request returns a
   non-zero allocation size and the zero-stride request also receives an
   eight-byte allocation-size response.
+- **CVE-2026-156015 (Wallos):** reads the public login/registration page for the product markers, then requests `db/wallos.db` with `Range: bytes=0-63`; it keeps only the 16-byte SQLite header, never reads the schema or any stored value, and sends no credential, cookie or state change.
 - **CVE-2026-2635 (MLflow default credentials):** reads only the affected
   account's own metadata.
 - **CVE-2026-76504 (Cisco Catalyst SD-WAN Manager):** submits a random
@@ -186,15 +187,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 803 |
+| CVEs checked automatically during an `oxo` scan | 804 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **888** |
+| **Unique CVEs covered** | **889** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 20 December 2026._
+_Coverage snapshot: 21 December 2026._
 
-The yearly lists below contain 888 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 889 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -205,7 +206,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (803 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (804 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -366,7 +367,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **888 unique CVEs**, including 803 with remote checks and 85
+The table lists **889 unique CVEs**, including 804 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -374,7 +375,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 505 | 63 | 568 |
+| 2026 | 506 | 63 | 569 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -389,12 +390,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **803** | **85** | **888** |
+| **Total** | **804** | **85** | **889** |
 
-<details><summary><b>2026 — 568 CVEs</b></summary>
+<details><summary><b>2026 — 569 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-156015](agent/exploits/cve_2026_156015.py) | [Wallos SQLite database downloadable from the web root](docs/cve-2026-156015.md) | Remote |
 | [CVE-2026-155920](agent/exploits/cve_2026_155920.py) | [llama.cpp ggml-rpc zero-stride tensor validation bypass](docs/cve-2026-155920.md) | Remote |
 | [CVE-2026-155660](agent/exploits/cve_2026_155660.py) | [Robusta runner unauthenticated external action trigger](docs/cve-2026-155660.md) | Remote |
 | [CVE-2026-32855](agent/exploits/cve_2026_32855.py) | [IFM remoteUpload URL-parsing server-side request forgery](docs/cve-2026-32855.md) | Remote |
