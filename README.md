@@ -40,8 +40,8 @@ Checks that need more than a metadata read stay within these constraints:
   short-lived relay client session that the response closes. Apart from that
   short-lived session, no request reads a buffer or message, runs a relay
   command, changes relay state, or logs or reports a secret. It reports only
-  when the
-  bypass request returns WeeChat's relay version document (`weechat_version`,
+  when the bypass
+  request returns WeeChat's relay version document (`weechat_version`,
   `weechat_version_number`, `relay_api_version` and
   `relay_api_version_number`) with a version in the affected 4.3.0-4.9.3
   range, the anonymous request is refused with `401 Missing password`, and the
@@ -50,6 +50,21 @@ Checks that need more than a metadata read stay within these constraints:
   cap; a reset or timeout is never retried. A relay with no password, a relay
   that disallows plain hashing, a TOTP-gated relay, a fixed 4.9.4 relay and a
   non-WeeChat HTTP look-alike are not reported.
+- **CVE-2026-155382 (Tapflow relay static traversal):** the check makes at
+  most three anonymous GETs: the landing `GET /` used for attribution (the
+  `tapflow` title, the `id="root"` element and either the `og:description`
+  link-preview marker or both the `/assets/index-*.js` and
+  `/assets/vendor-react-*.js` bundle references), one raw
+  `GET /../package.json` with the literal `..` on the wire, and one raw
+  control `GET /../ostorlab-missing-package.json` with the literal `..` on the
+  wire. All three share a 20-second probe
+  deadline and a 64 KiB body cap; the check follows no redirect, sends no
+  credential, cookie or body, and caches positives per target. Only the relay
+  package's own non-sensitive `package.json` is read; the database, JWT
+  secret, environment, configuration and every other private file are never
+  requested. The missing-file control must not answer 200 with a JSON object;
+  a deployment that serves a 200 JSON error document for a missing path is not
+  reported.
 - **CVE-2026-156125 (Snipe-IT remote-user header):** after attributing
   `GET /login` via the `window.snipeit` bootstrap object and
   `/css/dist/all.css`, the probe sends one `GET /login` per documented header
@@ -224,15 +239,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 806 |
+| CVEs checked automatically during an `oxo` scan | 807 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **891** |
+| **Unique CVEs covered** | **892** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 21 December 2026._
 
-The yearly lists below contain 891 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 892 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -243,7 +258,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (806 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (807 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -404,7 +419,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **891 unique CVEs**, including 806 with remote checks and 85
+The table lists **892 unique CVEs**, including 807 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -412,7 +427,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 508 | 63 | 571 |
+| 2026 | 509 | 63 | 572 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -427,12 +442,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **806** | **85** | **891** |
+| **Total** | **807** | **85** | **892** |
 
-<details><summary><b>2026 — 571 CVEs</b></summary>
+<details><summary><b>2026 — 572 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-155382](agent/exploits/cve_2026_155382.py) | [Tapflow relay unauthenticated static-file path traversal](docs/cve-2026-155382.md) | Remote |
 | [CVE-2026-86036](agent/exploits/cve_2026_86036.py) | [WeeChat relay password authentication bypass with the plain hash algorithm](docs/cve-2026-86036.md) | Remote |
 | [CVE-2026-156125](agent/exploits/cve_2026_156125.py) | [Snipe-IT remote-user header authentication bypass](docs/cve-2026-156125.md) | Remote |
 | [CVE-2026-156015](agent/exploits/cve_2026_156015.py) | [Wallos SQLite database downloadable from the web root](docs/cve-2026-156015.md) | Remote |
