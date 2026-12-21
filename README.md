@@ -40,9 +40,10 @@ Checks that need more than a metadata read stay within these constraints:
   `weechat_version_number`, `relay_api_version` and
   `relay_api_version_number`) with a version in the affected 4.3.0-4.9.3
   range, the anonymous request is refused with `401 Missing password`, and the
-  wrong password is refused with `401 Invalid password`. It reads no buffer or
-  message, runs no relay command, changes no state and never logs or reports a
-  secret. All requests share a 20-second deadline with a 10-second
+  wrong password is refused with `401 Invalid password`. Apart from the
+  short-lived authenticated relay client connection the bypass itself opens and
+  closes with the response, it reads no buffer or message, runs no relay
+  command, changes no relay state and never logs or reports a secret. All requests share a 20-second deadline with a 10-second
   per-request timeout and a 64 KiB body cap; a reset or timeout is never
   retried. A relay with no password, a relay that disallows plain hashing, a
   TOTP-gated relay, a fixed 4.9.4 relay and a non-WeeChat HTTP look-alike are
