@@ -33,6 +33,21 @@ Checks that need more than a metadata read stay within these constraints:
   `roles: [public, admin]` with `options.showSettings: true`) and exercises
   them only against the identity endpoint and a non-existent-resource lookup
   that cannot succeed; it never performs an administrative action.
+- **CVE-2026-156189 (ComfyUI-Manager sharing-credential routes):** sends
+  anonymous GETs only: `GET /manager/version`, then `GET
+  /v2/manager/version` when the legacy path does not return a release document;
+  one random `asteroid-missing-*` 404 control per prefix it attributes; and then
+  the credential routes for the matched release line (`get_matrix_auth`,
+  `youml/settings`, plus `get_openart_auth` and `get_comfyworkflows_auth` on
+  2.x/3.x). No credential route is requested until the release is attributed
+  to an affected range. It reports only a 200 JSON document carrying a
+  non-empty `password`, `openart_key` or `comfyworkflows_sharekey`, or a
+  non-empty YouML settings object; the YouML `POST` route is never used and no
+  field value is retained, logged or reported: the finding names the route and
+  the field (or the YouML key names) only. Version reads are capped at 4 KiB,
+  credential bodies at 64 KiB, all reads share a 30-second deadline renewed
+  once for the credential reads when a cached attribution budget has already
+  expired; no redirect is followed and nothing is retried.
 - **CVE-2026-86036 (WeeChat relay plain-hash bypass):** sends at most three
   `GET /api/version` requests to the scanned relay port: a synthetic
   credential-free `hash:plain:` authorization, the same request without
@@ -463,6 +478,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-156189](agent/exploits/cve_2026_156189.py) | [ComfyUI-Manager unauthenticated sharing-credential disclosure](docs/cve-2026-156189.md) | Remote |
 | [CVE-2026-144471](agent/exploits/cve_2026_144471.py) | [dcm4che StoreSCP unauthenticated arbitrary file write via Affected SOP Instance UID path traversal](docs/cve-2026-144471.md) | Remote |
 | [CVE-2026-155382](agent/exploits/cve_2026_155382.py) | [Tapflow relay unauthenticated static-file path traversal](docs/cve-2026-155382.md) | Remote |
 | [CVE-2026-86036](agent/exploits/cve_2026_86036.py) | [WeeChat relay password authentication bypass with the plain hash algorithm](docs/cve-2026-86036.md) | Remote |
