@@ -33,6 +33,17 @@ Checks that need more than a metadata read stay within these constraints:
   `roles: [public, admin]` with `options.showSettings: true`) and exercises
   them only against the identity endpoint and a non-existent-resource lookup
   that cannot succeed; it never performs an administrative action.
+- **CVE-2026-156554 (Daptin Olric listener):** sends two anonymous GETs — the
+  landing `GET /` for attribution (the Daptin admin title plus the
+  `github.com/daptin/daptin` project marker) and `GET /api/world?page[size]=1`
+  for the JSON:API list envelope — then opens one anonymous TCP connection to
+  the port Daptin derives from the scanned HTTP port (`port - 1000` above
+  2000, otherwise `port + 1000`) and sends one RESP `STATS` command. It reports
+  only when the response is an Olric statistics document with a
+  `release_version` string and a `member.name` ending in the derived port. It
+  sends no credential, cookie, body or mutating command, reads no cache value,
+  follows no redirect and retries nothing; 64 KiB statistics body cap, 5 s
+  connect and 5 s read timeouts, 12 s total.
 - **CVE-2026-156570 (gpt4free MCP shell_execute exposure):** sends at most
   three anonymous POSTs: a JSON-RPC `initialize` at the scanned mount path,
   `initialize` at the origin only when that path does not answer the handshake,
