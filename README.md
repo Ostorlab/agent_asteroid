@@ -10,11 +10,14 @@
 **Agent Asteroid is an open-source scanner for known, remotely exploitable vulnerabilities.**
 It checks internet-facing IP addresses, domains and links for the products and
 versions associated with those vulnerabilities, using non-destructive probes
-that do not change appliance configuration and change application data only by
-inserting the webhook row an accepted delivery produces, tagged with the
-scanner's own probe name and spool_id (CVE-2026-73689), or, in one check, by
-writing a single uniquely named file in the application's own file-manager root
-and requesting its deletion in the same run (CVE-2026-32855). It is also one of the
+that do not change appliance configuration and change application data only
+through the bounded state each check documents: inserting the webhook row an
+accepted delivery produces, tagged with the scanner's own probe name and
+spool_id (CVE-2026-73689); writing a single uniquely named file in the
+application's own file-manager root and requesting its deletion in the same
+run (CVE-2026-32855); or leaving the authenticated session and successful
+`login_attempts` row that a confirmed spoofed Snipe-IT login creates
+(CVE-2026-156125). It is also one of the
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
 
@@ -29,6 +32,22 @@ Checks that need more than a metadata read stay within these constraints:
   `roles: [public, admin]` with `options.showSettings: true`) and exercises
   them only against the identity endpoint and a non-existent-resource lookup
   that cannot succeed; it never performs an administrative action.
+- **CVE-2026-156125 (Snipe-IT remote-user header):** after attributing
+  `GET /login` via the `window.snipeit` bootstrap object and
+  `/css/dist/all.css`, the probe sends one `GET /login` per documented header
+  (`X-Remote-User`, `X-Auth-User`, `Remote-User`) and seeded username
+  (`admin`, `snipe`), carries no body or credential, submits no form, follows
+  no redirect and never logs, reports or persists the session cookie value (it
+  replays the cookie only to the same origin in the landing-page confirmation
+  GET). All requests share a 25-second deadline with a 10-second per-request
+  timeout and a 64 KiB body cap; attribution tries the scanned deployment mount
+  prefix first and the origin root second, and a run makes at most two
+  attribution GETs, six login attempts and at most one landing-page
+  confirmation GET per redirecting attempt (at most 14 requests total); a reset
+  or timeout is never retried. On a vulnerable target the spoofed login opens
+  an authenticated session (a server-side session entry) and Snipe-IT's
+  `Login` listener writes a `login_attempts` row with `successful = 1`; the
+  probe never logs that session out.
 - **CVE-2026-155920 (llama.cpp ggml-rpc zero-stride tensor):** opens one
   anonymous TCP connection to a `tcp`-scheme asset's port (the
   `ggml-rpc-server` default is 50052; a bare `ip` or domain-name asset is
@@ -186,15 +205,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 803 |
+| CVEs checked automatically during an `oxo` scan | 804 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **888** |
+| **Unique CVEs covered** | **889** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 20 December 2026._
+_Coverage snapshot: 21 December 2026._
 
-The yearly lists below contain 888 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 889 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -205,7 +224,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (803 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (804 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -366,7 +385,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **888 unique CVEs**, including 803 with remote checks and 85
+The table lists **889 unique CVEs**, including 804 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -374,7 +393,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 505 | 63 | 568 |
+| 2026 | 506 | 63 | 569 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -389,12 +408,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **803** | **85** | **888** |
+| **Total** | **804** | **85** | **889** |
 
-<details><summary><b>2026 — 568 CVEs</b></summary>
+<details><summary><b>2026 — 569 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-156125](agent/exploits/cve_2026_156125.py) | [Snipe-IT remote-user header authentication bypass](docs/cve-2026-156125.md) | Remote |
 | [CVE-2026-155920](agent/exploits/cve_2026_155920.py) | [llama.cpp ggml-rpc zero-stride tensor validation bypass](docs/cve-2026-155920.md) | Remote |
 | [CVE-2026-155660](agent/exploits/cve_2026_155660.py) | [Robusta runner unauthenticated external action trigger](docs/cve-2026-155660.md) | Remote |
 | [CVE-2026-32855](agent/exploits/cve_2026_32855.py) | [IFM remoteUpload URL-parsing server-side request forgery](docs/cve-2026-32855.md) | Remote |
