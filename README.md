@@ -37,8 +37,9 @@ Checks that need more than a metadata read stay within these constraints:
   `tapflow` title, the `id="root"` element and either the `og:description`
   link-preview marker or both the `/assets/index-*.js` and
   `/assets/vendor-react-*.js` bundle references), one raw
-  `GET /../package.json` with the literal `..` on the wire, and one control
-  `GET /../ostorlab-missing-package.json`. All three share a 20-second probe
+  `GET /../package.json` with the literal `..` on the wire, and one raw
+  control `GET /../ostorlab-missing-package.json` with the literal `..` on the
+  wire. All three share a 20-second probe
   deadline and a 64 KiB body cap; the check follows no redirect, sends no
   credential, cookie or body, and caches positives per origin. Only the relay
   package's own non-sensitive `package.json` is read; the database, JWT
