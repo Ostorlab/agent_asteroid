@@ -41,7 +41,7 @@ Checks that need more than a metadata read stay within these constraints:
   control `GET /../ostorlab-missing-package.json` with the literal `..` on the
   wire. All three share a 20-second probe
   deadline and a 64 KiB body cap; the check follows no redirect, sends no
-  credential, cookie or body, and caches positives per origin. Only the relay
+  credential, cookie or body, and caches positives per target. Only the relay
   package's own non-sensitive `package.json` is read; the database, JWT
   secret, environment, configuration and every other private file are never
   requested. The missing-file control must not answer 200 with a JSON object;
