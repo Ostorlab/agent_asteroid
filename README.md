@@ -33,6 +33,19 @@ Checks that need more than a metadata read stay within these constraints:
   `roles: [public, admin]` with `options.showSettings: true`) and exercises
   them only against the identity endpoint and a non-existent-resource lookup
   that cannot succeed; it never performs an administrative action.
+- **CVE-2026-156189 (ComfyUI-Manager sharing-credential routes):** sends
+  anonymous GETs only: `GET /manager/version` (or `/v2/manager/version` on
+  4.x), one random `asteroid-missing-*` 404 control under the same prefix, and
+  then the credential routes for the matched release line (`get_matrix_auth`,
+  `youml/settings`, plus `get_openart_auth` and `get_comfyworkflows_auth` on
+  2.x/3.x). No credential route is requested until the release is attributed
+  to an affected range. It reports only a 200 JSON document carrying a
+  non-empty `password`, `openart_key` or `comfyworkflows_sharekey`, or a
+  non-empty YouML settings object; the YouML `POST` route is never used and no
+  field value is retained, logged or reported: the finding names the route and
+  the field (or the YouML key names) only. Version reads are capped at 4 KiB,
+  credential bodies at 64 KiB, all reads share one 30-second deadline, no
+  redirect is followed and nothing is retried.
 - **CVE-2026-86036 (WeeChat relay plain-hash bypass):** sends at most three
   `GET /api/version` requests to the scanned relay port: a synthetic
   credential-free `hash:plain:` authorization, the same request without
