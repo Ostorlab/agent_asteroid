@@ -72,7 +72,10 @@ Checks that need more than a metadata read stay within these constraints:
   `list_python_environments`, `run_python_file`, `install_package` and
   `list_sessions`. It never sends `tools/call` or code, so it confirms the
   unauthenticated exposure of the execution primitive and does not execute
-  anything on the target. A different MCP server, a missing companion tool, an
+  anything on the target. On a stateful deployment, the `initialize` response
+  allocates a server-side MCP session; the detector echoes the `Mcp-Session-Id`
+  on the single `tools/list` request only and leaves the session for the server
+  to expire. A different MCP server, a missing companion tool, an
   authenticated proxy and a malformed response are not reported. All probe
   requests share a 20-second deadline, a 10-second per-request timeout and a
   64 KiB body cap; no redirect is followed and nothing is retried.
