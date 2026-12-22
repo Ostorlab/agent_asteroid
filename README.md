@@ -20,8 +20,10 @@ run (CVE-2026-32855); leaving the authenticated session and successful
 (CVE-2026-156125); leaving the forged `sid` session that a confirmed Webmin PAM
 login creates open on the server until Webmin's session timeout, while both
 failed login attempts count toward Webmin's `blockhost_failures` counter
-(CVE-2026-156569); or opening the short-lived relay client session that the
-`/api/version` response closes (CVE-2026-86036). It is also one of the
+(CVE-2026-156569); leaving the server-side MCP session that a stateful
+`initialize` response allocates until the server expires it (CVE-2026-155815);
+or opening the short-lived relay client session that the `/api/version`
+response closes (CVE-2026-86036). It is also one of the
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
 
