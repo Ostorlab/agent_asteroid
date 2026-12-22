@@ -292,23 +292,25 @@ def _installation_bases(
     ``home_base`` is the path that served ``/wp-json/`` (``get_home_url()``) and
     is where the REST routes live. ``site_base`` is the WordPress core
     directory (``siteurl``, where ``wp-content`` lives); the two differ on a
-    "WordPress in its own directory" deployment.
+    "WordPress in its own directory" deployment. Candidate bases are the
+    scanned path's deployment prefixes deepest first (keeping the shallowest
+    prefixes when the chain exceeds the cap) followed by the origin root,
+    capped at ``MAX_INDEX_BASES``.
     """
     if target.scheme not in ("http", "https"):
         return None
-    bases: list[str] = []
     raw_path = target.scanned_path or target.path
     canonical = _canonical_path(raw_path.split("?", 1)[0].split("#", 1)[0])
-    prefix = canonical
-    while prefix:
-        if prefix not in bases:
-            bases.append(prefix)
-        if len(bases) >= MAX_INDEX_BASES - 1:
-            break
-        prefix = prefix.rsplit("/", 1)[0]
-    if "" not in bases:
-        bases.append("")
-    for base in bases[:MAX_INDEX_BASES]:
+    prefixes: list[str] = []
+    if canonical:
+        parts = canonical.strip("/").split("/")
+        chain = ["/" + "/".join(parts[:index]) for index in range(len(parts), 0, -1)]
+        if len(chain) <= MAX_INDEX_BASES - 1:
+            prefixes = chain
+        else:
+            prefixes = [chain[0]] + chain[-(MAX_INDEX_BASES - 2) :]
+    bases = list(dict.fromkeys([*prefixes, ""]))
+    for base in bases:
         record = defensive_metadata.read_json(
             session,
             target,

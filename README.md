@@ -42,20 +42,23 @@ Checks that need more than a metadata read stay within these constraints:
   that cannot succeed; it never performs an administrative action.
 - **CVE-2026-147178 (WowRevenue coupon list):** sends at most seven anonymous
   GETs: up to four `GET <prefix>/wp-json/` candidate reads (the scanned path's
-  deployment prefixes, deepest first, and the origin root; each bounded 2 MiB)
-  to corroborate WordPress, `GET <site>/wp-content/plugins/revenue/readme.txt`
-  (capped at the generic 256 KiB metadata cap), which must open with a
-  `WowRevenue` or `WowRevenue - Product Bundles & Bulk Discounts` heading and a
-  single `Stable tag` below 2.3.0, plus one random missing file under the
-  plugin directory that must answer 404/410 — then one
-  `GET <home>/wp-json/revenue/v1/custom-coupons` (bounded 256 KiB). `<home>` is the base that served the index and `<site>` is
-  the WordPress core directory that serves `wp-content`; they differ on a
-  "WordPress in its own directory" site. Only the entry count and the first
-  `id` are retained; the coupon codes the route returns are discarded. No
-  redirect is followed, nothing is retried, the index, readme and missing-file
-  control each time out after 5 seconds and the coupon read after 10 seconds,
-  no shared deadline is enforced (worst case about 40 seconds), and no coupon is
-  applied, modified or created.
+  deployment prefixes, deepest first, plus the origin root; deep paths keep
+  the full path and shallowest prefixes within the cap; each bounded 2 MiB),
+  which must answer a same-origin WordPress REST index carrying the `wp/v2`
+  namespace,
+  `GET <site>/wp-content/plugins/revenue/readme.txt` (capped at the generic
+  256 KiB metadata cap), which must open with a `WowRevenue` or
+  `WowRevenue - Product Bundles & Bulk Discounts` heading and a single
+  `Stable tag` below 2.3.0; one random missing file under the plugin directory
+  must answer 404/410 — then one
+  `GET <home>/wp-json/revenue/v1/custom-coupons` (bounded 256 KiB). `<home>` is
+  the base that served the index and `<site>` is the WordPress core directory
+  that serves `wp-content`; they differ on a "WordPress in its own directory"
+  site. Only the entry count and the first `id` are retained; the coupon codes
+  the route returns are discarded. No redirect is followed, nothing is retried,
+  the index, readme and missing-file control each time out after 5 seconds and
+  the coupon read after 10 seconds, no shared deadline is enforced (worst case
+  about 40 seconds), and no coupon is applied, modified or created.
 - **CVE-2026-156554 (Daptin Olric listener):** sends two anonymous GETs — the
   landing `GET /` for attribution (the Daptin admin title plus the
   `github.com/daptin/daptin` project marker) and `GET /api/world?page[size]=1`
