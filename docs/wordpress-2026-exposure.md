@@ -67,8 +67,8 @@ controls are inconclusive. The REST index is bounded to 2 MiB and the readme to
 256 KiB, both with five-second request timeouts; a response that exceeds its
 bound is rejected, not parsed, so an oversized index yields no WordPress
 attribution and the check returns inconclusive. The index cap is 2 MiB because a
-live WooCommerce `/wp-json/` index measures about 1.3 MB, so the 256 KiB default
-rejected every plugin-heavy store and silently reported no WordPress
+live WooCommerce `/wp-json/` index measures about 1.3 MiB, so the 256 KiB default
+rejected a plugin-heavy store of this size and silently reported no WordPress
 attribution. Negative control bodies are never consumed. A normal successful
 check uses three requests, or four when the first REST candidate does not
 match.

@@ -26,7 +26,7 @@ _DOCUMENT_HTML = re.compile(
     r"<\s*(?:!doctype|/?(?:html|head|body)(?:\s|>))", re.IGNORECASE
 )
 # A WooCommerce REST index can exceed the generic 256 KiB metadata cap (a live
-# store measured 1.3 MB), which silently disabled every readme-family check.
+# store measured about 1.3 MiB), which silently disabled every readme-family check.
 MAX_INDEX_BYTES = 2 * 1024 * 1024
 
 # Standard readme fields plus plugin/WooCommerce/BuddyPress fields observed in
