@@ -25,6 +25,9 @@ _VERSION = re.compile(
 _DOCUMENT_HTML = re.compile(
     r"<\s*(?:!doctype|/?(?:html|head|body)(?:\s|>))", re.IGNORECASE
 )
+# A WooCommerce REST index can exceed the generic 256 KiB metadata cap (a live
+# store measured about 1.3 MiB), which silently disabled every readme-family check.
+MAX_INDEX_BYTES = 2 * 1024 * 1024
 # Bound candidate deployment prefixes probed for the WordPress REST index.
 MAX_INDEX_BASES = 4
 
@@ -285,7 +288,7 @@ def _installation_bases(
     session: requests.Session,
     target: definitions.Target,
     *,
-    max_index_bytes: int = defensive_metadata.MAX_RESPONSE_BYTES,
+    max_index_bytes: int = MAX_INDEX_BYTES,
 ) -> tuple[str, str] | None:
     """Return ``(home_base, site_base)`` for a verified WordPress REST index.
 
@@ -328,7 +331,7 @@ def read_installation_base(
     session: requests.Session,
     target: definitions.Target,
     *,
-    max_index_bytes: int = defensive_metadata.MAX_RESPONSE_BYTES,
+    max_index_bytes: int = MAX_INDEX_BYTES,
 ) -> str | None:
     """Return only the WordPress core directory (site_base, i.e. siteurl).
 
@@ -366,7 +369,7 @@ def read_advertised_release(
     headings: tuple[str, ...],
     allow_section_headings: bool = False,
     *,
-    max_index_bytes: int = defensive_metadata.MAX_RESPONSE_BYTES,
+    max_index_bytes: int = MAX_INDEX_BYTES,
 ) -> tuple[str, str] | None:
     """Read only the selected static readme after independently corroborating WordPress."""
     details = read_advertised_release_details(
@@ -390,7 +393,7 @@ def read_advertised_release_details(
     headings: tuple[str, ...],
     allow_section_headings: bool = False,
     *,
-    max_index_bytes: int = defensive_metadata.MAX_RESPONSE_BYTES,
+    max_index_bytes: int = MAX_INDEX_BYTES,
 ) -> tuple[str, str, str] | None:
     """Read one readme and also return the home base that served the REST index.
 
@@ -421,7 +424,7 @@ def read_advertised_theme_release(
     style_path: str,
     theme_names: tuple[str, ...],
     *,
-    max_index_bytes: int = defensive_metadata.MAX_RESPONSE_BYTES,
+    max_index_bytes: int = MAX_INDEX_BYTES,
 ) -> tuple[str, str] | None:
     """Read only the selected theme style.css after corroborating WordPress."""
     base = read_installation_base(session, target, max_index_bytes=max_index_bytes)
