@@ -102,13 +102,15 @@ Checks that need more than a metadata read stay within these constraints:
   `signInRequired=false` and `authenticated=false`, then one anonymous `GET
   <base>/api/v3/connections` to confirm the connection-list JSON array (a
   truncated prefix with complete objects still confirms). At most
-  four candidate bases (the three deepest ancestor directories of the scanned
-  path, deepest first, then the origin root), three GETs per base (at most 12
-  anonymous GETs), a 256 KiB cap for the OpenAPI and connection-list bodies and
-  64 KiB for the status body, and one shared 15-second deadline; no redirect,
-  credential, cookie or state change; only the number of connections is
-  retained and connection hosts, labels and credentials are never read into the
-  finding, logged or reported.
+  four candidate bases (the scanned path's directory and up to two of its
+  parent directories — the scanned path itself when it is a single segment or
+  ends in `/`, with a trailing route segment or document filename dropped —
+  tried deepest first, then the origin root), at most three GETs per base (at
+  most 12 anonymous GETs), a 256 KiB cap for the OpenAPI and connection-list
+  bodies and 64 KiB for the status body, and one shared 15-second deadline; no
+  redirect, credential, cookie or state change; only the number of connections
+  is retained and connection hosts, labels and credentials are never read into
+  the finding, logged or reported.
 - **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends at most
   two anonymous `GET <base>/` requests carrying the synthetic
   `Cookie: testing=1` header (one per candidate base) to attribute the
