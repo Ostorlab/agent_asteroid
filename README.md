@@ -44,9 +44,11 @@ Checks that need more than a metadata read stay within these constraints:
   GETs: `GET <scanned-path>/wp-json/` and, when that does not return a verified
   index, `GET /wp-json/` (each bounded 2 MiB) to corroborate WordPress,
   `GET <site>/wp-content/plugins/revenue/readme.txt` (capped at the generic
-  256 KiB metadata cap) plus one random missing file under the plugin directory
-  that must answer 404/410 — then one `GET <home>/wp-json/revenue/v1/custom-coupons`
-  (bounded 256 KiB). `<home>` is the base that served the index and `<site>` is
+  256 KiB metadata cap), which must open with a `WowRevenue` or
+  `WowRevenue - Product Bundles & Bulk Discounts` heading and a single
+  `Stable tag` below 2.3.0, plus one random missing file under the plugin
+  directory that must answer 404/410 — then one
+  `GET <home>/wp-json/revenue/v1/custom-coupons` (bounded 256 KiB). `<home>` is the base that served the index and `<site>` is
   the WordPress core directory that serves `wp-content`; they differ on a
   "WordPress in its own directory" site. Only the entry count and the first
   `id` are retained; the coupon codes the route returns are discarded. No
