@@ -64,9 +64,14 @@ never dropped. Requires/Tested/changelog values never supply the release.
 A random nonexistent `.txt` path in the same plugin directory must return
 404 or 410. Catch-all/soft-404 200 responses, redirects, errors and unavailable
 controls are inconclusive. The REST index is bounded to 2 MiB and the readme to
-256 KiB, both with five-second request timeouts. Negative control bodies are
-never consumed. A normal successful check uses three requests, or four when the
-first REST candidate does not match.
+256 KiB, both with five-second request timeouts; a response that exceeds its
+bound is rejected, not parsed, so an oversized index yields no WordPress
+attribution and the check returns inconclusive. The index cap is 2 MiB because a
+live WooCommerce `/wp-json/` index measures about 1.3 MB, so the 256 KiB default
+rejected every plugin-heavy store and silently reported no WordPress
+attribution. Negative control bodies are never consumed. A normal successful
+check uses three requests, or four when the first REST candidate does not
+match.
 No plugin AJAX actions, private REST records, logins, forms, OAST, state changes,
 or exploitation payloads are used.
 
