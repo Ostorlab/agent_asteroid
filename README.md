@@ -156,6 +156,21 @@ Checks that need more than a metadata read stay within these constraints:
   follow-up identity request, with 4 s connect/read timeouts, 10 s identity and
   confirmation deadlines, a 16 KiB banner cap and a 64 KiB state cap; nothing
   is retried, and the follow-up read is a single liveness probe.
+- **CVE-2026-156925 (Ikaros unauthenticated Spring Boot Actuator):** sends
+  anonymous GETs only: `GET <base>/` to attribute Ikaros from its default home
+  page (`<title>Ikaros</title>` and `Ikaros default home page`), `GET
+  <base>/actuator` to require a 200 actuator index that advertises at least one
+  management-data endpoint (`env`, `configprops`, `logfile`, `heapdump` or
+  `threaddump`), `GET <base>/actuator/info` to corroborate the product
+  (`build.group == run.ikaros.server`) and read the release, and `GET
+  <base>/api/v1/users` to require a 401/403 on the protected API. At most three
+  candidate bases (the scanned path's directory and up to two of its parent
+  directories, tried deepest first, then the origin root), at most four GETs
+  per base, a 64 KiB cap on the landing and info bodies, 32 KiB on the index
+  and 16 KiB on the control, and one shared 15-second deadline; no redirect,
+  credential, cookie or state change; no environment property, logger, heap or
+  thread dump, log file, scheduler or credential is read, and only the actuator
+  link names and the build group/version are retained.
 - **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends at most
   two anonymous `GET <base>/` requests carrying the synthetic
   `Cookie: testing=1` header (one per candidate base) to attribute the
@@ -431,7 +446,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (818 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (819 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -592,7 +607,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **903 unique CVEs**, including 818 with remote checks and 85
+The table lists **904 unique CVEs**, including 819 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -624,6 +639,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-157251](agent/exploits/cve_2026_157251.py) | [Hamlib rigctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
 | [CVE-2026-157252](agent/exploits/cve_2026_157251.py) | [Hamlib rotctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
 | [CVE-2026-157253](agent/exploits/cve_2026_157251.py) | [Hamlib ampctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
+| [CVE-2026-156925](agent/exploits/cve_2026_156925.py) | [Ikaros unauthenticated Spring Boot Actuator endpoints](docs/cve-2026-156925.md) | Remote |
 | [CVE-2026-157031](agent/exploits/cve_2026_157031.py) | [Redis Commander missing authentication in SSO-only configuration](docs/cve-2026-157031.md) | Remote |
 | [CVE-2026-155815](agent/exploits/cve_2026_155815.py) | [mcp-python-interpreter unauthenticated MCP run_python_code exposure](docs/cve-2026-155815.md) | Remote |
 | [CVE-2026-156569](agent/exploits/cve_2026_156569.py) | [Webmin PAM conversation login whitespace-forged session](docs/cve-2026-156569.md) | Remote |
