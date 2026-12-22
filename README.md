@@ -44,7 +44,8 @@ Checks that need more than a metadata read stay within these constraints:
   "WordPress in its own directory" site, so attribution carries the home base
   that served the index. Only the entry count and the first `id` are retained;
   the coupon codes the route returns are discarded. No redirect is followed,
-  nothing is retried and no coupon is applied, modified or created.
+  nothing is retried, each request has a 10-second timeout, and no coupon is
+  applied, modified or created.
 - **CVE-2026-156554 (Daptin Olric listener):** sends two anonymous GETs — the
   landing `GET /` for attribution (the Daptin admin title plus the
   `github.com/daptin/daptin` project marker) and `GET /api/world?page[size]=1`
