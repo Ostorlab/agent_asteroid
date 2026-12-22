@@ -161,7 +161,8 @@ Checks that need more than a metadata read stay within these constraints:
   page (`<title>Ikaros</title>` and `Ikaros default home page`), `GET
   <base>/actuator` to require a 200 actuator index that advertises at least one
   management-data endpoint (`env`, `configprops`, `logfile`, `heapdump`,
-  `threaddump`, `beans` or `loggers`), `GET <base>/actuator/info` to corroborate the product
+  `threaddump`, `beans`, `loggers`, `sbom` or `metrics`), `GET
+  <base>/actuator/info` to corroborate the product
   (`build.group == run.ikaros.server`) and read `build.version`, reporting
   only a parsed release inside 0.11.0–1.2.6 (a 1.2.7+ release with an open
   actuator is a replaced configuration, not this CVE; a missing or unparseable
@@ -171,9 +172,9 @@ Checks that need more than a metadata read stay within these constraints:
   directory, tried deepest first, then the origin root), at most four GETs
   per base, a 64 KiB cap on the landing and info bodies, 32 KiB on the index
   and 16 KiB on the control, and one shared 15-second deadline; no redirect,
-  credential, cookie or state change; no environment property, logger, heap or
-  thread dump, log file, scheduler or credential is read, and only the actuator
-  link names and the build group/version are retained.
+  cookie, request body or state change; no environment property, logger, heap
+  or thread dump, log file, scheduler or credential is read, and only the
+  actuator link names and the build group/version are retained.
 - **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends at most
   two anonymous `GET <base>/` requests carrying the synthetic
   `Cookie: testing=1` header (one per candidate base) to attribute the
