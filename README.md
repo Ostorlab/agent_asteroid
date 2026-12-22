@@ -156,6 +156,25 @@ Checks that need more than a metadata read stay within these constraints:
   follow-up identity request, with 4 s connect/read timeouts, 10 s identity and
   confirmation deadlines, a 16 KiB banner cap and a 64 KiB state cap; nothing
   is retried, and the follow-up read is a single liveness probe.
+- **CVE-2026-156925 (Ikaros unauthenticated Spring Boot Actuator):** sends
+  anonymous GETs only: `GET <base>/` to attribute Ikaros from its default home
+  page (`<title>Ikaros</title>` and `Ikaros default home page`), `GET
+  <base>/actuator` to require a 200 actuator index that advertises at least one
+  management-data endpoint (`env`, `configprops`, `logfile`, `heapdump`,
+  `threaddump`, `beans`, `loggers`, `sbom` or `metrics`), `GET
+  <base>/actuator/info` to corroborate the product
+  (`build.group == run.ikaros.server`) and read `build.version`, reporting
+  only a parsed release inside 0.11.0–1.2.6 (a 1.2.7+ release with an open
+  actuator is a replaced configuration, not this CVE; a missing or unparseable
+  release is not reported), and `GET
+  <base>/api/v1/users` to require a 401/403 on the protected API. At most three
+  candidate bases (the scanned path's directory and up to one parent
+  directory, tried deepest first, then the origin root), at most four GETs
+  per base, a 64 KiB cap on the landing and info bodies, 32 KiB on the index
+  and 16 KiB on the control, and one shared 15-second deadline; no redirect,
+  cookie, request body or state change; no environment property, logger, heap
+  or thread dump, log file, scheduler or credential is read, and only the
+  actuator link names and the build group/version are retained.
 - **CVE-2026-157914 (Lucee Admin.cfc missing authentication):** sends one
   anonymous `GET <base>/ostorlab-<random>.cfm` at the scanned path's directory
   (`/app/ostorlab-<random>.cfm` for a target scanned at `/app/`) so Lucee's own
@@ -645,6 +664,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-157251](agent/exploits/cve_2026_157251.py) | [Hamlib rigctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
 | [CVE-2026-157252](agent/exploits/cve_2026_157251.py) | [Hamlib rotctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
 | [CVE-2026-157253](agent/exploits/cve_2026_157251.py) | [Hamlib ampctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
+| [CVE-2026-156925](agent/exploits/cve_2026_156925.py) | [Ikaros unauthenticated Spring Boot Actuator endpoints](docs/cve-2026-156925.md) | Remote |
 | [CVE-2026-157031](agent/exploits/cve_2026_157031.py) | [Redis Commander missing authentication in SSO-only configuration](docs/cve-2026-157031.md) | Remote |
 | [CVE-2026-155815](agent/exploits/cve_2026_155815.py) | [mcp-python-interpreter unauthenticated MCP run_python_code exposure](docs/cve-2026-155815.md) | Remote |
 | [CVE-2026-156569](agent/exploits/cve_2026_156569.py) | [Webmin PAM conversation login whitespace-forged session](docs/cve-2026-156569.md) | Remote |
