@@ -157,8 +157,9 @@ Checks that need more than a metadata read stay within these constraints:
   confirmation deadlines, a 16 KiB banner cap and a 64 KiB state cap; nothing
   is retried, and the follow-up read is a single liveness probe.
 - **CVE-2026-157914 (Lucee Admin.cfc missing authentication):** sends one
-  anonymous `GET <base>/ostorlab-<random>.cfm` so Lucee's own missing-include
-  page prints `Lucee <release> Error`, and only an affected release
+  anonymous `GET <base>/ostorlab-<random>.cfm` at the scanned path's
+  directory (so a target scanned at `/app/` probes
+  `/app/ostorlab-<random>.cfm`), so Lucee's own missing-include page prints `Lucee <release> Error`, and only an affected release
   (before 5.4.4.22, or 6.0 before 6.0.1.1) is probed further. The confirmation
   is one anonymous `POST` to `<candidate>/lucee/Admin.cfc?method=invoke&type=web`
   carrying the read-only `getlocales` action (at most two candidate bases: the
@@ -168,8 +169,9 @@ Checks that need more than a metadata read stay within these constraints:
   not reported. It creates no scheduled task, writes no file, executes no code,
   reads no administrative data and retains only the release and the fact that
   the action was dispatched; the error-page body is capped at 64 KiB and the
-  WDDX read at 8 KiB, nothing is retried, and a deployment whose error page
-  does not print the release is not attributed.
+  WDDX response at 8 KiB, every request times out after 8 seconds, nothing is
+  retried, no redirect is followed, and a deployment whose error page does not
+  print the release is not attributed.
 - **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends at most
   two anonymous `GET <base>/` requests carrying the synthetic
   `Cookie: testing=1` header (one per candidate base) to attribute the
