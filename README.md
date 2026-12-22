@@ -175,6 +175,26 @@ Checks that need more than a metadata read stay within these constraints:
   cookie, request body or state change; no environment property, logger, heap
   or thread dump, log file, scheduler or credential is read, and only the
   actuator link names and the build group/version are retained.
+- **CVE-2026-157914 (Lucee Admin.cfc missing authentication):** sends one
+  anonymous `GET <base>/ostorlab-<random>.cfm` at the scanned path's directory
+  (`/app/ostorlab-<random>.cfm` for a target scanned at `/app/`) so Lucee's own
+  missing-include page prints `Lucee <release> Error`. Only a 5.x release below
+  5.4.4.22 or a 6.0 release below 6.0.1.1 is probed further; a 4.x, 6.1+ or
+  7.x banner stops at the release gate. The confirmation is at most four
+  anonymous POSTs, one per candidate base (ancestor directories of the scanned
+  path from deepest to shallowest, capped at three, then the origin root), to
+  `<candidate>/lucee/Admin.cfc?method=invoke&type=web`, carrying the read-only
+  `getlocales` action. A vulnerable server
+  dispatches the action before authentication and answers a 200 WDDX locale
+  struct; a backported server that keeps an affected release string but adds
+  the `connect` check answers an authentication error and is not reported. It
+  creates no scheduled task, writes no file, executes no code,
+  retains no administrative data — the locale list the `getlocales` response
+  returns is discarded — and keeps only the release and the fact that the action
+  was dispatched; the error-page body is capped at 64 KiB and the WDDX response
+  at 8 KiB, all requests share a 15-second deadline, nothing is retried, no
+  redirect is followed, and a deployment whose error page does not print the
+  release is not attributed.
 - **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends at most
   two anonymous `GET <base>/` requests carrying the synthetic
   `Cookie: testing=1` header (one per candidate base) to attribute the
@@ -640,6 +660,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-157914](agent/exploits/cve_2026_157914.py) | [Lucee Admin.cfc missing authentication](docs/cve-2026-157914.md) | Remote |
 | [CVE-2026-157251](agent/exploits/cve_2026_157251.py) | [Hamlib rigctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
 | [CVE-2026-157252](agent/exploits/cve_2026_157251.py) | [Hamlib rotctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
 | [CVE-2026-157253](agent/exploits/cve_2026_157251.py) | [Hamlib ampctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
