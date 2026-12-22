@@ -167,8 +167,9 @@ Checks that need more than a metadata read stay within these constraints:
   `<candidate>/lucee/Admin.cfc?method=invoke&type=web`, carrying the read-only
   `getlocales` action. A vulnerable server
   dispatches the action before authentication and answers a 200 WDDX locale
-  struct; a fixed or backported server answers an authentication error and is
-  not reported. It creates no scheduled task, writes no file, executes no code,
+  struct; a backported server that keeps an affected release string but adds
+  the `connect` check answers an authentication error and is not reported. It
+  creates no scheduled task, writes no file, executes no code,
   retains no administrative data — the locale list the `getlocales` response
   returns is discarded — and keeps only the release and the fact that the action
   was dispatched; the error-page body is capped at 64 KiB and the WDDX response
