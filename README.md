@@ -22,7 +22,7 @@ vulnerable dcm4che SCP's storage directory without deleting it
 (CVE-2026-156125); leaving the forged `sid` session that a confirmed Webmin PAM
 login creates open on the server until Webmin's session timeout, while both
 failed login attempts count toward Webmin's `blockhost_failures` counter
-(CVE-2026-156569); leaving the server-side MCP session that a stateful
+(CVE-2026-156569); leaving any server-side MCP session that a stateful
 `initialize` response allocates until the server expires it (CVE-2026-155815);
 or opening the short-lived relay client session that the `/api/version`
 response closes (CVE-2026-86036). It is also one of the
@@ -76,10 +76,12 @@ Checks that need more than a metadata read stay within these constraints:
   `list_python_environments`, `run_python_file`, `install_package` and
   `list_sessions`. It never sends `tools/call` or code, so it confirms the
   unauthenticated exposure of the execution primitive and does not execute
-  anything on the target. On a stateful deployment, the `initialize` response
-  allocates a server-side MCP session; the detector echoes the `Mcp-Session-Id`
-  on the single `tools/list` request only and leaves the session for the server
-  to expire. A different MCP server, a missing companion tool, an
+  anything on the target. On a stateful deployment, every `initialize` request
+  a server answers allocates a server-side MCP session — the fallback path can
+  send two, one to the scanned mount path and one to the origin. The detector
+  echoes the `Mcp-Session-Id` from the handshake that answered on the single
+  `tools/list` request only and leaves any allocated session for the server to
+  expire. A different MCP server, a missing companion tool, an
   authenticated proxy and a malformed response are not reported. All probe
   requests share a 20-second deadline, a 10-second per-request timeout and a
   64 KiB body cap; no redirect is followed and nothing is retried.
