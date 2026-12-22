@@ -40,16 +40,19 @@ Checks that need more than a metadata read stay within these constraints:
   `roles: [public, admin]` with `options.showSettings: true`) and exercises
   them only against the identity endpoint and a non-existent-resource lookup
   that cannot succeed; it never performs an administrative action.
-- **CVE-2026-147178 (WowRevenue coupon list):** sends anonymous GETs only —
-  `GET <home>/wp-json/` (bounded 2 MiB), `GET <site>/wp-content/plugins/revenue/readme.txt`
-  and one random missing file under the plugin directory that must answer
-  404/410 — then one `GET <home>/wp-json/revenue/v1/custom-coupons` (bounded
-  256 KiB). The REST index and the readme can live under different bases on a
-  "WordPress in its own directory" site, so attribution carries the home base
-  that served the index. Only the entry count and the first `id` are retained;
-  the coupon codes the route returns are discarded. No redirect is followed,
-  nothing is retried, each request has a 10-second timeout, and no coupon is
-  applied, modified or created.
+- **CVE-2026-147178 (WowRevenue coupon list):** sends at most five anonymous
+  GETs: `GET <scanned-path>/wp-json/` and, when that does not return a verified
+  index, `GET /wp-json/` (each bounded 2 MiB) to corroborate WordPress,
+  `GET <site>/wp-content/plugins/revenue/readme.txt` (capped at the generic
+  256 KiB metadata cap) plus one random missing file under the plugin directory
+  that must answer 404/410 — then one `GET <home>/wp-json/revenue/v1/custom-coupons`
+  (bounded 256 KiB). `<home>` is the base that served the index and `<site>` is
+  the WordPress core directory that serves `wp-content`; they differ on a
+  "WordPress in its own directory" site. Only the entry count and the first
+  `id` are retained; the coupon codes the route returns are discarded. No
+  redirect is followed, nothing is retried, the index, readme and missing-file
+  control each time out after 5 seconds and the coupon read after 10 seconds,
+  no shared deadline is enforced, and no coupon is applied, modified or created.
 - **CVE-2026-156554 (Daptin Olric listener):** sends two anonymous GETs — the
   landing `GET /` for attribution (the Daptin admin title plus the
   `github.com/daptin/daptin` project marker) and `GET /api/world?page[size]=1`
