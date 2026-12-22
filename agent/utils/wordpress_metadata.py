@@ -295,7 +295,8 @@ def _installation_bases(
     if target.scheme not in ("http", "https"):
         return None
     bases = [""]
-    candidate = _canonical_path(target.path.split("?", 1)[0].split("#", 1)[0])
+    raw_path = target.scanned_path or target.path
+    candidate = _canonical_path(raw_path.split("?", 1)[0].split("#", 1)[0])
     if candidate not in (None, ""):
         bases.insert(0, candidate)
     for base in bases:
