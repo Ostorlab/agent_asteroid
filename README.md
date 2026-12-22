@@ -11,7 +11,9 @@
 It checks internet-facing IP addresses, domains and links for the products and
 versions associated with those vulnerabilities, using non-destructive probes
 that do not change appliance configuration and change application data only
-through the bounded state each check documents: inserting the webhook row an
+through the bounded state each check documents, with one documented exception:
+the Hamlib check below is crash-capable. The documented state is inserting the
+webhook row an
 accepted delivery produces, tagged with the scanner's own probe name and
 spool_id (CVE-2026-73689); writing a single uniquely named file in the
 application's own file-manager root and requesting its deletion in the same
@@ -26,8 +28,8 @@ failed login attempts count toward Webmin's `blockhost_failures` counter
 `initialize` response allocates until the server expires it (CVE-2026-155815);
 or opening the short-lived relay client session that the `/api/version`
 response closes (CVE-2026-86036); or crashing a Hamlib control daemon with one
-oversized parser command (CVE-2026-157251/157252/157253), as disclosed below.
-It is also one of the
+oversized parser command (CVE-2026-157251/157252/157253), taking it offline
+until a supervisor or operator restarts it. It is also one of the
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
 
@@ -131,7 +133,8 @@ Checks that need more than a metadata read stay within these constraints:
   timeout with the daemon still answering, and any `RPRT` answer are not
   reported. At most two benign identity requests, one overflow token and one
   follow-up identity request, with 4 s connect/read timeouts, 10 s identity and
-  confirmation deadlines, a 16 KiB banner cap and a 64 KiB state cap.
+  confirmation deadlines, a 16 KiB banner cap and a 64 KiB state cap; nothing
+  is retried, and the follow-up read is a single liveness probe.
 - **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends at most
   two anonymous `GET <base>/` requests carrying the synthetic
   `Cookie: testing=1` header (one per candidate base) to attribute the
@@ -597,7 +600,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
-| [CVE-2026-157251](agent/exploits/cve_2026_157251.py) | [Hamlib control-daemon stack buffer overflows](docs/cve-2026-157251.md) | Remote |
+| [CVE-2026-157251](agent/exploits/cve_2026_157251.py) | [Hamlib rigctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
 | [CVE-2026-157252](agent/exploits/cve_2026_157251.py) | [Hamlib rotctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
 | [CVE-2026-157253](agent/exploits/cve_2026_157251.py) | [Hamlib ampctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
 | [CVE-2026-157031](agent/exploits/cve_2026_157031.py) | [Redis Commander missing authentication in SSO-only configuration](docs/cve-2026-157031.md) | Remote |
