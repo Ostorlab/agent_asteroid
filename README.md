@@ -40,6 +40,28 @@ Checks that need more than a metadata read stay within these constraints:
   `roles: [public, admin]` with `options.showSettings: true`) and exercises
   them only against the identity endpoint and a non-existent-resource lookup
   that cannot succeed; it never performs an administrative action.
+- **CVE-2026-147178 (WowRevenue coupon list):** sends at most seven anonymous
+  GETs: up to four `GET <prefix>/wp-json/` candidate reads (the scanned path's
+  deployment prefixes, deepest first, plus the origin root; deep paths keep
+  the full path and shallowest prefixes within the cap; each bounded 2 MiB),
+  which must answer a same-origin WordPress REST index carrying the `wp/v2`
+  namespace,
+  `GET <site>/wp-content/plugins/revenue/readme.txt` (capped at the generic
+  256 KiB metadata cap), which must open with a `WowRevenue` or
+  `WowRevenue - Product Bundles & Bulk Discounts` heading and a single
+  `Stable tag` below 2.3.0; one random missing file under the plugin directory
+  must answer 404/410 — then one
+  `GET <home>/wp-json/revenue/v1/custom-coupons` (bounded 256 KiB). The check
+  reports only when that route answers 2xx with a non-empty JSON array whose
+  entries each carry a positive numeric `id` and a non-empty `title` string
+  (the coupon code); one malformed entry rejects the whole array. `<home>` is
+  the base that served the index and `<site>` is the WordPress core directory
+  that serves `wp-content`; they differ on a "WordPress in its own directory"
+  site. Only the entry count and the first `id` are retained; the coupon codes
+  the route returns are discarded. No redirect is followed, nothing is retried,
+  the index, readme and missing-file control each time out after 5 seconds and
+  the coupon read after 10 seconds, no shared deadline is enforced (worst case
+  about 40 seconds), and no coupon is applied, modified or created.
 - **CVE-2026-156554 (Daptin Olric listener):** sends two anonymous GETs — the
   landing `GET /` for attribution (the Daptin admin title plus the
   `github.com/daptin/daptin` project marker) and `GET /api/world?page[size]=1`
@@ -367,15 +389,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 814 |
+| CVEs checked automatically during an `oxo` scan | 815 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **899** |
+| **Unique CVEs covered** | **900** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 22 December 2026._
 
-The yearly lists below contain 899 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 900 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -386,7 +408,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (814 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (815 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -547,7 +569,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **899 unique CVEs**, including 814 with remote checks and 85
+The table lists **900 unique CVEs**, including 815 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -555,7 +577,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 516 | 63 | 579 |
+| 2026 | 517 | 63 | 580 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -570,15 +592,16 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **814** | **85** | **899** |
+| **Total** | **815** | **85** | **900** |
 
-<details><summary><b>2026 — 579 CVEs</b></summary>
+<details><summary><b>2026 — 580 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-157031](agent/exploits/cve_2026_157031.py) | [Redis Commander missing authentication in SSO-only configuration](docs/cve-2026-157031.md) | Remote |
 | [CVE-2026-155815](agent/exploits/cve_2026_155815.py) | [mcp-python-interpreter unauthenticated MCP run_python_code exposure](docs/cve-2026-155815.md) | Remote |
 | [CVE-2026-156569](agent/exploits/cve_2026_156569.py) | [Webmin PAM conversation login whitespace-forged session](docs/cve-2026-156569.md) | Remote |
+| [CVE-2026-147178](agent/exploits/cve_2026_147178.py) | [WowRevenue unauthenticated next-order coupon code disclosure](docs/cve-2026-147178.md) | Remote |
 | [CVE-2026-156570](agent/exploits/cve_2026_156570.py) | [gpt4free unauthenticated MCP shell_execute tool exposure](docs/cve-2026-156570.md) | Remote |
 | [CVE-2026-156554](agent/exploits/cve_2026_156554.py) | [Daptin unauthenticated Olric cache listener exposure](docs/cve-2026-156554.md) | Remote |
 | [CVE-2026-156577](agent/exploits/cve_2026_156577.py) | [Alerta missing authorization exposes the admin API to unauthenticated callers](docs/cve-2026-156577.md) | Remote |

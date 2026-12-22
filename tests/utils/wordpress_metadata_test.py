@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import pytest
+import requests
+import requests_mock as req_mock
 
+from agent import definitions
 from agent.utils import wordpress_metadata
 
 
@@ -182,3 +185,100 @@ def testParseReadme_whenSectionHeadingsAllowed_keepsOneHeaderStableTag() -> None
         is None
     )
     assert wordpress_metadata.parse_readme(late, ("WP Event Aggregator",), True) is None
+
+
+def _index(origin: str, home: str, site: str) -> dict[str, object]:
+    return {
+        "name": "Example",
+        "url": site,
+        "home": home,
+        "namespaces": ["wp/v2"],
+        "routes": {
+            "/": {"_links": {"self": [{"href": home + "/wp-json/"}]}},
+            "/wp/v2": {"namespace": "wp/v2"},
+        },
+    }
+
+
+def testReadInstallationBase_whenScannedPathHasMultipleSegments_probesOrderedBases(
+    requests_mock: req_mock.mocker.Mocker,
+) -> None:
+    origin = "http://wp.example:8080"
+    requests_mock.get(req_mock.ANY, status_code=404, text="not found")
+    target = definitions.Target(
+        "http",
+        "wp.example",
+        8080,
+        path="/",
+        scanned_path="/blog/shop/product/",
+    )
+
+    result = wordpress_metadata.read_installation_base(requests.Session(), target)
+
+    assert result is None
+    assert [request.path for request in requests_mock.request_history] == [
+        "/blog/shop/product/wp-json/",
+        "/blog/shop/wp-json/",
+        "/blog/wp-json/",
+        "/wp-json/",
+    ]
+    assert all(
+        request.url.startswith(origin) for request in requests_mock.request_history
+    )
+
+
+def testReadInstallationBase_whenScannedPathExceedsBaseCap_keepsFullShallowAndRoot(
+    requests_mock: req_mock.mocker.Mocker,
+) -> None:
+    requests_mock.get(req_mock.ANY, status_code=404, text="not found")
+    target = definitions.Target(
+        "http",
+        "wp.example",
+        8080,
+        path="/",
+        scanned_path="/one/two/three/four/five/",
+    )
+
+    result = wordpress_metadata.read_installation_base(requests.Session(), target)
+
+    assert result is None
+    assert wordpress_metadata.MAX_INDEX_BASES == 4
+    assert [request.path for request in requests_mock.request_history] == [
+        "/one/two/three/four/five/wp-json/",
+        "/one/two/wp-json/",
+        "/one/wp-json/",
+        "/wp-json/",
+    ]
+
+
+def testReadAdvertisedReleaseDetails_whenHomeAndSiteDiffer_returnsBothBases(
+    requests_mock: req_mock.mocker.Mocker,
+) -> None:
+    origin = "http://wp.example:8080"
+    target = definitions.Target(
+        "http", "wp.example", 8080, path="/", scanned_path="/blog"
+    )
+    requests_mock.get(
+        origin + "/blog/wp-json/",
+        json=_index(origin, origin + "/blog", origin + "/blog/wp"),
+    )
+    requests_mock.get(
+        origin + "/blog/wp/wp-content/plugins/canto/readme.txt",
+        content=b"=== Canto ===\nStable tag: 3.0.4\n",
+    )
+    requests_mock.get(
+        req_mock.ANY,
+        additional_matcher=lambda request: "/asteroid-" in request.url,
+        status_code=404,
+        text="not found",
+    )
+
+    result = wordpress_metadata.read_advertised_release_details(
+        requests.Session(), target, "/wp-content/plugins/canto/readme.txt", ("Canto",)
+    )
+
+    assert result == (
+        "3.0.4",
+        "/blog/wp/wp-content/plugins/canto/readme.txt",
+        "/blog",
+    )
