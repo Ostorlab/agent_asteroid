@@ -25,6 +25,9 @@ _VERSION = re.compile(
 _DOCUMENT_HTML = re.compile(
     r"<\s*(?:!doctype|/?(?:html|head|body)(?:\s|>))", re.IGNORECASE
 )
+# A WooCommerce REST index can exceed the generic 256 KiB metadata cap (a live
+# store measured 1.3 MB), which silently disabled every readme-family check.
+MAX_INDEX_BYTES = 2 * 1024 * 1024
 
 # Standard readme fields plus plugin/WooCommerce/BuddyPress fields observed in
 # the verified vendor readmes. Any prose, heading or unknown field ends the
@@ -283,7 +286,7 @@ def read_installation_base(
     session: requests.Session,
     target: definitions.Target,
     *,
-    max_index_bytes: int = defensive_metadata.MAX_RESPONSE_BYTES,
+    max_index_bytes: int = MAX_INDEX_BYTES,
 ) -> str | None:
     """Bind a real REST index to its home and same-origin WordPress core directory."""
     if target.scheme not in ("http", "https"):
@@ -330,7 +333,7 @@ def read_advertised_release(
     headings: tuple[str, ...],
     allow_section_headings: bool = False,
     *,
-    max_index_bytes: int = defensive_metadata.MAX_RESPONSE_BYTES,
+    max_index_bytes: int = MAX_INDEX_BYTES,
 ) -> tuple[str, str] | None:
     """Read only the selected static readme after independently corroborating WordPress."""
     base = read_installation_base(session, target, max_index_bytes=max_index_bytes)
@@ -355,7 +358,7 @@ def read_advertised_theme_release(
     style_path: str,
     theme_names: tuple[str, ...],
     *,
-    max_index_bytes: int = defensive_metadata.MAX_RESPONSE_BYTES,
+    max_index_bytes: int = MAX_INDEX_BYTES,
 ) -> tuple[str, str] | None:
     """Read only the selected theme style.css after corroborating WordPress."""
     base = read_installation_base(session, target, max_index_bytes=max_index_bytes)
