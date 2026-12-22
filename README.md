@@ -71,13 +71,15 @@ Checks that need more than a metadata read stay within these constraints:
   15-second deadline; no redirect, credential, cookie or state change; only the listing's
   integer `total` is retained and account records are never read into the
   finding, logged or reported.
-- **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends one
-  anonymous `GET <base>/` to attribute the `MiniServ` login page, then up to
-  four form POSTs to `<base>/pam_login.cgi`: a control login for the synthetic
+- **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends at most
+  two anonymous `GET <base>/` requests (one per candidate base) to attribute
+  the `MiniServ` login page, then up to four form POSTs to
+  `<base>/pam_login.cgi`: a control login for the synthetic
   nonexistent name `ostorlabprobe` with a wrong password, then the same flow
   with the whitespace-extended answer `ostorlabprobe 1 0 0`. It reports only
   when the control does not create a session and the whitespace-extended
-  wrong-password login returns `302` with a new `sid` cookie. It never uses a
+  wrong-password login returns a same-origin `302` with a `Location` for the
+  deployment root and a new `sid` cookie. It never uses a
   real account name, follows the forged session, reads an administration page,
   runs a command or changes configuration. On a positive it leaves the forged
   `sid` session open on the server (it is never followed or logged out), and
