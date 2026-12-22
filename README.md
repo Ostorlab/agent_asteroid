@@ -25,7 +25,9 @@ failed login attempts count toward Webmin's `blockhost_failures` counter
 (CVE-2026-156569); leaving any server-side MCP session that a stateful
 `initialize` response allocates until the server expires it (CVE-2026-155815);
 or opening the short-lived relay client session that the `/api/version`
-response closes (CVE-2026-86036). It is also one of the
+response closes (CVE-2026-86036); or crashing a Hamlib control daemon with one
+oversized parser command (CVE-2026-157251/157252/157253), as disclosed below.
+It is also one of the
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
 
@@ -111,6 +113,25 @@ Checks that need more than a metadata read stay within these constraints:
   redirect, credential, cookie or state change; only the number of connections
   is retained and connection hosts, labels and credentials are never read into
   the finding, logged or reported.
+- **CVE-2026-157251 / CVE-2026-157252 / CVE-2026-157253 (Hamlib control-daemon
+  stack overflows):** sends the Hamlib text protocol only. It first sends
+  `\hamlib_version` and accepts only the exact `rigctl(d), Hamlib <release>`
+  banner; if that does not match it sends `+\dump_state` and accepts only the
+  rotctld or ampctld protocol/model identity. For rigctld it sends the
+  confirming request only when the advertised release is below 4.7.0; rotctld
+  and ampctld do not expose a release, so the attributed daemon is probed
+  directly. The confirming request is **one 4 KiB whitespace-free parser
+  token**; an affected daemon returns no application data and refuses the
+  follow-up connection, while a fixed or backported daemon answers `RPRT ...`
+  and stays reachable. This probe is **crash-capable**: a positive takes the
+  affected rigctld/rotctld/ampctld (and the radio, rotator or amplifier control
+  it serves) down until a supervisor or operator restarts it. It executes no
+  code, reads no application data, sends no credential and changes no
+  configuration. A connection that closes while the daemon still answers, a
+  timeout with the daemon still answering, and any `RPRT` answer are not
+  reported. At most two benign identity requests, one overflow token and one
+  follow-up identity request, with 4 s connect/read timeouts, 10 s identity and
+  confirmation deadlines, a 16 KiB banner cap and a 64 KiB state cap.
 - **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends at most
   two anonymous `GET <base>/` requests carrying the synthetic
   `Cookie: testing=1` header (one per candidate base) to attribute the
@@ -367,15 +388,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 814 |
+| CVEs checked automatically during an `oxo` scan | 817 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **899** |
+| **Unique CVEs covered** | **902** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 22 December 2026._
 
-The yearly lists below contain 899 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 902 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -386,7 +407,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (814 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (817 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -547,7 +568,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **899 unique CVEs**, including 814 with remote checks and 85
+The table lists **902 unique CVEs**, including 817 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -555,7 +576,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 516 | 63 | 579 |
+| 2026 | 519 | 63 | 582 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -570,12 +591,15 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **814** | **85** | **899** |
+| **Total** | **817** | **85** | **902** |
 
-<details><summary><b>2026 — 579 CVEs</b></summary>
+<details><summary><b>2026 — 582 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-157251](agent/exploits/cve_2026_157251.py) | [Hamlib control-daemon stack buffer overflows](docs/cve-2026-157251.md) | Remote |
+| [CVE-2026-157252](agent/exploits/cve_2026_157251.py) | [Hamlib rotctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
+| [CVE-2026-157253](agent/exploits/cve_2026_157251.py) | [Hamlib ampctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
 | [CVE-2026-157031](agent/exploits/cve_2026_157031.py) | [Redis Commander missing authentication in SSO-only configuration](docs/cve-2026-157031.md) | Remote |
 | [CVE-2026-155815](agent/exploits/cve_2026_155815.py) | [mcp-python-interpreter unauthenticated MCP run_python_code exposure](docs/cve-2026-155815.md) | Remote |
 | [CVE-2026-156569](agent/exploits/cve_2026_156569.py) | [Webmin PAM conversation login whitespace-forged session](docs/cve-2026-156569.md) | Remote |
