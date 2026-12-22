@@ -86,6 +86,18 @@ Checks that need more than a metadata read stay within these constraints:
   15-second deadline; no redirect, credential, cookie or state change; only the listing's
   integer `total` is retained and account records are never read into the
   finding, logged or reported.
+- **CVE-2026-157031 (Redis Commander SSO-only missing authentication):** sends
+  anonymous GETs only: `GET <base>/api/v3/openapi.json` to attribute the product
+  (its `info.title` must be exactly `Redis Commander API`), `GET
+  <base>/api/v3/auth/status` to require `ssoEnabled=true` with
+  `signInRequired=false` and `authenticated=false`, then one anonymous `GET
+  <base>/api/v3/connections` to confirm the connection-list JSON array. At most
+  three candidate bases (ancestor directories of the scanned path, shallowest
+  first, and the origin root), three GETs per base, a 256 KiB cap for the OpenAPI document and
+  64 KiB for the status and connection bodies, and one shared 15-second deadline;
+  no redirect, credential, cookie or state change; only the number of
+  connections is retained and connection hosts, labels and credentials are never
+  read into the finding, logged or reported.
 - **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends at most
   two anonymous `GET <base>/` requests carrying the synthetic
   `Cookie: testing=1` header (one per candidate base) to attribute the
@@ -342,15 +354,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 813 |
+| CVEs checked automatically during an `oxo` scan | 814 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **898** |
+| **Unique CVEs covered** | **899** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 22 December 2026._
 
-The yearly lists below contain 898 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 899 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -361,7 +373,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (813 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (814 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -522,7 +534,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **898 unique CVEs**, including 813 with remote checks and 85
+The table lists **899 unique CVEs**, including 814 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -530,7 +542,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 515 | 63 | 578 |
+| 2026 | 516 | 63 | 579 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -545,12 +557,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **813** | **85** | **898** |
+| **Total** | **814** | **85** | **899** |
 
-<details><summary><b>2026 — 578 CVEs</b></summary>
+<details><summary><b>2026 — 579 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-157031](agent/exploits/cve_2026_157031.py) | [Redis Commander missing authentication in SSO-only configuration](docs/cve-2026-157031.md) | Remote |
 | [CVE-2026-155815](agent/exploits/cve_2026_155815.py) | [mcp-python-interpreter unauthenticated MCP run_python_code exposure](docs/cve-2026-155815.md) | Remote |
 | [CVE-2026-156569](agent/exploits/cve_2026_156569.py) | [Webmin PAM conversation login whitespace-forged session](docs/cve-2026-156569.md) | Remote |
 | [CVE-2026-156570](agent/exploits/cve_2026_156570.py) | [gpt4free unauthenticated MCP shell_execute tool exposure](docs/cve-2026-156570.md) | Remote |
