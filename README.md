@@ -159,8 +159,9 @@ Checks that need more than a metadata read stay within these constraints:
 - **CVE-2026-157914 (Lucee Admin.cfc missing authentication):** sends one
   anonymous `GET <base>/ostorlab-<random>.cfm` at the scanned path's directory
   (`/app/ostorlab-<random>.cfm` for a target scanned at `/app/`) so Lucee's own
-  missing-include page prints `Lucee <release> Error`. Only an affected release
-  (before 5.4.4.22, or 6.0 before 6.0.1.1) is probed further. The confirmation
+  missing-include page prints `Lucee <release> Error`. Only a 5.x release below
+  5.4.4.22 or a 6.0 release below 6.0.1.1 is probed further; a 4.x, 6.1+ or
+  7.x banner stops at the release gate. The confirmation
   is one anonymous `POST` to `<candidate>/lucee/Admin.cfc?method=invoke&type=web`
   carrying the read-only `getlocales` action (at most two candidate bases: the
   scanned path's directory then the origin root). A vulnerable server
