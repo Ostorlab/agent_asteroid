@@ -25,6 +25,8 @@ _VERSION = re.compile(
 _DOCUMENT_HTML = re.compile(
     r"<\s*(?:!doctype|/?(?:html|head|body)(?:\s|>))", re.IGNORECASE
 )
+# Bound candidate deployment prefixes probed for the WordPress REST index.
+MAX_INDEX_BASES = 4
 
 # Standard readme fields plus plugin/WooCommerce/BuddyPress fields observed in
 # the verified vendor readmes. Any prose, heading or unknown field ends the
@@ -294,12 +296,19 @@ def _installation_bases(
     """
     if target.scheme not in ("http", "https"):
         return None
-    bases = [""]
+    bases: list[str] = []
     raw_path = target.scanned_path or target.path
-    candidate = _canonical_path(raw_path.split("?", 1)[0].split("#", 1)[0])
-    if candidate not in (None, ""):
-        bases.insert(0, candidate)
-    for base in bases:
+    canonical = _canonical_path(raw_path.split("?", 1)[0].split("#", 1)[0])
+    prefix = canonical
+    while prefix:
+        if prefix not in bases:
+            bases.append(prefix)
+        if len(bases) >= MAX_INDEX_BASES - 1:
+            break
+        prefix = prefix.rsplit("/", 1)[0]
+    if "" not in bases:
+        bases.append("")
+    for base in bases[:MAX_INDEX_BASES]:
         record = defensive_metadata.read_json(
             session,
             target,
