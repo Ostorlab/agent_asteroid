@@ -81,10 +81,11 @@ Checks that need more than a metadata read stay within these constraints:
   real account name, follows the forged session, reads an administration page,
   runs a command or changes configuration. On a positive it leaves the forged
   `sid` session open on the server (it is never followed or logged out), and
-  both failed login attempts count toward Webmin's `blockhost_failures`
-  lockout counter, so repeated scans can temporarily trip Webmin's host block
-  list. One login read plus at most four form POSTs, a 20-second shared
-  deadline, 10 seconds per request and 64 KiB per body; no redirect or retry.
+  the up-to-four failed PAM attempts count toward Webmin's
+  `blockhost_failures` lockout counter, so repeated scans can temporarily trip
+  Webmin's host block list. At most two attribution GETs plus four form POSTs,
+  a 20-second shared deadline, 10 seconds per request and 64 KiB per body; no
+  redirect or retry.
 - **CVE-2026-156189 (ComfyUI-Manager sharing-credential routes):** sends
   anonymous GETs only: `GET /manager/version`, then `GET
   /v2/manager/version` when the legacy path does not return a release document
