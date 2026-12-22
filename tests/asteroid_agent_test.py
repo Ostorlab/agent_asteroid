@@ -124,6 +124,7 @@ from agent.exploits import cve_2025_22457
         ("CVE-2026-155660", "CVE2026155660Exploit"),
         ("CVE-2026-155920", "CVE2026155920Exploit"),
         ("CVE-2026-155382", "CVE2026155382Exploit"),
+        ("CVE-2026-156569", "CVE2026156569Exploit"),
     ],
 )
 def testAgent_whenWebMetadataCveSelected_loadsItsRegisteredDetector(
@@ -1528,3 +1529,27 @@ def testAgent_whenDaptinCveRequested_loadsTheDetector() -> None:
 
     assert len(agent.exploits) == 1
     assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-156554"]
+
+
+def testAgent_whenMcpPythonInterpreterCveRequested_loadsTheDetector() -> None:
+    """The mcp-python-interpreter exposure detector survives custom_cve_list."""
+    with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
+        definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
+    settings = runtime_definitions.AgentSettings(
+        key="agent/ostorlab/asteroid",
+        bus_url="NA",
+        bus_exchange_topic="NA",
+        args=[
+            utils_definitions.Arg(
+                name="custom_cve_list",
+                type="array",
+                value=json.dumps(["CVE-2026-155815"]).encode(),
+            )
+        ],
+        healthcheck_port=0,
+        redis_url="redis://guest:guest@localhost:6379",
+    )
+    agent = asteroid_module.AsteroidAgent(definition, settings)
+
+    assert len(agent.exploits) == 1
+    assert agent.exploits[0].metadata.cve_ids == ["CVE-2026-155815"]
