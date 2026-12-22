@@ -17,7 +17,10 @@ spool_id (CVE-2026-73689); writing a single uniquely named file in the
 application's own file-manager root and requesting its deletion in the same
 run (CVE-2026-32855); leaving the authenticated session and successful
 `login_attempts` row that a confirmed spoofed Snipe-IT login creates
-(CVE-2026-156125); or opening the short-lived relay client session that the
+(CVE-2026-156125); leaving the forged `sid` session that a confirmed Webmin PAM
+login creates open on the server until Webmin's session timeout, while both
+failed login attempts count toward Webmin's `blockhost_failures` counter
+(CVE-2026-156569); or opening the short-lived relay client session that the
 `/api/version` response closes (CVE-2026-86036). It is also one of the
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
@@ -83,6 +86,24 @@ Checks that need more than a metadata read stay within these constraints:
   15-second deadline; no redirect, credential, cookie or state change; only the listing's
   integer `total` is retained and account records are never read into the
   finding, logged or reported.
+- **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends at most
+  two anonymous `GET <base>/` requests carrying the synthetic
+  `Cookie: testing=1` header (one per candidate base) to attribute the
+  `MiniServ` login page, then up to four form POSTs to
+  `<base>/pam_login.cgi`: a control login for the synthetic
+  nonexistent name `ostorlabprobe` with a wrong password, then the same flow
+  with the whitespace-extended answer `ostorlabprobe 1 0 0`. It reports only
+  when the control does not create a session and the whitespace-extended
+  wrong-password login returns a same-origin `302` with a `Location` for the
+  deployment root and a new `sid` cookie. It never uses a real account name,
+  never follows the forged session, never reads an administration page, never
+  runs a command and never changes configuration. On a positive it leaves the
+  forged `sid` session open on the server (it is never followed or logged
+  out), and both failed login attempts (the control and the injected wrong
+  password) count toward Webmin's `blockhost_failures` lockout counter, so
+  repeated scans can temporarily trip Webmin's host block list. All requests
+  share a 20-second deadline, a 10-second per-request timeout and a 64 KiB body
+  cap; no redirect is followed and nothing is retried.
 - **CVE-2026-156189 (ComfyUI-Manager sharing-credential routes):** sends
   anonymous GETs only: `GET /manager/version`, then `GET
   /v2/manager/version` when the legacy path does not return a release document
@@ -321,15 +342,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 812 |
+| CVEs checked automatically during an `oxo` scan | 813 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **897** |
+| **Unique CVEs covered** | **898** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 22 December 2026._
 
-The yearly lists below contain 897 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 898 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -340,7 +361,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (812 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (813 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -501,7 +522,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **897 unique CVEs**, including 812 with remote checks and 85
+The table lists **898 unique CVEs**, including 813 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -509,7 +530,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 514 | 63 | 577 |
+| 2026 | 515 | 63 | 578 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -524,13 +545,14 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **812** | **85** | **897** |
+| **Total** | **813** | **85** | **898** |
 
-<details><summary><b>2026 — 577 CVEs</b></summary>
+<details><summary><b>2026 — 578 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-155815](agent/exploits/cve_2026_155815.py) | [mcp-python-interpreter unauthenticated MCP run_python_code exposure](docs/cve-2026-155815.md) | Remote |
+| [CVE-2026-156569](agent/exploits/cve_2026_156569.py) | [Webmin PAM conversation login whitespace-forged session](docs/cve-2026-156569.md) | Remote |
 | [CVE-2026-156570](agent/exploits/cve_2026_156570.py) | [gpt4free unauthenticated MCP shell_execute tool exposure](docs/cve-2026-156570.md) | Remote |
 | [CVE-2026-156554](agent/exploits/cve_2026_156554.py) | [Daptin unauthenticated Olric cache listener exposure](docs/cve-2026-156554.md) | Remote |
 | [CVE-2026-156577](agent/exploits/cve_2026_156577.py) | [Alerta missing authorization exposes the admin API to unauthenticated callers](docs/cve-2026-156577.md) | Remote |
