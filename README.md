@@ -36,11 +36,15 @@ Checks that need more than a metadata read stay within these constraints:
   `roles: [public, admin]` with `options.showSettings: true`) and exercises
   them only against the identity endpoint and a non-existent-resource lookup
   that cannot succeed; it never performs an administrative action.
-- **CVE-2026-147178 (WowRevenue coupon list):** after corroborating WordPress
-  and an affected readme, sends one anonymous GET to the plugin's
-  coupon-list REST route and keeps only the entry count and the first id;
-  the coupon codes returned by the route are discarded, and no coupon is
-  applied, modified or created.
+- **CVE-2026-147178 (WowRevenue coupon list):** sends anonymous GETs only —
+  `GET <home>/wp-json/` (bounded 2 MiB), `GET <site>/wp-content/plugins/revenue/readme.txt`
+  and one random missing file under the plugin directory that must answer
+  404/410 — then one `GET <home>/wp-json/revenue/v1/custom-coupons` (bounded
+  256 KiB). The REST index and the readme can live under different bases on a
+  "WordPress in its own directory" site, so attribution carries the home base
+  that served the index. Only the entry count and the first `id` are retained;
+  the coupon codes the route returns are discarded. No redirect is followed,
+  nothing is retried and no coupon is applied, modified or created.
 - **CVE-2026-156554 (Daptin Olric listener):** sends two anonymous GETs — the
   landing `GET /` for attribution (the Daptin admin title plus the
   `github.com/daptin/daptin` project marker) and `GET /api/world?page[size]=1`

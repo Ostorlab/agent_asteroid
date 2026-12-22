@@ -279,13 +279,19 @@ def _index_base(
     return _same_origin_path(record.get("url"), target)
 
 
-def read_installation_base(
+def _installation_bases(
     session: requests.Session,
     target: definitions.Target,
     *,
     max_index_bytes: int = defensive_metadata.MAX_RESPONSE_BYTES,
-) -> str | None:
-    """Bind a real REST index to its home and same-origin WordPress core directory."""
+) -> tuple[str, str] | None:
+    """Return ``(home_base, site_base)`` for a verified WordPress REST index.
+
+    ``home_base`` is the path that served ``/wp-json/`` (``get_home_url()``) and
+    is where the REST routes live. ``site_base`` is the WordPress core
+    directory (``siteurl``, where ``wp-content`` lives); the two differ on a
+    "WordPress in its own directory" deployment.
+    """
     if target.scheme not in ("http", "https"):
         return None
     bases = [""]
@@ -302,8 +308,19 @@ def read_installation_base(
         if record is not None:
             site_base = _index_base(record, target, base)
             if site_base is not None:
-                return site_base
+                return base, site_base
     return None
+
+
+def read_installation_base(
+    session: requests.Session,
+    target: definitions.Target,
+    *,
+    max_index_bytes: int = defensive_metadata.MAX_RESPONSE_BYTES,
+) -> str | None:
+    """Bind a real REST index to its home and same-origin WordPress core directory."""
+    bases = _installation_bases(session, target, max_index_bytes=max_index_bytes)
+    return None if bases is None else bases[1]
 
 
 def _missing_static_path(
@@ -333,10 +350,40 @@ def read_advertised_release(
     max_index_bytes: int = defensive_metadata.MAX_RESPONSE_BYTES,
 ) -> tuple[str, str] | None:
     """Read only the selected static readme after independently corroborating WordPress."""
-    base = read_installation_base(session, target, max_index_bytes=max_index_bytes)
-    if base is None:
+    details = read_advertised_release_details(
+        session,
+        target,
+        readme_path,
+        headings,
+        allow_section_headings,
+        max_index_bytes=max_index_bytes,
+    )
+    if details is None:
         return None
-    path = base + readme_path
+    release, path, _ = details
+    return release, path
+
+
+def read_advertised_release_details(
+    session: requests.Session,
+    target: definitions.Target,
+    readme_path: str,
+    headings: tuple[str, ...],
+    allow_section_headings: bool = False,
+    *,
+    max_index_bytes: int = defensive_metadata.MAX_RESPONSE_BYTES,
+) -> tuple[str, str, str] | None:
+    """Read one readme and also return the home base that served the REST index.
+
+    The third element is the base for REST routes (``get_home_url()``); the
+    second is the readme path under the WordPress core directory, which can be a
+    different, deeper directory on a "WordPress in its own directory" site.
+    """
+    bases = _installation_bases(session, target, max_index_bytes=max_index_bytes)
+    if bases is None:
+        return None
+    home_base, site_base = bases
+    path = site_base + readme_path
     content = defensive_metadata.read_bytes(session, target, path)
     if content is None:
         return None
@@ -346,7 +393,7 @@ def read_advertised_release(
         or _missing_static_path(session, target, path.rsplit("/", 1)[0]) is False
     ):
         return None
-    return release, path
+    return release, path, home_base
 
 
 def read_advertised_theme_release(
