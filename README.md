@@ -156,6 +156,20 @@ Checks that need more than a metadata read stay within these constraints:
   follow-up identity request, with 4 s connect/read timeouts, 10 s identity and
   confirmation deadlines, a 16 KiB banner cap and a 64 KiB state cap; nothing
   is retried, and the follow-up read is a single liveness probe.
+- **CVE-2026-157914 (Lucee Admin.cfc missing authentication):** sends one
+  anonymous `GET <base>/ostorlab-<random>.cfm` so Lucee's own missing-include
+  page prints `Lucee <release> Error`, and only an affected release
+  (before 5.4.4.22, or 6.0 before 6.0.1.1) is probed further. The confirmation
+  is one anonymous `POST` to `<candidate>/lucee/Admin.cfc?method=invoke&type=web`
+  carrying the read-only `getlocales` action (at most two candidate bases: the
+  scanned path's directory then the origin root). A vulnerable server
+  dispatches the action before authentication and answers a 200 WDDX locale
+  struct; a fixed or backported server answers an authentication error and is
+  not reported. It creates no scheduled task, writes no file, executes no code,
+  reads no administrative data and retains only the release and the fact that
+  the action was dispatched; the error-page body is capped at 64 KiB and the
+  WDDX read at 8 KiB, nothing is retried, and a deployment whose error page
+  does not print the release is not attributed.
 - **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends at most
   two anonymous `GET <base>/` requests carrying the synthetic
   `Cookie: testing=1` header (one per candidate base) to attribute the
@@ -412,15 +426,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 818 |
+| CVEs checked automatically during an `oxo` scan | 819 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **903** |
+| **Unique CVEs covered** | **904** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 22 December 2026._
 
-The yearly lists below contain 903 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 904 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -600,7 +614,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 520 | 63 | 583 |
+| 2026 | 521 | 63 | 584 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -615,12 +629,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **818** | **85** | **903** |
+| **Total** | **819** | **85** | **904** |
 
-<details><summary><b>2026 — 583 CVEs</b></summary>
+<details><summary><b>2026 — 584 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-157914](agent/exploits/cve_2026_157914.py) | [Lucee Admin.cfc missing authentication](docs/cve-2026-157914.md) | Remote |
 | [CVE-2026-157251](agent/exploits/cve_2026_157251.py) | [Hamlib rigctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
 | [CVE-2026-157252](agent/exploits/cve_2026_157251.py) | [Hamlib rotctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
 | [CVE-2026-157253](agent/exploits/cve_2026_157251.py) | [Hamlib ampctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
