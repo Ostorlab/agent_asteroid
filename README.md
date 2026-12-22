@@ -92,8 +92,8 @@ Checks that need more than a metadata read stay within these constraints:
   <base>/api/v3/auth/status` to require `ssoEnabled=true` with
   `signInRequired=false` and `authenticated=false`, then one anonymous `GET
   <base>/api/v3/connections` to confirm the connection-list JSON array. At most
-  three candidate bases (the scanned mount prefix, its parent directory and the
-  origin root), three GETs per base, a 256 KiB cap for the OpenAPI document and
+  three candidate bases (ancestor directories of the scanned path, shallowest
+  first, and the origin root), three GETs per base, a 256 KiB cap for the OpenAPI document and
   64 KiB for the status and connection bodies, and one shared 15-second deadline;
   no redirect, credential, cookie or state change; only the number of
   connections is retained and connection hosts, labels and credentials are never
