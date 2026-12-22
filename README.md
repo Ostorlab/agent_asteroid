@@ -162,10 +162,12 @@ Checks that need more than a metadata read stay within these constraints:
   <base>/actuator` to require a 200 actuator index that advertises at least one
   management-data endpoint (`env`, `configprops`, `logfile`, `heapdump` or
   `threaddump`), `GET <base>/actuator/info` to corroborate the product
-  (`build.group == run.ikaros.server`) and read the release, and `GET
+  (`build.group == run.ikaros.server`) and read `build.version`, reporting
+  only an observed release inside 0.11.0–1.2.6 (a 1.2.7+ release with an open
+  actuator is a replaced configuration, not this CVE), and `GET
   <base>/api/v1/users` to require a 401/403 on the protected API. At most three
-  candidate bases (the scanned path's directory and up to two of its parent
-  directories, tried deepest first, then the origin root), at most four GETs
+  candidate bases (the scanned path's directory and up to one parent
+  directory, tried deepest first, then the origin root), at most four GETs
   per base, a 64 KiB cap on the landing and info bodies, 32 KiB on the index
   and 16 KiB on the control, and one shared 15-second deadline; no redirect,
   credential, cookie or state change; no environment property, logger, heap or
@@ -427,15 +429,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 818 |
+| CVEs checked automatically during an `oxo` scan | 819 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **903** |
+| **Unique CVEs covered** | **904** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 22 December 2026._
 
-The yearly lists below contain 903 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 904 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -615,7 +617,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 520 | 63 | 583 |
+| 2026 | 521 | 63 | 584 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -630,7 +632,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **818** | **85** | **903** |
+| **Total** | **819** | **85** | **904** |
 
 <details><summary><b>2026 — 583 CVEs</b></summary>
 
