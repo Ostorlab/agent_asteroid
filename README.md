@@ -160,8 +160,8 @@ Checks that need more than a metadata read stay within these constraints:
   anonymous GETs only: `GET <base>/` to attribute Ikaros from its default home
   page (`<title>Ikaros</title>` and `Ikaros default home page`), `GET
   <base>/actuator` to require a 200 actuator index that advertises at least one
-  management-data endpoint (`env`, `configprops`, `logfile`, `heapdump` or
-  `threaddump`), `GET <base>/actuator/info` to corroborate the product
+  management-data endpoint (`env`, `configprops`, `logfile`, `heapdump`,
+  `threaddump`, `beans` or `loggers`), `GET <base>/actuator/info` to corroborate the product
   (`build.group == run.ikaros.server`) and read `build.version`, reporting
   only a parsed release inside 0.11.0–1.2.6 (a 1.2.7+ release with an open
   actuator is a replaced configuration, not this CVE; a missing or unparseable
