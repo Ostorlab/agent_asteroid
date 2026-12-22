@@ -51,7 +51,10 @@ Checks that need more than a metadata read stay within these constraints:
   `WowRevenue - Product Bundles & Bulk Discounts` heading and a single
   `Stable tag` below 2.3.0; one random missing file under the plugin directory
   must answer 404/410 — then one
-  `GET <home>/wp-json/revenue/v1/custom-coupons` (bounded 256 KiB). `<home>` is
+  `GET <home>/wp-json/revenue/v1/custom-coupons` (bounded 256 KiB). The check
+  reports only when that route answers 2xx with a non-empty JSON array whose
+  entries each carry a positive numeric `id` and a non-empty `title` string
+  (the coupon code); one malformed entry rejects the whole array. `<home>` is
   the base that served the index and `<site>` is the WordPress core directory
   that serves `wp-content`; they differ on a "WordPress in its own directory"
   site. Only the entry count and the first `id` are retained; the coupon codes

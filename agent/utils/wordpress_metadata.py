@@ -330,7 +330,14 @@ def read_installation_base(
     *,
     max_index_bytes: int = defensive_metadata.MAX_RESPONSE_BYTES,
 ) -> str | None:
-    """Bind a real REST index to its home and same-origin WordPress core directory."""
+    """Return only the WordPress core directory (site_base, i.e. siteurl).
+
+    The returned base is the verified REST index's same-origin ``siteurl``,
+    where ``wp-content`` lives. Callers that need the base serving ``/wp-json/``
+    (``home_base``, the REST route root) must use
+    ``read_advertised_release_details()`` instead; the two differ on a
+    "WordPress in its own directory" site.
+    """
     bases = _installation_bases(session, target, max_index_bytes=max_index_bytes)
     return None if bases is None else bases[1]
 
