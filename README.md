@@ -15,7 +15,9 @@ through the bounded state each check documents: inserting the webhook row an
 accepted delivery produces, tagged with the scanner's own probe name and
 spool_id (CVE-2026-73689); writing a single uniquely named file in the
 application's own file-manager root and requesting its deletion in the same
-run (CVE-2026-32855); leaving the authenticated session and successful
+run (CVE-2026-32855); leaving one `ostorlab-probe-<random>` file next to a
+vulnerable dcm4che SCP's storage directory without deleting it
+(CVE-2026-144471); leaving the authenticated session and successful
 `login_attempts` row that a confirmed spoofed Snipe-IT login creates
 (CVE-2026-156125); leaving the forged `sid` session that a confirmed Webmin PAM
 login creates open on the server until Webmin's session timeout, while both
