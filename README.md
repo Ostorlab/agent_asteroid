@@ -173,7 +173,7 @@ Checks that need more than a metadata read stay within these constraints:
   retains no administrative data — the locale list the `getlocales` response
   returns is discarded — and keeps only the release and the fact that the action
   was dispatched; the error-page body is capped at 64 KiB and the WDDX response
-  at 8 KiB, every request times out after 8 seconds, nothing is retried, no
+  at 8 KiB, all requests share a 15-second deadline, nothing is retried, no
   redirect is followed, and a deployment whose error page does not print the
   release is not attributed.
 - **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends at most
