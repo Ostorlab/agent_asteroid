@@ -102,7 +102,7 @@ Checks that need more than a metadata read stay within these constraints:
   `signInRequired=false` and `authenticated=false`, then one anonymous `GET
   <base>/api/v3/connections` to confirm the connection-list JSON array (a
   truncated prefix with complete objects still confirms). At most
-  three candidate bases (ancestor directories of the scanned path, deepest
+  four candidate bases (ancestor directories of the scanned path, tried deepest
   first, walking up toward the origin root), three GETs per base, a 256 KiB cap
   for the OpenAPI and connection-list bodies and 64 KiB for the status body,
   and one shared 15-second deadline; no redirect, credential, cookie or state
