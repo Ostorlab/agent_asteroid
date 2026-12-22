@@ -59,9 +59,11 @@ Checks that need more than a metadata read stay within these constraints:
   deadline, a 10-second per-request timeout and a 64 KiB body cap; no redirect
   is followed and nothing is retried.
 - **CVE-2026-155815 (mcp-python-interpreter `run_python_code` exposure):**
-  sends at most three anonymous POSTs: a JSON-RPC `initialize` at the scanned
-  mount path, `initialize` at the origin only when that path does not answer the
-  handshake, then one `tools/list` at whichever path answered. It reports only
+  sends at most three anonymous POSTs to the streamable-HTTP `/mcp` endpoint:
+  a JSON-RPC `initialize` at the scanned mount path, `initialize` at the origin
+  only when that path does not answer the handshake, then one `tools/list` at
+  whichever path answered. An `MCP_TRANSPORT=sse` deployment serves its
+  handshake on `/sse` and is not detected. It reports only
   when the handshake identifies `python-interpreter` and the tool list carries
   `run_python_code` (with `execution_mode` and `session_id` inputs) plus
   `list_python_environments`, `run_python_file`, `install_package` and
