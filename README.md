@@ -161,10 +161,11 @@ Checks that need more than a metadata read stay within these constraints:
   (`/app/ostorlab-<random>.cfm` for a target scanned at `/app/`) so Lucee's own
   missing-include page prints `Lucee <release> Error`. Only a 5.x release below
   5.4.4.22 or a 6.0 release below 6.0.1.1 is probed further; a 4.x, 6.1+ or
-  7.x banner stops at the release gate. The confirmation
-  is one anonymous `POST` to `<candidate>/lucee/Admin.cfc?method=invoke&type=web`
-  carrying the read-only `getlocales` action (at most two candidate bases: the
-  scanned path's directory then the origin root). A vulnerable server
+  7.x banner stops at the release gate. The confirmation is at most four
+  anonymous POSTs, one per candidate base (ancestor directories of the scanned
+  path from deepest to shallowest, capped at three, then the origin root), to
+  `<candidate>/lucee/Admin.cfc?method=invoke&type=web`, carrying the read-only
+  `getlocales` action. A vulnerable server
   dispatches the action before authentication and answers a 200 WDDX locale
   struct; a fixed or backported server answers an authentication error and is
   not reported. It creates no scheduled task, writes no file, executes no code,
