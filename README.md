@@ -72,22 +72,23 @@ Checks that need more than a metadata read stay within these constraints:
   integer `total` is retained and account records are never read into the
   finding, logged or reported.
 - **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends at most
-  two anonymous `GET <base>/` requests (one per candidate base) to attribute
-  the `MiniServ` login page, then up to four form POSTs to
+  two anonymous `GET <base>/` requests carrying the synthetic
+  `Cookie: testing=1` header (one per candidate base) to attribute the
+  `MiniServ` login page, then up to four form POSTs to
   `<base>/pam_login.cgi`: a control login for the synthetic
   nonexistent name `ostorlabprobe` with a wrong password, then the same flow
   with the whitespace-extended answer `ostorlabprobe 1 0 0`. It reports only
   when the control does not create a session and the whitespace-extended
   wrong-password login returns a same-origin `302` with a `Location` for the
-  deployment root and a new `sid` cookie. It never uses a
-  real account name, follows the forged session, reads an administration page,
-  runs a command or changes configuration. On a positive it leaves the forged
-  `sid` session open on the server (it is never followed or logged out), and
-  both failed login attempts (the control and the injected wrong password)
-  count toward Webmin's `blockhost_failures` lockout counter, so repeated
-  scans can temporarily trip Webmin's host block list. At most two attribution GETs plus four form POSTs,
-  a 20-second shared deadline, 10 seconds per request and 64 KiB per body; no
-  redirect or retry.
+  deployment root and a new `sid` cookie. It never uses a real account name,
+  never follows the forged session, never reads an administration page, never
+  runs a command and never changes configuration. On a positive it leaves the
+  forged `sid` session open on the server (it is never followed or logged
+  out), and both failed login attempts (the control and the injected wrong
+  password) count toward Webmin's `blockhost_failures` lockout counter, so
+  repeated scans can temporarily trip Webmin's host block list. All requests
+  share a 20-second deadline, a 10-second per-request timeout and a 64 KiB body
+  cap; no redirect is followed and nothing is retried.
 - **CVE-2026-156189 (ComfyUI-Manager sharing-credential routes):** sends
   anonymous GETs only: `GET /manager/version`, then `GET
   /v2/manager/version` when the legacy path does not return a release document
