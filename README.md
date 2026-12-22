@@ -58,6 +58,19 @@ Checks that need more than a metadata read stay within these constraints:
   malformed response are not reported. All probe requests share a 20-second
   deadline, a 10-second per-request timeout and a 64 KiB body cap; no redirect
   is followed and nothing is retried.
+- **CVE-2026-155815 (mcp-python-interpreter `run_python_code` exposure):**
+  sends at most three anonymous POSTs: a JSON-RPC `initialize` at the scanned
+  mount path, `initialize` at the origin only when that path does not answer the
+  handshake, then one `tools/list` at whichever path answered. It reports only
+  when the handshake identifies `python-interpreter` and the tool list carries
+  `run_python_code` (with `execution_mode` and `session_id` inputs) plus
+  `list_python_environments`, `run_python_file`, `install_package` and
+  `list_sessions`. It never sends `tools/call` or code, so it confirms the
+  unauthenticated exposure of the execution primitive and does not execute
+  anything on the target. A different MCP server, a missing companion tool, an
+  authenticated proxy and a malformed response are not reported. All probe
+  requests share a 20-second deadline, a 10-second per-request timeout and a
+  64 KiB body cap; no redirect is followed and nothing is retried.
 - **CVE-2026-156577 (Alerta missing authorization):** sends anonymous GETs
   only: `GET <base>/config` to attribute Alerta and read `auth_required` and
   `allow_readonly` (both must be `true`) and `readonly_scopes` (no entry may
@@ -306,15 +319,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 811 |
+| CVEs checked automatically during an `oxo` scan | 812 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **896** |
+| **Unique CVEs covered** | **897** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 21 December 2026._
+_Coverage snapshot: 22 December 2026._
 
-The yearly lists below contain 896 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 897 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -325,7 +338,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (811 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (812 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -486,7 +499,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **896 unique CVEs**, including 811 with remote checks and 85
+The table lists **897 unique CVEs**, including 812 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -494,7 +507,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 513 | 63 | 576 |
+| 2026 | 514 | 63 | 577 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -509,12 +522,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **811** | **85** | **896** |
+| **Total** | **812** | **85** | **897** |
 
-<details><summary><b>2026 — 576 CVEs</b></summary>
+<details><summary><b>2026 — 577 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-155815](agent/exploits/cve_2026_155815.py) | [mcp-python-interpreter unauthenticated MCP run_python_code exposure](docs/cve-2026-155815.md) | Remote |
 | [CVE-2026-156570](agent/exploits/cve_2026_156570.py) | [gpt4free unauthenticated MCP shell_execute tool exposure](docs/cve-2026-156570.md) | Remote |
 | [CVE-2026-156554](agent/exploits/cve_2026_156554.py) | [Daptin unauthenticated Olric cache listener exposure](docs/cve-2026-156554.md) | Remote |
 | [CVE-2026-156577](agent/exploits/cve_2026_156577.py) | [Alerta missing authorization exposes the admin API to unauthenticated callers](docs/cve-2026-156577.md) | Remote |
