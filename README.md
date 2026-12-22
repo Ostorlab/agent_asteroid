@@ -163,8 +163,9 @@ Checks that need more than a metadata read stay within these constraints:
   management-data endpoint (`env`, `configprops`, `logfile`, `heapdump` or
   `threaddump`), `GET <base>/actuator/info` to corroborate the product
   (`build.group == run.ikaros.server`) and read `build.version`, reporting
-  only an observed release inside 0.11.0–1.2.6 (a 1.2.7+ release with an open
-  actuator is a replaced configuration, not this CVE), and `GET
+  only a parsed release inside 0.11.0–1.2.6 (a 1.2.7+ release with an open
+  actuator is a replaced configuration, not this CVE; a missing or unparseable
+  release is not reported), and `GET
   <base>/api/v1/users` to require a 401/403 on the protected API. At most three
   candidate bases (the scanned path's directory and up to one parent
   directory, tried deepest first, then the origin root), at most four GETs
@@ -634,7 +635,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2010 | 2 | 0 | 2 |
 | **Total** | **819** | **85** | **904** |
 
-<details><summary><b>2026 — 583 CVEs</b></summary>
+<details><summary><b>2026 — 584 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
