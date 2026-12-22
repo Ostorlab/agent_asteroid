@@ -17,7 +17,10 @@ spool_id (CVE-2026-73689); writing a single uniquely named file in the
 application's own file-manager root and requesting its deletion in the same
 run (CVE-2026-32855); leaving the authenticated session and successful
 `login_attempts` row that a confirmed spoofed Snipe-IT login creates
-(CVE-2026-156125); or opening the short-lived relay client session that the
+(CVE-2026-156125); leaving the forged `sid` session that a confirmed Webmin PAM
+login creates open on the server until Webmin's session timeout, while both
+failed login attempts count toward Webmin's `blockhost_failures` counter
+(CVE-2026-156569); or opening the short-lived relay client session that the
 `/api/version` response closes (CVE-2026-86036). It is also one of the
 scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
 which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
@@ -76,9 +79,12 @@ Checks that need more than a metadata read stay within these constraints:
   when the control does not create a session and the whitespace-extended
   wrong-password login returns `302` with a new `sid` cookie. It never uses a
   real account name, follows the forged session, reads an administration page,
-  runs a command or changes configuration. One login read plus at most four
-  form POSTs, a 20-second shared deadline, 10 seconds per request and 64 KiB
-  per body; no redirect or retry.
+  runs a command or changes configuration. On a positive it leaves the forged
+  `sid` session open on the server (it is never followed or logged out), and
+  both failed login attempts count toward Webmin's `blockhost_failures`
+  lockout counter, so repeated scans can temporarily trip Webmin's host block
+  list. One login read plus at most four form POSTs, a 20-second shared
+  deadline, 10 seconds per request and 64 KiB per body; no redirect or retry.
 - **CVE-2026-156189 (ComfyUI-Manager sharing-credential routes):** sends
   anonymous GETs only: `GET /manager/version`, then `GET
   /v2/manager/version` when the legacy path does not return a release document
