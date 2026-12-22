@@ -81,9 +81,9 @@ Checks that need more than a metadata read stay within these constraints:
   real account name, follows the forged session, reads an administration page,
   runs a command or changes configuration. On a positive it leaves the forged
   `sid` session open on the server (it is never followed or logged out), and
-  the up-to-four failed PAM attempts count toward Webmin's
-  `blockhost_failures` lockout counter, so repeated scans can temporarily trip
-  Webmin's host block list. At most two attribution GETs plus four form POSTs,
+  both failed login attempts (the control and the injected wrong password)
+  count toward Webmin's `blockhost_failures` lockout counter, so repeated
+  scans can temporarily trip Webmin's host block list. At most two attribution GETs plus four form POSTs,
   a 20-second shared deadline, 10 seconds per request and 64 KiB per body; no
   redirect or retry.
 - **CVE-2026-156189 (ComfyUI-Manager sharing-credential routes):** sends
@@ -533,7 +533,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
-| [CVE-2026-156569](agent/exploits/cve_2026-156569.py) | [Webmin PAM conversation login whitespace-forged session](docs/cve-2026-156569.md) | Remote |
+| [CVE-2026-156569](agent/exploits/cve_2026_156569.py) | [Webmin PAM conversation login whitespace-forged session](docs/cve-2026-156569.md) | Remote |
 | [CVE-2026-156570](agent/exploits/cve_2026_156570.py) | [gpt4free unauthenticated MCP shell_execute tool exposure](docs/cve-2026-156570.md) | Remote |
 | [CVE-2026-156554](agent/exploits/cve_2026_156554.py) | [Daptin unauthenticated Olric cache listener exposure](docs/cve-2026-156554.md) | Remote |
 | [CVE-2026-156577](agent/exploits/cve_2026_156577.py) | [Alerta missing authorization exposes the admin API to unauthenticated callers](docs/cve-2026-156577.md) | Remote |
