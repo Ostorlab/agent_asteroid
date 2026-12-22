@@ -11,9 +11,7 @@
 It checks internet-facing IP addresses, domains and links for the products and
 versions associated with those vulnerabilities, using non-destructive probes
 that do not change appliance configuration and change application data only
-through the bounded state each check documents, with one documented exception:
-the Hamlib check below is crash-capable. The documented state is inserting the
-webhook row an
+through the bounded state each check documents: inserting the webhook row an
 accepted delivery produces, tagged with the scanner's own probe name and
 spool_id (CVE-2026-73689); writing a single uniquely named file in the
 application's own file-manager root and requesting its deletion in the same
@@ -27,11 +25,12 @@ failed login attempts count toward Webmin's `blockhost_failures` counter
 (CVE-2026-156569); leaving any server-side MCP session that a stateful
 `initialize` response allocates until the server expires it (CVE-2026-155815);
 or opening the short-lived relay client session that the `/api/version`
-response closes (CVE-2026-86036); or crashing a Hamlib control daemon with one
-oversized parser command (CVE-2026-157251/157252/157253), taking it offline
-until a supervisor or operator restarts it. It is also one of the
-scanners in the [Ostorlab KEV agent group](https://github.com/Ostorlab/KEV),
-which adds Nuclei, Tsunami, Nmap and Metasploit coverage.
+response closes (CVE-2026-86036). One check is crash-capable: the Hamlib
+control-daemon check (CVE-2026-157251/157252/157253) kills an affected daemon
+with one oversized parser command, taking it offline until a supervisor or
+operator restarts it. It is also one of the scanners in the [Ostorlab KEV agent
+group](https://github.com/Ostorlab/KEV), which adds Nuclei, Tsunami, Nmap and
+Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
