@@ -43,6 +43,17 @@ Checks that need more than a metadata read stay within these constraints:
   `roles: [public, admin]` with `options.showSettings: true`) and exercises
   them only against the identity endpoint and a non-existent-resource lookup
   that cannot succeed; it never performs an administrative action.
+- **CVE-2026-158949 (Daily Stock Analysis SPA fallback):** sends at most four
+  anonymous GETs for an attributed base: `GET <base>/openapi.json` (64 KiB)
+  and `GET <base>/` (64 KiB) for attribution and the SPA check, one random
+  missing `%2e%2e/ostorlab-<random>.txt` control (8 KiB) that must fall
+  through to the SPA document, and `GET <base>/%2e%2e/requirements.txt`
+  (64 KiB) with the encoded dot segments preserved; a deployment without the
+  manifest gets one more `%2e%2e/main.py` read. It reports only when a
+  product-owned non-secret file's marker is returned instead of the SPA
+  document; it never requests or retains `.env`, a credential or a
+  configuration value, follows no redirect and changes no state. At most
+  three base candidates are probed, with one shared 20-second deadline.
 - **CVE-2026-147178 (WowRevenue coupon list):** sends at most seven anonymous
   GETs: up to four `GET <prefix>/wp-json/` candidate reads (the scanned path's
   deployment prefixes, deepest first, plus the origin root; deep paths keep
@@ -693,7 +704,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **909 unique CVEs**, including 824 with remote checks and 85
+The table lists **910 unique CVEs**, including 825 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -701,7 +712,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 526 | 63 | 589 |
+| 2026 | 527 | 63 | 590 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -716,12 +727,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **824** | **85** | **909** |
+| **Total** | **825** | **85** | **910** |
 
-<details><summary><b>2026 — 589 CVEs</b></summary>
+<details><summary><b>2026 — 590 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-158949](agent/exploits/cve_2026_158949.py) | [Daily Stock Analysis SPA fallback path traversal](docs/cve-2026-158949.md) | Remote |
 | [CVE-2026-158247](agent/exploits/cve_2026_158247.py) | [OpenDeepWiki missing authorization exposes private repositories](docs/cve-2026-158247.md) | Remote |
 | [CVE-2026-157915](agent/exploits/cve_2026_157915.py) | [Ikaros Subsonic API missing authentication](docs/cve-2026-157915.md) | Remote |
 | [CVE-2026-157914](agent/exploits/cve_2026_157914.py) | [Lucee Admin.cfc missing authentication](docs/cve-2026-157914.md) | Remote |
