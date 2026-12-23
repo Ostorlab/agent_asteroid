@@ -205,7 +205,10 @@ Checks that need more than a metadata read stay within these constraints:
   cache directory and not from a random escaped name. No `keys.json`,
   `database.sqlite`, certificate, DNS credential or other secret is requested,
   and a fixed 2026-07-23-r1 anchored/auth location falls through to the SPA
-  shell or answers 403/404 and is not reported.
+  shell or answers 403/404 and is not reported. It sends at most six anonymous
+  GETs per candidate base across at most two bases, under one shared 20-second
+  deadline, with a 16 KiB manifest cap and 8 KiB per other body, no retries and
+  no redirect followed.
 - **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends at most
   two anonymous `GET <base>/` requests carrying the synthetic
   `Cookie: testing=1` header (one per candidate base) to attribute the
