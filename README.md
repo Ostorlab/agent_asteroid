@@ -151,7 +151,9 @@ Checks that need more than a metadata read stay within these constraints:
   product (`data.productName` must be exactly `OpenDeepWiki` and the release
   must be below 2.0.7), then one `GET <base>/api/v1/repositories/list` with
   `page=1&pageSize=100` and reports only when the JSON list contains an entry
-  whose `isPublic` flag is false. At most four candidate bases (the scanned
+  whose `isPublic` flag is false; the envelope must carry `success: true` and
+  an integer `total`, and one entry without a boolean `isPublic` rejects the
+  whole list. At most four candidate bases (the scanned
   path's directory and up to two of its parent directories — the scanned path
   itself when it is a single segment or ends in `/`, with a trailing route
   segment or document filename dropped — tried deepest first, then the origin
