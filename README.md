@@ -69,12 +69,12 @@ Checks that need more than a metadata read stay within these constraints:
   only: the landing page and `/api/v1/version` for attribution, one
   `/api/v1/repos/search` read (256 KiB) to collect up to three public owners,
   then one random nonexistent Terraform-state request per owner (three at most,
-  4 KiB each) and one random-owner control (4 KiB). The three state probes and
-  the control share one 20-second deadline; attribution and the search read use
-  bounded metadata timeouts. It reports only the state handler's empty-body 404
-  together with the route's own `Not found.` 404, asks for no existing state,
-  reads no state content and sends no redirect, credential, cookie or state
-  change.
+  4 KiB each) and one random-owner control (4 KiB). Attribution and the search
+  use three 5-second metadata reads (worst case 15 seconds), and the state
+  probes and the control share one 20-second deadline, for a worst case of 35
+  seconds. It reports only the state handler's empty-body 404 together with the
+  route's own `Not found.` 404, asks for no existing state, reads no state
+  content and sends no redirect, credential, cookie or state change.
 - **CVE-2026-156554 (Daptin Olric listener):** sends two anonymous GETs — the
   landing `GET /` for attribution (the Daptin admin title plus the
   `github.com/daptin/daptin` project marker) and `GET /api/world?page[size]=1`
