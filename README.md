@@ -210,6 +210,27 @@ Checks that need more than a metadata read stay within these constraints:
   GETs per candidate base across at most two bases, under one shared 20-second
   deadline, with a 16 KiB manifest cap and 8 KiB per other body, no retries and
   no redirect followed.
+- **CVE-2026-157915 (Ikaros Subsonic API missing authentication):** sends
+  anonymous GETs only: `GET <base>/` to attribute Ikaros from its default home
+  page (`<title>Ikaros</title>` and `Ikaros default home page`), then
+  `GET <base>/rest/ping.view?u=ostorlab-<hex>&p=ostorlab-<hex>&v=1.16.0&c=ostorlab-probe&f=json`
+  and reports only a 200 `application/json` document whose
+  `subsonic-response` names `type=ikaros` and answers `status=ok` to the
+  locally generated username and password. A fixed 1.2.7 server answers
+  `status=failed` with Subsonic error 40 and is not reported, and so are a
+  non-JSON body, another `type`, a missing route and a non-Ikaros landing. At
+  most three candidate bases (the scanned path's directory and up to one
+  parent directory, tried deepest first, then the origin root), at most two
+  GETs per base, a 64 KiB cap on the landing and 16 KiB on the ping, one
+  shared 12-second deadline, no redirect, retry, cookie, request body or state
+  change;
+  no artist, album, song, cover art, media stream or playlist endpoint is
+  requested, no real credential is sent, and only the product markers and the
+  Subsonic type, status, version and serverVersion are retained; the ping is
+  rejected unless the Subsonic `version` is a dotted-numeric value of two to
+  four 1-9-digit components (32 characters at most), and a malformed or
+  oversized `serverVersion` is recorded as `unknown`, so remote text cannot
+  enter the report.
 - **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends at most
   two anonymous `GET <base>/` requests carrying the synthetic
   `Cookie: testing=1` header (one per candidate base) to attribute the
@@ -466,15 +487,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 820 |
+| CVEs checked automatically during an `oxo` scan | 821 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **905** |
+| **Unique CVEs covered** | **906** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 23 December 2026._
 
-The yearly lists below contain 905 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 906 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -485,7 +506,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (820 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (821 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -646,7 +667,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **905 unique CVEs**, including 820 with remote checks and 85
+The table lists **906 unique CVEs**, including 821 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -654,7 +675,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 522 | 63 | 585 |
+| 2026 | 523 | 63 | 586 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -669,12 +690,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **820** | **85** | **905** |
+| **Total** | **821** | **85** | **906** |
 
-<details><summary><b>2026 — 585 CVEs</b></summary>
+<details><summary><b>2026 — 586 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-157915](agent/exploits/cve_2026_157915.py) | [Ikaros Subsonic API missing authentication](docs/cve-2026-157915.md) | Remote |
 | [CVE-2026-157914](agent/exploits/cve_2026_157914.py) | [Lucee Admin.cfc missing authentication](docs/cve-2026-157914.md) | Remote |
 | [CVE-2026-102738](agent/exploits/cve_2026_102738.py) | [NPMplus nginx alias off-by-slash path traversal](docs/cve-2026-102738.md) | Remote |
 | [CVE-2026-157251](agent/exploits/cve_2026_157251.py) | [Hamlib rigctld stack buffer overflow](docs/cve-2026-157251.md) | Remote |
