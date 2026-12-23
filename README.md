@@ -199,8 +199,9 @@ Checks that need more than a metadata read stay within these constraints:
   anonymous GETs only: `<base>/manifest.webmanifest` (or, when a reverse proxy
   hides it, `<base>/api`) attributes NPMplus from its own product markers, and
   one raw `GET <base>/images/gravatar../env.sha512sum` proves the shipped
-  `location /images/gravatar` / `alias /data/npmplus/gravatar/` mismatch
-  escapes one directory up. Only the non-secret environment digest is read;
+  `location /images/gravatar` block, whose `alias /data/npmplus/gravatar/`
+  carries the trailing slash the location lacks, resolves one directory up.
+  Only the non-secret environment digest is read;
   three controls require it not to be served at its natural path, not from the
   cache directory and not from a random escaped name. No `keys.json`,
   `database.sqlite`, certificate, DNS credential or other secret is requested,
