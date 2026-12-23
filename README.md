@@ -65,6 +65,16 @@ Checks that need more than a metadata read stay within these constraints:
   the index, readme and missing-file control each time out after 5 seconds and
   the coupon read after 10 seconds, no shared deadline is enforced (worst case
   about 40 seconds), and no coupon is applied, modified or created.
+- **CVE-2026-78035 (Gitea Terraform state registry):** sends anonymous GETs
+  only: the landing page and `/api/v1/version` for attribution, one
+  `/api/v1/repos/search` read (256 KiB) to collect up to three public owners,
+  then one random nonexistent Terraform-state request per owner (three at most,
+  4 KiB each) and one random-owner control (4 KiB). The three state probes and
+  the control share one 20-second deadline; attribution and the search read use
+  bounded metadata timeouts. It reports only the state handler's empty-body 404
+  together with the route's own `Not found.` 404, asks for no existing state,
+  reads no state content and sends no redirect, credential, cookie or state
+  change.
 - **CVE-2026-156554 (Daptin Olric listener):** sends two anonymous GETs — the
   landing `GET /` for attribution (the Daptin admin title plus the
   `github.com/daptin/daptin` project marker) and `GET /api/world?page[size]=1`
