@@ -516,7 +516,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (822 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (823 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -702,7 +702,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2010 | 2 | 0 | 2 |
 | **Total** | **822** | **85** | **907** |
 
-<details><summary><b>2026 — 587 CVEs</b></summary>
+<details><summary><b>2026 — 588 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -1295,6 +1295,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-110683](agent/exploits/cve_2026_110683.py) | [RSVPMaker unauthenticated arbitrary option update through the leftover tmp-rest-diagnose.php script](docs/cve-2026-110683.md) | Remote |
 | [CVE-2026-143945](agent/exploits/cve_2026_143945.py) | [Node.js 26.x/27 alpha V8 JSON parser use-after-free (potential exposure)](docs/cve-2026-143945.md) | Remote |
 | [CVE-2026-154827](agent/exploits/cve_2026_154827.py) | [Monoscope unauthenticated SQL injection via chart_data_shot query_sql](docs/cve-2026-154827.md) | Remote |
+| [CVE-2026-144980](agent/exploits/cve_2026_144980.py) | [Movable Type Data API applies non-superuser account filters, disclosing account state](docs/cve-2026-144980.md) | Remote |
 
 </details>
 
