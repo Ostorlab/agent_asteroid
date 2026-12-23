@@ -65,6 +65,16 @@ Checks that need more than a metadata read stay within these constraints:
   the index, readme and missing-file control each time out after 5 seconds and
   the coupon read after 10 seconds, no shared deadline is enforced (worst case
   about 40 seconds), and no coupon is applied, modified or created.
+- **CVE-2026-78035 (Gitea Terraform state registry):** sends anonymous GETs
+  only: the landing page and `/api/v1/version` for attribution, one
+  `/api/v1/repos/search` read (256 KiB) to collect up to three public owners,
+  then one random nonexistent Terraform-state request per owner (three at most,
+  4 KiB each) and one random-owner control (4 KiB). Attribution and the search
+  use three 5-second metadata reads (worst case 15 seconds), and the state
+  probes and the control share one 20-second deadline, for a worst case of 35
+  seconds. It reports only the state handler's empty-body 404 together with the
+  route's own `Not found.` 404, asks for no existing state, reads no state
+  content and sends no redirect, credential, cookie or state change.
 - **CVE-2026-156554 (Daptin Olric listener):** sends two anonymous GETs — the
   landing `GET /` for attribution (the Daptin admin title plus the
   `github.com/daptin/daptin` project marker) and `GET /api/world?page[size]=1`
@@ -488,15 +498,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 821 |
+| CVEs checked automatically during an `oxo` scan | 822 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **906** |
+| **Unique CVEs covered** | **907** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 23 December 2026._
 
-The yearly lists below contain 906 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 907 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -507,7 +517,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (821 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (822 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -668,7 +678,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **906 unique CVEs**, including 821 with remote checks and 85
+The table lists **907 unique CVEs**, including 822 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -676,7 +686,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 523 | 63 | 586 |
+| 2026 | 524 | 63 | 587 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -691,9 +701,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **821** | **85** | **906** |
+| **Total** | **822** | **85** | **907** |
 
-<details><summary><b>2026 — 586 CVEs</b></summary>
+<details><summary><b>2026 — 587 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
