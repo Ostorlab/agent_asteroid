@@ -210,7 +210,9 @@ Checks that need more than a metadata read stay within these constraints:
   shared 12-second deadline, no redirect, cookie, request body or state change;
   no artist, album, song, cover art, media stream or playlist endpoint is
   requested, no real credential is sent, and only the product markers and the
-  Subsonic type/status/version are retained.
+  Subsonic type/status/version are retained; the `version` is kept only when it
+  is a short dotted-numeric value and a malformed `serverVersion` is recorded as
+  `unknown`, so remote text cannot enter the report.
 - **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends at most
   two anonymous `GET <base>/` requests carrying the synthetic
   `Cookie: testing=1` header (one per candidate base) to attribute the
