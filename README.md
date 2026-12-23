@@ -198,7 +198,7 @@ Checks that need more than a metadata read stay within these constraints:
 - **CVE-2026-157915 (Ikaros Subsonic API missing authentication):** sends
   anonymous GETs only: `GET <base>/` to attribute Ikaros from its default home
   page (`<title>Ikaros</title>` and `Ikaros default home page`), then
-  `GET <base>/rest/ping.view?u=ostorlab-<random>&p=ostorlab-<random>&v=1.16.0&c=ostorlab-probe&f=json`
+  `GET <base>/rest/ping.view?u=ostorlab-<hex>&p=ostorlab-<hex>&v=1.16.0&c=ostorlab-probe&f=json`
   and reports only a 200 `application/json` document whose
   `subsonic-response` names `type=ikaros` and answers `status=ok` to the
   locally generated username and password. A fixed 1.2.7 server answers
