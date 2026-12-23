@@ -207,7 +207,8 @@ Checks that need more than a metadata read stay within these constraints:
   most three candidate bases (the scanned path's directory and up to one
   parent directory, tried deepest first, then the origin root), at most two
   GETs per base, a 64 KiB cap on the landing and 16 KiB on the ping, one
-  shared 12-second deadline, no redirect, cookie, request body or state change;
+  shared 12-second deadline, no redirect, retry, cookie, request body or state
+  change;
   no artist, album, song, cover art, media stream or playlist endpoint is
   requested, no real credential is sent, and only the product markers and the
   Subsonic type/status/version are retained; the ping is rejected unless the
