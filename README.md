@@ -37,16 +37,16 @@ Checks that need more than a metadata read stay within these constraints:
 - **CVE-2026-158827 (Komodo Core API-key authentication):** sends anonymous
   reads only: `GET <base>/version` (at most three candidate bases: the scanned
   path, the target path and the origin root) must return a dotted release in
-  2.0.0 through 2.3.x, then one `POST <base>/auth/manage` carrying
-  `{"type":"GetUserId","params":{}}` with no credential must answer the
-  product's 401 `Invalid client credentials`, then the same read-only body
-  twice with one synthetic non-existent `X-API-KEY` under two different
-  synthetic `X-API-SECRET` values must both answer the product's 404
-  `No api key with key found`; a fixed 2.4.0 build's generic 401 is not
-  reported. A 10-second deadline covers the attribution reads and a separate
-  10-second deadline the two confirmation reads, with a 64 KiB body cap, no
-  redirect or retry, no cookie, nothing echoed from a response into the
-  finding, and no management method that changes state.
+  2.0.0 through 2.3.x, then, for each matched base, one `POST
+  <base>/auth/manage` carrying `{"type":"GetUserId","params":{}}` with no
+  credential must answer the product's 401 `Invalid client credentials`, then
+  the same read-only body twice with one synthetic non-existent `X-API-KEY`
+  under two different synthetic `X-API-SECRET` values must both answer the
+  product's 404 `No api key with key found`; a fixed 2.4.0 build's generic 401
+  is not reported. A 10-second deadline covers the attribution reads and a
+  separate 10-second deadline the two confirmation reads, with a 64 KiB body
+  cap, no redirect or retry, no cookie, nothing echoed from a response into
+  the finding, and no management method that changes state.
 - **Credential-bypass checks (in-product public secrets):** a check that
   confirms a public in-product secret is accepted submits only locally minted
   bearer tokens for a fabricated identity to non-sensitive identity, RBAC or
