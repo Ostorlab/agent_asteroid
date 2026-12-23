@@ -159,7 +159,7 @@ Checks that need more than a metadata read stay within these constraints:
   segment or document filename dropped — tried deepest first, then the origin
   root), at most two GETs per base (at most eight anonymous GETs), an 8 KiB
   version cap and a 256 KiB list cap, and one shared 20-second deadline; no
-  redirect, credential, cookie or state change; only the total and the number
+  redirect or retry, credential, cookie or state change; only the total and the number
   of private entries are retained and repository names, owners and Git URLs are
   never read into the finding, logged or reported.
 - **CVE-2026-157251 / CVE-2026-157252 / CVE-2026-157253 (Hamlib control-daemon
