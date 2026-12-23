@@ -146,6 +146,22 @@ Checks that need more than a metadata read stay within these constraints:
   redirect, credential, cookie or state change; only the number of connections
   is retained and connection hosts, labels and credentials are never read into
   the finding, logged or reported.
+- **CVE-2026-158247 (OpenDeepWiki private repository listing):** sends
+  anonymous GETs only: `GET <base>/api/system/version` to attribute the
+  product (`data.productName` must be exactly `OpenDeepWiki` and the release
+  must be below 2.0.7), then one `GET <base>/api/v1/repositories/list` with
+  `page=1&pageSize=100` and reports only when the JSON list contains an entry
+  whose `isPublic` flag is false; the envelope must carry an `items` array and
+  an integer `total`, and one entry without a boolean `isPublic` rejects the
+  whole list. At most four candidate bases (the scanned path's directory — or
+  the scanned path itself when it is a single segment or ends in `/`, with a
+  trailing route segment or document filename dropped — and up to two of its
+  parent directories, tried deepest first, then the origin root), at most two
+  GETs per base (at most eight anonymous GETs), an 8 KiB version cap and a
+  256 KiB list cap, and one shared 20-second deadline; no redirect or retry,
+  credential, cookie or state change; only the total, the number of returned
+  entries and the number of private entries are retained, and repository
+  names, owners and Git URLs are discarded and never logged or reported.
 - **CVE-2026-157251 / CVE-2026-157252 / CVE-2026-157253 (Hamlib control-daemon
   stack overflows):** sends the Hamlib text protocol only. It first sends
   `\hamlib_version` and accepts only the exact `rigctl(d), Hamlib <release>`
@@ -497,15 +513,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 822 |
+| CVEs checked automatically during an `oxo` scan | 823 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **907** |
+| **Unique CVEs covered** | **908** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 23 December 2026._
 
-The yearly lists below contain 907 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 908 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -516,7 +532,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (822 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (823 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -677,7 +693,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **907 unique CVEs**, including 822 with remote checks and 85
+The table lists **908 unique CVEs**, including 823 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -685,7 +701,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 524 | 63 | 587 |
+| 2026 | 525 | 63 | 588 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -700,12 +716,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **822** | **85** | **907** |
+| **Total** | **823** | **85** | **908** |
 
-<details><summary><b>2026 — 587 CVEs</b></summary>
+<details><summary><b>2026 — 588 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-158247](agent/exploits/cve_2026_158247.py) | [OpenDeepWiki missing authorization exposes private repositories](docs/cve-2026-158247.md) | Remote |
 | [CVE-2026-157915](agent/exploits/cve_2026_157915.py) | [Ikaros Subsonic API missing authentication](docs/cve-2026-157915.md) | Remote |
 | [CVE-2026-157914](agent/exploits/cve_2026_157914.py) | [Lucee Admin.cfc missing authentication](docs/cve-2026-157914.md) | Remote |
 | [CVE-2026-102738](agent/exploits/cve_2026_102738.py) | [NPMplus nginx alias off-by-slash path traversal](docs/cve-2026-102738.md) | Remote |
