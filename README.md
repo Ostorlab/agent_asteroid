@@ -153,15 +153,15 @@ Checks that need more than a metadata read stay within these constraints:
   `page=1&pageSize=100` and reports only when the JSON list contains an entry
   whose `isPublic` flag is false; the envelope must carry an `items` array and
   an integer `total`, and one entry without a boolean `isPublic` rejects the
-  whole list. At most four candidate bases (the scanned
-  path's directory and up to two of its parent directories — the scanned path
-  itself when it is a single segment or ends in `/`, with a trailing route
-  segment or document filename dropped — tried deepest first, then the origin
-  root), at most two GETs per base (at most eight anonymous GETs), an 8 KiB
-  version cap and a 256 KiB list cap, and one shared 20-second deadline; no
-  redirect or retry, credential, cookie or state change; only the total and the number
-  of private entries are retained and repository names, owners and Git URLs are
-  never read into the finding, logged or reported.
+  whole list. At most four candidate bases (the scanned path's directory — or
+  the scanned path itself when it is a single segment or ends in `/`, with a
+  trailing route segment or document filename dropped — and up to two of its
+  parent directories, tried deepest first, then the origin root), at most two
+  GETs per base (at most eight anonymous GETs), an 8 KiB version cap and a
+  256 KiB list cap, and one shared 20-second deadline; no redirect or retry,
+  credential, cookie or state change; only the total, the number of returned
+  entries and the number of private entries are retained, and repository
+  names, owners and Git URLs are discarded and never logged or reported.
 - **CVE-2026-157251 / CVE-2026-157252 / CVE-2026-157253 (Hamlib control-daemon
   stack overflows):** sends the Hamlib text protocol only. It first sends
   `\hamlib_version` and accepts only the exact `rigctl(d), Hamlib <release>`
