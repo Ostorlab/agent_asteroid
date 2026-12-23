@@ -211,10 +211,10 @@ Checks that need more than a metadata read stay within these constraints:
   change;
   no artist, album, song, cover art, media stream or playlist endpoint is
   requested, no real credential is sent, and only the product markers and the
-  Subsonic type/status/version are retained; the ping is rejected unless the
-  Subsonic `version` is a short dotted-numeric value (32 characters at most),
-  and a malformed or oversized `serverVersion` is recorded as `unknown`, so
-  remote text cannot enter the report.
+  Subsonic type, status, version and serverVersion are retained; the ping is
+  rejected unless the Subsonic `version` is a short dotted-numeric value (32
+  characters at most), and a malformed or oversized `serverVersion` is recorded
+  as `unknown`, so remote text cannot enter the report.
 - **CVE-2026-156569 (Webmin PAM conversation login bypass):** sends at most
   two anonymous `GET <base>/` requests carrying the synthetic
   `Cookie: testing=1` header (one per candidate base) to attribute the
