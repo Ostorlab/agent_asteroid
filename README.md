@@ -207,7 +207,8 @@ Checks that need more than a metadata read stay within these constraints:
   `database.sqlite`, certificate, DNS credential or other secret is requested,
   and a fixed 2026-07-23-r1 anchored/auth location falls through to the SPA
   shell or answers 403/404 and is not reported. It sends at most six anonymous
-  GETs per candidate base across at most two bases, under one shared 20-second
+  GETs per candidate base across at most three bases (the two deepest
+  scanned-path prefixes and the origin root), under one shared 20-second
   deadline, with a 16 KiB manifest cap and 8 KiB per other body, no retries and
   no redirect followed.
 - **CVE-2026-157915 (Ikaros Subsonic API missing authentication):** sends
