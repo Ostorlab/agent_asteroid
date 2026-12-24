@@ -15,8 +15,10 @@ from agent.exploits import common
 
 MAX_REDIRECTS = 2
 # Applied to every exploit request whose caller passes no timeout. It bounds the
-# connection and each wait for data, not the total duration of the request.
-DEFAULT_REQUEST_TIMEOUT_SECONDS = 30
+# connection and each wait for data, not the total duration of the request. It must
+# stay above the longest delay of the time-based exploits that rely on it (60 seconds
+# plus tolerance), otherwise a vulnerable target times out and is reported as safe.
+DEFAULT_REQUEST_TIMEOUT_SECONDS = 90
 
 
 @dataclasses.dataclass
