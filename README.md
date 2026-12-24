@@ -69,6 +69,22 @@ Checks that need more than a metadata read stay within these constraints:
   and one 8 KiB control inside one shared 20-second deadline; no redirect,
   retry, credential, cookie, uploaded content or mutating route, and no
   response body is echoed into the finding.
+- **CVE-2026-158827 (Komodo Core API-key authentication):** sends no real
+  credential and no state-changing method. It reads `GET <base>/version` (at
+  most three candidate bases: the scanned path, the target path and the origin
+  root), which must return a dotted release in 2.0.0 through 2.3.x. For each
+  matched base it sends one anonymous `POST <base>/auth/manage` carrying
+  `{"type":"GetUserId","params":{}}`, which must answer the product's 401
+  `Invalid client credentials`. On the base whose gate answered 401 it sends
+  the same read-only body twice with one synthetic non-existent `X-API-KEY`
+  under two different synthetic `X-API-SECRET` values, and reports only when
+  both answer the product's 404 `No api key with key found`; a 2.3.x build
+  that compares the secret and answers the generic 401 to both probes is not
+  reported. A 10-second deadline covers attribution (the `/version` reads and
+  anonymous gate POSTs), and a separate 10-second deadline covers the two
+  confirmation probes, with a 64 KiB body cap, no redirect or retry, no
+  cookie, nothing echoed from a response into the finding, and no management
+  method that changes state.
 - **Credential-bypass checks (in-product public secrets):** a check that
   confirms a public in-product secret is accepted submits only locally minted
   bearer tokens for a fabricated identity to non-sensitive identity, RBAC or
@@ -777,6 +793,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-158949](agent/exploits/cve_2026_158949.py) | [Daily Stock Analysis SPA fallback path traversal](docs/cve-2026-158949.md) | Remote |
 | [CVE-2026-158987](agent/exploits/cve_2026_158987.py) | [goshs command mode runs without authentication](docs/cve-2026-158987.md) | Remote |
 | [CVE-2026-159174](agent/exploits/cve_2026_159174.py) | [local-content-share unauthenticated file read through /download](docs/cve-2026-159174.md) | Remote |
+| [CVE-2026-158827](agent/exploits/cve_2026_158827.py) | [Komodo Core API-key authentication bypass through /auth/manage](docs/cve-2026-158827.md) | Remote |
 | [CVE-2026-158247](agent/exploits/cve_2026_158247.py) | [OpenDeepWiki missing authorization exposes private repositories](docs/cve-2026-158247.md) | Remote |
 | [CVE-2026-157915](agent/exploits/cve_2026_157915.py) | [Ikaros Subsonic API missing authentication](docs/cve-2026-157915.md) | Remote |
 | [CVE-2026-157914](agent/exploits/cve_2026_157914.py) | [Lucee Admin.cfc missing authentication](docs/cve-2026-157914.md) | Remote |
