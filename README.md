@@ -34,6 +34,19 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-159152 (facileManager SSH private-key disclosure):** sends
+  anonymous GETs and POSTs only. `GET <base>/` attributes facileManager from
+  the login page (`facileManager`,
+  `fm-modules/facileManager/images/favicon.png`, `id="loginform"`); one
+  random-key control `POST <base>/admin-servers.php?ssh=key_priv` with
+  `AUTHKEY=ostorlab-<hex>` must not return a serialised private key; then, per
+  attributed base, at most three module POSTs (`module_name=fmDNS`, `fmDHCP`,
+  `fmFirewall` with `module_type=CLIENT`, `compress=0` and the constant
+  `AUTHKEY=default`). At most three candidate bases (scanned path, target
+  path, origin root), 64 KiB body caps, one shared 20-second deadline, no
+  redirects and no retries. It reports only a PHP-serialised PEM private key
+  and retains only the key type; the key body is never stored, logged or
+  reported. It never logs in and never connects to a managed server.
 - **CVE-2026-159153 (Platypush `/resources` traversal):** sends anonymous GETs
   only: up to two `GET <base>/login` (or `/register`) landing reads (32 KiB)
   per candidate base across at most three bases (up to two ancestor prefixes,
