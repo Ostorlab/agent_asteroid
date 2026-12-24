@@ -50,10 +50,10 @@ Checks that need more than a metadata read stay within these constraints:
   `%2e%2e/ostorlab-<random>.txt` control (8 KiB) that must answer 200 with
   the SPA document markers and no product-file marker, and
   `GET <base>/%2e%2e/requirements.txt` (64 KiB) with the encoded dot segments
-  preserved, plus one `%2e%2e/main.py` read when the manifest falls through.
-  It reports only when a product-owned non-secret file's marker is returned
-  instead of the SPA document; it never requests or retains `.env`, a
-  credential or a configuration value, follows no redirect and changes no
+  preserved, plus one `%2e%2e/main.py` read (64 KiB) when the manifest falls
+  through. It reports only when a product-owned non-secret file's marker is
+  returned instead of the SPA document; it never requests or retains `.env`, a
+  credential or a configuration value; it follows no redirect and changes no
   state. At most three base candidates are probed, with one shared
   20-second deadline.
 - **CVE-2026-147178 (WowRevenue coupon list):** sends at most seven anonymous
