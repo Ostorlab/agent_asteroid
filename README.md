@@ -38,7 +38,8 @@ Checks that need more than a metadata read stay within these constraints:
   anonymous GETs only: `<base>/` for attribution and `<base>/?goshs-info` for
   the state read, two GETs per base across at most six bases (five progressive
   mount prefixes plus the origin root), at most 12 GETs in total; reports only
-  when the landing names goshs and the info document answers `cli:"true"` with
+  when the response names goshs (`Server: goshs/<release>` or the landing title
+  plus `goshs-logo`) and the info document answers `cli:"true"` with
   `auth:"false"`. 64 KiB info cap and one shared 20-second deadline; no
   redirect, retry, credential, cookie, websocket, command or state change.
 - **Credential-bypass checks (in-product public secrets):** a check that
