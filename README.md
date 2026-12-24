@@ -35,16 +35,16 @@ Metasploit coverage.
 Checks that need more than a metadata read stay within these constraints:
 
 - **CVE-2026-158827 (Komodo Core API-key authentication):** sends no real
-  credential and no state-changing method: an anonymous `GET <base>/version`
-  (at most three candidate bases: the scanned path, the target path and the
-  origin root) must return a dotted release in 2.0.0 through 2.3.x, then, for
-  each matched base, one `POST <base>/auth/manage` carrying
-  `{"type":"GetUserId","params":{}}` with no credential must answer the
-  product's 401 `Invalid client credentials`, then, on the base whose gate
-  answered 401, the same read-only body twice with one synthetic non-existent
-  `X-API-KEY` under two different synthetic `X-API-SECRET` values must both
-  answer the product's 404 `No api key with key found`; a 2.3.x build that
-  compares the secret and answers the generic 401 to both probes is not
+  credential and no state-changing method. It reads `GET <base>/version` (at
+  most three candidate bases: the scanned path, the target path and the origin
+  root), which must return a dotted release in 2.0.0 through 2.3.x. For each
+  matched base it sends one anonymous `POST <base>/auth/manage` carrying
+  `{"type":"GetUserId","params":{}}`, which must answer the product's 401
+  `Invalid client credentials`. On the base whose gate answered 401 it sends
+  the same read-only body twice with one synthetic non-existent `X-API-KEY`
+  under two different synthetic `X-API-SECRET` values, and reports only when
+  both answer the product's 404 `No api key with key found`; a 2.3.x build
+  that compares the secret and answers the generic 401 to both probes is not
   reported. A 10-second deadline covers attribution (the `/version` reads and
   anonymous gate POSTs), and a separate 10-second deadline covers the two
   confirmation probes, with a 64 KiB body cap, no redirect or retry, no
