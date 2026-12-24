@@ -14,6 +14,11 @@ from packaging import version
 from agent.exploits import common
 
 MAX_REDIRECTS = 2
+# Applied to every exploit request whose caller passes no timeout. It bounds the
+# connection and each wait for data, not the total duration of the request. It must
+# stay above the longest delay of the time-based exploits that rely on it (60 seconds
+# plus tolerance), otherwise a vulnerable target times out and is reported as safe.
+DEFAULT_REQUEST_TIMEOUT_SECONDS = 90
 
 
 @dataclasses.dataclass
@@ -105,6 +110,23 @@ class _CloseConnectionAdapter(requests.adapters.HTTPAdapter):
     def add_headers(self, request: requests.PreparedRequest, **kwargs: Any) -> None:
         request.headers["Connection"] = "close"
         super().add_headers(request, **kwargs)
+
+    def send(
+        self,
+        request: requests.PreparedRequest,
+        stream: bool = False,
+        timeout: Any = None,
+        *args: Any,
+        **kwargs: Any,
+    ) -> requests.Response:
+        """Apply the default timeout when the caller gave none.
+
+        Without it, a host that accepts the connection but never replies blocks
+        the request forever.
+        """
+        if timeout is None:
+            timeout = DEFAULT_REQUEST_TIMEOUT_SECONDS
+        return super().send(request, stream, timeout, *args, **kwargs)
 
 
 class SSLAdapter(_CloseConnectionAdapter):
