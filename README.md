@@ -545,7 +545,7 @@ Checks that need more than a metadata read stay within these constraints:
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 23 December 2026._
+_Coverage snapshot: 24 December 2026._
 
 The yearly lists below contain 910 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
