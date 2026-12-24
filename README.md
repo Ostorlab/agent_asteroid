@@ -36,15 +36,16 @@ Checks that need more than a metadata read stay within these constraints:
 
 - **CVE-2026-159153 (Platypush `/resources` traversal):** sends anonymous GETs
   only: up to two `GET <base>/login` (or `/register`) landing reads (32 KiB)
-  per candidate base across at most three bases (the scanned path's ancestor
-  prefixes, deepest first, then the origin root); one random unconfigured-name
-  control (`ostorlab-<random>`, three `..%2f` segments, 8 KiB) that must not
-  return the release document; then, for each documented resource name in
+  per candidate base across at most three bases (up to two ancestor prefixes,
+  deepest first, then the origin root); one random unconfigured-name control
+  per attributed base (`ostorlab-<random>`, three `..%2f` segments, 8 KiB) that
+  must not return the release document; then, for each documented resource name in
   `photos`, `videos`, `music` and `images`, one encoded
   `GET <base>/resources/<name>/` with one to five `..%2f` segments followed by
   `etc%2fos-release` (8 KiB) until one returns the host's non-sensitive
   `/etc/os-release` document (PRETTY_NAME plus ID or VERSION_ID) — at most 20
-  traversal GETs across the four names and five depths. One shared 20-second
+  traversal GETs per attributed base (four names × five depths), 60 across the
+  three bases. One shared 20-second
   deadline; no redirect or retry; no cookie, credential, configuration value,
   database, session token or `/execute` call; nothing from a response is echoed
   into the finding.
