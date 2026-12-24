@@ -55,11 +55,12 @@ Checks that need more than a metadata read stay within these constraints:
   climb depth (one to eight encoded `%2e%2e` segments) ending in
   `etc/os-release`, with the encoding preserved on the wire, and one random
   missing-file control at whichever depth answered; it reports only when the
-  non-HTML release document is returned there and the control answers 404. At
-  most one 32 KiB landing read, eight 8 KiB traversal reads and one 8 KiB
-  control inside one shared 20-second deadline; no redirect, retry, credential,
-  cookie, uploaded content or mutating route, and no response body is echoed
-  into the finding.
+  200 body carries the release markers (`PRETTY_NAME=` plus a line-start `ID=`
+  or `VERSION_ID=`) with no `<html`/`<!doctype html` markup and the control
+  answers 404. At most one 32 KiB landing read, eight 8 KiB traversal reads
+  and one 8 KiB control inside one shared 20-second deadline; no redirect,
+  retry, credential, cookie, uploaded content or mutating route, and no
+  response body is echoed into the finding.
 - **Credential-bypass checks (in-product public secrets):** a check that
   confirms a public in-product secret is accepted submits only locally minted
   bearer tokens for a fabricated identity to non-sensitive identity, RBAC or
