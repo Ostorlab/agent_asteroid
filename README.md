@@ -49,7 +49,14 @@ Checks that need more than a metadata read stay within these constraints:
   the three bases. One shared 20-second deadline; no redirect or retry; no
   cookie, credential, configuration value, database, session token or
   `/execute` call; no response body is echoed into the finding.
-
+- **CVE-2026-158987 (goshs command mode missing authentication):** sends
+  anonymous GETs only: `<base>/` for attribution and `<base>/?goshs-info` for
+  the state read, two GETs per base across at most six bases (five progressive
+  mount prefixes plus the origin root), at most 12 GETs in total; reports only
+  when the response names goshs (`Server: goshs/<release>` or the landing title
+  plus `goshs-logo`) and the info document answers `cli:"true"` with
+  `auth:"false"`. 64 KiB info cap and one shared 20-second deadline; no
+  redirect, retry, credential, cookie, websocket, command or state change.
 - **Credential-bypass checks (in-product public secrets):** a check that
   confirms a public in-product secret is accepted submits only locally minted
   bearer tokens for a fabricated identity to non-sensitive identity, RBAC or
@@ -756,6 +763,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | --- | --- | --- |
 | [CVE-2026-159153](agent/exploits/cve_2026_159153.py) | [Platypush unauthenticated path traversal in /resources](docs/cve-2026-159153.md) | Remote |
 | [CVE-2026-158949](agent/exploits/cve_2026_158949.py) | [Daily Stock Analysis SPA fallback path traversal](docs/cve-2026-158949.md) | Remote |
+| [CVE-2026-158987](agent/exploits/cve_2026_158987.py) | [goshs command mode runs without authentication](docs/cve-2026-158987.md) | Remote |
 | [CVE-2026-158247](agent/exploits/cve_2026_158247.py) | [OpenDeepWiki missing authorization exposes private repositories](docs/cve-2026-158247.md) | Remote |
 | [CVE-2026-157915](agent/exploits/cve_2026_157915.py) | [Ikaros Subsonic API missing authentication](docs/cve-2026-157915.md) | Remote |
 | [CVE-2026-157914](agent/exploits/cve_2026_157914.py) | [Lucee Admin.cfc missing authentication](docs/cve-2026-157914.md) | Remote |
