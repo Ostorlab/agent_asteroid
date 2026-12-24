@@ -14,6 +14,13 @@ from packaging import version
 from agent.exploits import common
 
 MAX_REDIRECTS = 2
+# Floor timeout, in seconds, applied to every request an exploit session makes
+# when the caller passes no timeout. The sessions live for the whole process and
+# are shared across exploits; a request made without a timeout waits forever on a
+# host that accepts the connection but never replies, stalling the worker and,
+# once every worker is stalled, the whole universe. A caller that needs a
+# different bound still passes its own timeout, which is preserved.
+DEFAULT_REQUEST_TIMEOUT_SECONDS = 30
 
 
 @dataclasses.dataclass
@@ -148,6 +155,38 @@ class HttpSession(cloudscraper.CloudScraper):  # type:ignore[no-any-unimported,m
         self.mount("http://", _CloseConnectionAdapter())
         self.mount("https://", SSLAdapter())
         self.headers["Connection"] = "close"
+
+    def request(
+        self,
+        method: str | bytes,
+        url: str | bytes,
+        *args: Any,
+        **kwargs: Any,
+    ) -> requests.Response:
+        """Send a request, applying the default timeout when the caller gave none.
+
+        Every ``get``/``post``/``head`` an exploit makes funnels through here, so
+        this is the single point that keeps a request from hanging forever on a
+        host that accepts the connection but never replies. An explicit timeout,
+        including ``None`` replaced by the default, is otherwise left untouched.
+        """
+        if kwargs.get("timeout") is None:
+            kwargs["timeout"] = DEFAULT_REQUEST_TIMEOUT_SECONDS
+        response: requests.Response = super().request(method, url, *args, **kwargs)
+        return response
+
+    def send(
+        self, request: requests.PreparedRequest, **kwargs: Any
+    ) -> requests.Response:
+        """Send a prepared request, applying the default timeout when none is given.
+
+        ``session.send`` with a self-prepared request bypasses ``request`` and its
+        default, so the same floor is enforced here for that path.
+        """
+        if kwargs.get("timeout") is None:
+            kwargs["timeout"] = DEFAULT_REQUEST_TIMEOUT_SECONDS
+        response: requests.Response = super().send(request, **kwargs)
+        return response
 
 
 class Exploit(abc.ABC):

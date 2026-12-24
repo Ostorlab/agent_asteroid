@@ -9,6 +9,7 @@ from typing import Self
 import pytest
 import requests
 from ostorlab.agent.mixins import agent_report_vulnerability_mixin
+from pytest_mock import plugin
 
 from agent import definitions
 
@@ -331,3 +332,68 @@ def testCreateVulnerability_whenAllMetadataFields_setsAllFields() -> None:
     assert vulnerability.entry.targeted_by_malware is True
     assert vulnerability.entry.targeted_by_ransomware is True
     assert vulnerability.entry.targeted_by_nation_state is True
+
+
+def testHttpSessionRequest_whenNoTimeoutGiven_appliesDefaultTimeout(
+    keep_alive_servers: list[_KeepAliveServer],
+    mocker: plugin.MockerFixture,
+) -> None:
+    """A request made without a timeout must still reach the transport bounded.
+
+    The exploit sessions live for the whole process; before this a request made
+    with no ``timeout`` would wait forever on a host that accepts the connection
+    but never replies, stalling the worker. ``HttpSession`` now applies
+    ``DEFAULT_REQUEST_TIMEOUT_SECONDS`` so the transport always receives a bound.
+    """
+    send_spy = mocker.spy(requests.adapters.HTTPAdapter, "send")
+    session = definitions.HttpSession()
+    server = keep_alive_servers[0]
+    try:
+        session.get(f"http://127.0.0.1:{server.port}/")
+    finally:
+        session.close()
+
+    assert (
+        send_spy.call_args.kwargs["timeout"]
+        == definitions.DEFAULT_REQUEST_TIMEOUT_SECONDS
+    )
+
+
+def testHttpSessionRequest_whenTimeoutGiven_preservesCallerTimeout(
+    keep_alive_servers: list[_KeepAliveServer],
+    mocker: plugin.MockerFixture,
+) -> None:
+    """A caller that passes its own timeout keeps it; the default never overrides it."""
+    send_spy = mocker.spy(requests.adapters.HTTPAdapter, "send")
+    session = definitions.HttpSession()
+    server = keep_alive_servers[0]
+    try:
+        session.get(f"http://127.0.0.1:{server.port}/", timeout=7)
+    finally:
+        session.close()
+
+    assert send_spy.call_args.kwargs["timeout"] == 7
+
+
+def testHttpSessionSend_whenPreparedRequestHasNoTimeout_appliesDefaultTimeout(
+    keep_alive_servers: list[_KeepAliveServer],
+    mocker: plugin.MockerFixture,
+) -> None:
+    """``session.send`` bypasses ``request`` and its default, so the floor is
+    enforced on that path too (``defensive_http.send_anonymous`` and others use it).
+    """
+    send_spy = mocker.spy(requests.adapters.HTTPAdapter, "send")
+    session = definitions.HttpSession()
+    server = keep_alive_servers[0]
+    url = f"http://127.0.0.1:{server.port}/"
+    try:
+        prepared = requests.Request("GET", url).prepare()
+        with session.send(prepared):
+            pass
+    finally:
+        session.close()
+
+    assert (
+        send_spy.call_args.kwargs["timeout"]
+        == definitions.DEFAULT_REQUEST_TIMEOUT_SECONDS
+    )
