@@ -63,15 +63,17 @@ Checks that need more than a metadata read stay within these constraints:
   anonymous GETs: up to three `GET <base>/openapi.json` (256 KiB) attribution
   reads — one per candidate base — then, for each attributed base, a
   `GET <base>/` landing read (64 KiB) that answers the SPA document, one
-  `GET <base>/%2e%2e/ostorlab-<random>.txt` control (64 KiB, read in full so
-  a marker after the SPA prefix is still seen) that must answer 200 with the
-  SPA document markers and no product-file marker, and
+  `GET <base>/%2e%2e/ostorlab-<random>.txt` control (64 KiB cap, read past
+  both SPA markers so a product-file marker appended after the SPA document is
+  still seen) that must answer 200 with the `dsa-web` title and `id="root"` and
+  no product-file marker, and
   `GET <base>/%2e%2e/requirements.txt` (64 KiB) with the encoded dot segments
   preserved, plus one `GET <base>/%2e%2e/main.py` read (64 KiB) when the
   manifest falls through. It reports only when a product-owned non-secret
   file's marker is returned instead of the SPA document; it never requests or
   retains `.env`, a credential or a configuration value; it follows no
-  redirect and changes no state. At most three base candidates are probed,
+  redirect, retries nothing and changes no state. At most three base candidates
+  are probed,
   with one shared 20-second deadline.
 - **CVE-2026-147178 (WowRevenue coupon list):** sends at most seven anonymous
   GETs: up to four `GET <prefix>/wp-json/` candidate reads (the scanned path's
