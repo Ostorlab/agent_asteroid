@@ -49,7 +49,42 @@ Checks that need more than a metadata read stay within these constraints:
   the three bases. One shared 20-second deadline; no redirect or retry; no
   cookie, credential, configuration value, database, session token or
   `/execute` call; no response body is echoed into the finding.
-
+- **CVE-2026-158987 (goshs command mode missing authentication):** sends
+  anonymous GETs only: `<base>/` for attribution and `<base>/?goshs-info` for
+  the state read, two GETs per base across at most six bases (five progressive
+  mount prefixes plus the origin root), at most 12 GETs in total; reports only
+  when the response names goshs (`Server: goshs/<release>` or the landing title
+  plus `goshs-logo`) and the info document answers `cli:"true"` with
+  `auth:"false"`. 64 KiB info cap and one shared 20-second deadline; no
+  redirect, retry, credential, cookie, websocket, command or state change.
+- **CVE-2026-159174 (local-content-share /download traversal):** sends
+  anonymous GETs only: `GET /` to attribute the product from its exact
+  title, heading and manifest link, then one `GET /download/...` request per
+  climb depth (one to eight encoded `%2e%2e` segments) ending in
+  `etc/os-release`, with the encoding preserved on the wire, and one random
+  missing-file control at whichever depth answered; it reports only when the
+  200 body carries the release markers (`PRETTY_NAME=` plus a line-start `ID=`
+  or `VERSION_ID=`) with no `<html`/`<!doctype html` markup and the control
+  answers 404. At most one 32 KiB landing read, eight 8 KiB traversal reads
+  and one 8 KiB control inside one shared 20-second deadline; no redirect,
+  retry, credential, cookie, uploaded content or mutating route, and no
+  response body is echoed into the finding.
+- **CVE-2026-158827 (Komodo Core API-key authentication):** sends no real
+  credential and no state-changing method. It reads `GET <base>/version` (at
+  most three candidate bases: the scanned path, the target path and the origin
+  root), which must return a dotted release in 2.0.0 through 2.3.x. For each
+  matched base it sends one anonymous `POST <base>/auth/manage` carrying
+  `{"type":"GetUserId","params":{}}`, which must answer the product's 401
+  `Invalid client credentials`. On the base whose gate answered 401 it sends
+  the same read-only body twice with one synthetic non-existent `X-API-KEY`
+  under two different synthetic `X-API-SECRET` values, and reports only when
+  both answer the product's 404 `No api key with key found`; a 2.3.x build
+  that compares the secret and answers the generic 401 to both probes is not
+  reported. A 10-second deadline covers attribution (the `/version` reads and
+  anonymous gate POSTs), and a separate 10-second deadline covers the two
+  confirmation probes, with a 64 KiB body cap, no redirect or retry, no
+  cookie, nothing echoed from a response into the finding, and no management
+  method that changes state.
 - **Credential-bypass checks (in-product public secrets):** a check that
   confirms a public in-product secret is accepted submits only locally minted
   bearer tokens for a fabricated identity to non-sensitive identity, RBAC or
@@ -59,6 +94,22 @@ Checks that need more than a metadata read stay within these constraints:
   `roles: [public, admin]` with `options.showSettings: true`) and exercises
   them only against the identity endpoint and a non-existent-resource lookup
   that cannot succeed; it never performs an administrative action.
+- **CVE-2026-158949 (Daily Stock Analysis SPA fallback):** sends at most 15
+  anonymous GETs: up to three `GET <base>/openapi.json` (256 KiB) attribution
+  reads — one per candidate base — then, for each attributed base, a
+  `GET <base>/` landing read (64 KiB) that answers the SPA document, one
+  `GET <base>/%2e%2e/ostorlab-<random>.txt` control (64 KiB cap, read past
+  both SPA markers so a product-file marker appended after the SPA document is
+  still seen) that must answer 200 with the `dsa-web` title and `id="root"` and
+  no product-file marker, and
+  `GET <base>/%2e%2e/requirements.txt` (64 KiB) with the encoded dot segments
+  preserved, plus one `GET <base>/%2e%2e/main.py` read (64 KiB) when the
+  manifest falls through. It reports only when a product-owned non-secret
+  file's marker is returned instead of the SPA document; it never requests or
+  retains `.env`, a credential or a configuration value; it follows no
+  redirect, retries nothing and changes no state. At most three base candidates
+  are probed,
+  with one shared 20-second deadline.
 - **CVE-2026-147178 (WowRevenue coupon list):** sends at most seven anonymous
   GETs: up to four `GET <prefix>/wp-json/` candidate reads (the scanned path's
   deployment prefixes, deepest first, plus the origin root; deep paths keep
@@ -740,6 +791,10 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | --- | --- | --- |
 | [CVE-2026-159152](agent/exploits/cve_2026_159152.py) | [facileManager unauthenticated SSH private-key disclosure](docs/cve-2026-159152.md) | Remote |
 | [CVE-2026-159153](agent/exploits/cve_2026_159153.py) | [Platypush unauthenticated path traversal in /resources](docs/cve-2026-159153.md) | Remote |
+| [CVE-2026-158949](agent/exploits/cve_2026_158949.py) | [Daily Stock Analysis SPA fallback path traversal](docs/cve-2026-158949.md) | Remote |
+| [CVE-2026-158987](agent/exploits/cve_2026_158987.py) | [goshs command mode runs without authentication](docs/cve-2026-158987.md) | Remote |
+| [CVE-2026-159174](agent/exploits/cve_2026_159174.py) | [local-content-share unauthenticated file read through /download](docs/cve-2026-159174.md) | Remote |
+| [CVE-2026-158827](agent/exploits/cve_2026_158827.py) | [Komodo Core API-key authentication bypass through /auth/manage](docs/cve-2026-158827.md) | Remote |
 | [CVE-2026-158247](agent/exploits/cve_2026_158247.py) | [OpenDeepWiki missing authorization exposes private repositories](docs/cve-2026-158247.md) | Remote |
 | [CVE-2026-157915](agent/exploits/cve_2026_157915.py) | [Ikaros Subsonic API missing authentication](docs/cve-2026-157915.md) | Remote |
 | [CVE-2026-157914](agent/exploits/cve_2026_157914.py) | [Lucee Admin.cfc missing authentication](docs/cve-2026-157914.md) | Remote |
