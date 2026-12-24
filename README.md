@@ -44,19 +44,19 @@ Checks that need more than a metadata read stay within these constraints:
   them only against the identity endpoint and a non-existent-resource lookup
   that cannot succeed; it never performs an administrative action.
 - **CVE-2026-158949 (Daily Stock Analysis SPA fallback):** sends at most 15
-  anonymous GETs: up to three `GET <base>/openapi.json` (64 KiB) attribution
-  reads — one per candidate base — then, for each attributed base whose
-  landing read (64 KiB) answers the SPA document, one random missing
-  `%2e%2e/ostorlab-<random>.txt` control (64 KiB, stopping as soon as both SPA
-  markers are seen) that must answer 200 with the SPA document markers and no
-  product-file marker, and
+  anonymous GETs: up to three `GET <base>/openapi.json` (256 KiB) attribution
+  reads — one per candidate base — then, for each attributed base, a
+  `GET <base>/` landing read (64 KiB) that answers the SPA document, one
+  `GET <base>/%2e%2e/ostorlab-<random>.txt` control (64 KiB, stopping as soon
+  as both SPA markers are seen) that must answer 200 with the SPA document
+  markers and no product-file marker, and
   `GET <base>/%2e%2e/requirements.txt` (64 KiB) with the encoded dot segments
-  preserved, plus one `%2e%2e/main.py` read (64 KiB) when the manifest falls
-  through. It reports only when a product-owned non-secret file's marker is
-  returned instead of the SPA document; it never requests or retains `.env`, a
-  credential or a configuration value; it follows no redirect and changes no
-  state. At most three base candidates are probed, with one shared
-  20-second deadline.
+  preserved, plus one `GET <base>/%2e%2e/main.py` read (64 KiB) when the
+  manifest falls through. It reports only when a product-owned non-secret
+  file's marker is returned instead of the SPA document; it never requests or
+  retains `.env`, a credential or a configuration value; it follows no
+  redirect and changes no state. At most three base candidates are probed,
+  with one shared 20-second deadline.
 - **CVE-2026-147178 (WowRevenue coupon list):** sends at most seven anonymous
   GETs: up to four `GET <prefix>/wp-json/` candidate reads (the scanned path's
   deployment prefixes, deepest first, plus the origin root; deep paths keep
