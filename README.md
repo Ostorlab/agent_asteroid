@@ -37,19 +37,18 @@ Checks that need more than a metadata read stay within these constraints:
 - **CVE-2026-159153 (Platypush `/resources` traversal):** sends anonymous GETs
   only: up to two `GET <base>/login` (or `/register`) landing reads (32 KiB)
   per candidate base across at most three bases (up to two ancestor prefixes,
-  deepest first, then the origin root); one random unconfigured-name control
-  per attributed base (`ostorlab-<random>`, three `..%2f` segments, 8 KiB) that
-  must not return the release document; then, for each tried resource name —
-  `photos`, `videos` and `music` from the upstream example map plus the common
-  `images` synonym — one encoded
+  deepest first, then the origin root). One random unconfigured-name control
+  per attributed base (`ostorlab-<random>`, three `..%2f` segments, 8 KiB)
+  must neither fail nor return the release document. It then sends, for each
+  tried resource name — `photos`, `videos` and `music` from the upstream
+  example map plus the common `images` synonym — one encoded
   `GET <base>/resources/<name>/` with one to five `..%2f` segments followed by
   `etc%2fos-release` (8 KiB) until one returns the host's non-sensitive
-  `/etc/os-release` document (PRETTY_NAME plus ID or VERSION_ID) — at most 20
-  traversal GETs per attributed base (four names × five depths), 60 across the
-  three bases. One shared 20-second
-  deadline; no redirect or retry; no cookie, credential, configuration value,
-  database, session token or `/execute` call; no response body is echoed into
-  the finding.
+  `/etc/os-release` document (PRETTY_NAME plus ID or VERSION_ID), at most 20
+  traversal GETs per attributed base (four names × five depths) and 60 across
+  the three bases. One shared 20-second deadline; no redirect or retry; no
+  cookie, credential, configuration value, database, session token or
+  `/execute` call; no response body is echoed into the finding.
 
 - **Credential-bypass checks (in-product public secrets):** a check that
   confirms a public in-product secret is accepted submits only locally minted
