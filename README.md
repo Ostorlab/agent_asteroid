@@ -57,6 +57,18 @@ Checks that need more than a metadata read stay within these constraints:
   plus `goshs-logo`) and the info document answers `cli:"true"` with
   `auth:"false"`. 64 KiB info cap and one shared 20-second deadline; no
   redirect, retry, credential, cookie, websocket, command or state change.
+- **CVE-2026-159174 (local-content-share /download traversal):** sends
+  anonymous GETs only: `GET /` to attribute the product from its exact
+  title, heading and manifest link, then one `GET /download/...` request per
+  climb depth (one to eight encoded `%2e%2e` segments) ending in
+  `etc/os-release`, with the encoding preserved on the wire, and one random
+  missing-file control at whichever depth answered; it reports only when the
+  200 body carries the release markers (`PRETTY_NAME=` plus a line-start `ID=`
+  or `VERSION_ID=`) with no `<html`/`<!doctype html` markup and the control
+  answers 404. At most one 32 KiB landing read, eight 8 KiB traversal reads
+  and one 8 KiB control inside one shared 20-second deadline; no redirect,
+  retry, credential, cookie, uploaded content or mutating route, and no
+  response body is echoed into the finding.
 - **Credential-bypass checks (in-product public secrets):** a check that
   confirms a public in-product secret is accepted submits only locally minted
   bearer tokens for a fabricated identity to non-sensitive identity, RBAC or
@@ -558,7 +570,7 @@ Checks that need more than a metadata read stay within these constraints:
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 23 December 2026._
+_Coverage snapshot: 24 December 2026._
 
 The yearly lists below contain 910 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
@@ -764,6 +776,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-159153](agent/exploits/cve_2026_159153.py) | [Platypush unauthenticated path traversal in /resources](docs/cve-2026-159153.md) | Remote |
 | [CVE-2026-158949](agent/exploits/cve_2026_158949.py) | [Daily Stock Analysis SPA fallback path traversal](docs/cve-2026-158949.md) | Remote |
 | [CVE-2026-158987](agent/exploits/cve_2026_158987.py) | [goshs command mode runs without authentication](docs/cve-2026-158987.md) | Remote |
+| [CVE-2026-159174](agent/exploits/cve_2026_159174.py) | [local-content-share unauthenticated file read through /download](docs/cve-2026-159174.md) | Remote |
 | [CVE-2026-158247](agent/exploits/cve_2026_158247.py) | [OpenDeepWiki missing authorization exposes private repositories](docs/cve-2026-158247.md) | Remote |
 | [CVE-2026-157915](agent/exploits/cve_2026_157915.py) | [Ikaros Subsonic API missing authentication](docs/cve-2026-157915.md) | Remote |
 | [CVE-2026-157914](agent/exploits/cve_2026_157914.py) | [Lucee Admin.cfc missing authentication](docs/cve-2026-157914.md) | Remote |
