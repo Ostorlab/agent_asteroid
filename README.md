@@ -45,10 +45,11 @@ Checks that need more than a metadata read stay within these constraints:
   `X-API-KEY` under two different synthetic `X-API-SECRET` values must both
   answer the product's 404 `No api key with key found`; a 2.3.x build that
   compares the secret and answers the generic 401 to both probes is not
-  reported. A 10-second deadline covers the attribution reads and a
-  separate 10-second deadline the two confirmation reads, with a 64 KiB body
-  cap, no redirect or retry, no cookie, nothing echoed from a response into
-  the finding, and no management method that changes state.
+  reported. A 10-second deadline covers attribution (the `/version` reads and
+  anonymous gate POSTs), and a separate 10-second deadline covers the two
+  confirmation probes, with a 64 KiB body cap, no redirect or retry, no
+  cookie, nothing echoed from a response into the finding, and no management
+  method that changes state.
 - **Credential-bypass checks (in-product public secrets):** a check that
   confirms a public in-product secret is accepted submits only locally minted
   bearer tokens for a fabricated identity to non-sensitive identity, RBAC or
