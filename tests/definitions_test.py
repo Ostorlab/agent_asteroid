@@ -5,12 +5,16 @@ import socketserver
 import threading
 from collections.abc import Generator
 from typing import Self
+from unittest import mock
 
 import pytest
 import requests
 from ostorlab.agent.mixins import agent_report_vulnerability_mixin
+from pytest_mock import plugin
+from urllib3 import connectionpool
 
 from agent import definitions
+from agent.exploits import cve_2014_7169, cve_2018_14558
 
 
 class _KeepAliveHandler(socketserver.BaseRequestHandler):
@@ -331,3 +335,62 @@ def testCreateVulnerability_whenAllMetadataFields_setsAllFields() -> None:
     assert vulnerability.entry.targeted_by_malware is True
     assert vulnerability.entry.targeted_by_ransomware is True
     assert vulnerability.entry.targeted_by_nation_state is True
+
+
+def _spy_transport_timeout(mocker: plugin.MockerFixture) -> mock.MagicMock:
+    """Spy on the pool manager call that receives the timeout put on the socket."""
+    return mocker.spy(connectionpool.HTTPConnectionPool, "urlopen")
+
+
+def testHttpSession_whenNoTimeoutGiven_appliesDefaultTimeout(
+    keep_alive_servers: list[_KeepAliveServer],
+    mocker: plugin.MockerFixture,
+) -> None:
+    """Every way of sending a request must be bounded when no timeout is given."""
+    urlopen_spy = _spy_transport_timeout(mocker)
+    session = definitions.HttpSession()
+    url = f"http://127.0.0.1:{keep_alive_servers[0].port}/"
+
+    session.get(url)
+    session.get(url, timeout=None)
+    session.send(requests.Request("GET", url).prepare())
+    session.get_adapter(url).send(requests.Request("GET", url).prepare())
+
+    timeouts = [call.kwargs["timeout"] for call in urlopen_spy.call_args_list]
+    assert len(timeouts) == 4
+    assert all(
+        timeout.connect_timeout == definitions.DEFAULT_REQUEST_TIMEOUT_SECONDS
+        and timeout.read_timeout == definitions.DEFAULT_REQUEST_TIMEOUT_SECONDS
+        for timeout in timeouts
+    )
+
+
+def testHttpSession_whenTimeoutGiven_preservesCallerTimeout(
+    keep_alive_servers: list[_KeepAliveServer],
+    mocker: plugin.MockerFixture,
+) -> None:
+    """A caller timeout is kept, whether passed by keyword or by position."""
+    urlopen_spy = _spy_transport_timeout(mocker)
+    session = definitions.HttpSession()
+    url = f"http://127.0.0.1:{keep_alive_servers[0].port}/"
+
+    session.get(url, timeout=7)
+    session.request("GET", url, None, None, None, None, None, None, 7)
+    session.get_adapter(url).send(requests.Request("GET", url).prepare(), False, 7)
+
+    timeouts = [call.kwargs["timeout"] for call in urlopen_spy.call_args_list]
+    assert [timeout.read_timeout for timeout in timeouts] == [7, 7, 7]
+
+
+@pytest.mark.parametrize(
+    "longest_delay",
+    [
+        max(cve_2014_7169.DELAYS) + cve_2014_7169.MAX_DELAY_DIFFERENCE,
+        max(cve_2018_14558.DELAYS) + cve_2018_14558.MAX_DELAY_DIFFERENCE,
+    ],
+)
+def testDefaultRequestTimeout_whenExploitIsTimeBased_exceedsItsLongestDelay(
+    longest_delay: int,
+) -> None:
+    """These exploits pass no timeout: a shorter default would hide a vulnerable target."""
+    assert definitions.DEFAULT_REQUEST_TIMEOUT_SECONDS > longest_delay
