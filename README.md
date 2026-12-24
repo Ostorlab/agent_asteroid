@@ -40,14 +40,15 @@ Checks that need more than a metadata read stay within these constraints:
   `fm-modules/facileManager/images/favicon.png`, `id="loginform"`); one
   random-key control `POST <base>/admin-servers.php?ssh=key_priv` with
   `AUTHKEY=ostorlab-<hex>` must not return a serialised private key; then, per
-  attributed base, at most three module POSTs (`module_name=fmDNS`, `fmDHCP`,
-  `fmFirewall` with `module_type=CLIENT`, `compress=0` and the constant
-  `AUTHKEY=default`). At most three candidate bases (scanned path, target
-  path, origin root), one landing GET, one random-key control POST and at most
-  three module POSTs per base (at most 15 requests in total), 64 KiB body
+  attributed base, at most four module POSTs (`module_name=fmDNS`, `fmDHCP`,
+  `fmFirewall`, `fmWifi` with `module_type=CLIENT`, `compress=0` and the
+  constant `AUTHKEY=default`). At most three candidate bases (scanned path,
+  target path, origin root), one landing GET, one random-key control POST and
+  at most four module POSTs per base (at most 18 requests in total), 64 KiB body
   caps, one shared 20-second deadline, no redirects and no retries. It reports
-  only a PHP-serialised PEM private key and retains only the key type; the key
-  body is never stored, logged or reported. It never logs in and never connects
+  only when a response is a PHP-serialised PEM private key, and retains only
+  the key type; the key body is never stored, logged or reported. It never logs
+  in and never connects
   to a managed server.
 - **CVE-2026-159153 (Platypush `/resources` traversal):** sends anonymous GETs
   only: up to two `GET <base>/login` (or `/register`) landing reads (32 KiB)
