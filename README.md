@@ -63,9 +63,9 @@ Checks that need more than a metadata read stay within these constraints:
   anonymous GETs: up to three `GET <base>/openapi.json` (256 KiB) attribution
   reads — one per candidate base — then, for each attributed base, a
   `GET <base>/` landing read (64 KiB) that answers the SPA document, one
-  `GET <base>/%2e%2e/ostorlab-<random>.txt` control (64 KiB, stopping as soon
-  as both SPA markers are seen) that must answer 200 with the SPA document
-  markers and no product-file marker, and
+  `GET <base>/%2e%2e/ostorlab-<random>.txt` control (64 KiB, read in full so
+  a marker after the SPA prefix is still seen) that must answer 200 with the
+  SPA document markers and no product-file marker, and
   `GET <base>/%2e%2e/requirements.txt` (64 KiB) with the encoded dot segments
   preserved, plus one `GET <base>/%2e%2e/main.py` read (64 KiB) when the
   manifest falls through. It reports only when a product-owned non-secret
