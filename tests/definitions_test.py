@@ -379,8 +379,8 @@ def testHttpSessionSend_whenPreparedRequestHasNoTimeout_appliesDefaultTimeout(
     keep_alive_servers: list[_KeepAliveServer],
     mocker: plugin.MockerFixture,
 ) -> None:
-    """``session.send`` bypasses ``request`` and its default, so the floor is
-    enforced on that path too (``defensive_http.send_anonymous`` and others use it).
+    """``session.send`` with a prepared request bypasses ``request``, so the default
+    timeout must be applied on that path too.
     """
     send_spy = mocker.spy(requests.adapters.HTTPAdapter, "send")
     session = definitions.HttpSession()

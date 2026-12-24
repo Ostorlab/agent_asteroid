@@ -166,9 +166,9 @@ class HttpSession(cloudscraper.CloudScraper):  # type:ignore[no-any-unimported,m
         """Send a request, applying the default timeout when the caller gave none.
 
         Every ``get``/``post``/``head`` an exploit makes funnels through here, so
-        this is the single point that keeps a request from hanging forever on a
-        host that accepts the connection but never replies. An explicit timeout,
-        including ``None`` replaced by the default, is otherwise left untouched.
+        a host that accepts the connection but never replies cannot block it
+        forever. A missing timeout or ``None`` gets the default; any other value
+        is left untouched.
         """
         if kwargs.get("timeout") is None:
             kwargs["timeout"] = DEFAULT_REQUEST_TIMEOUT_SECONDS
@@ -181,7 +181,9 @@ class HttpSession(cloudscraper.CloudScraper):  # type:ignore[no-any-unimported,m
         """Send a prepared request, applying the default timeout when none is given.
 
         ``session.send`` with a self-prepared request bypasses ``request`` and its
-        default, so the same floor is enforced here for that path.
+        default, so the same default is applied here. Direct
+        ``session.get_adapter(url).send(...)`` calls bypass both methods and must
+        pass their own timeout.
         """
         if kwargs.get("timeout") is None:
             kwargs["timeout"] = DEFAULT_REQUEST_TIMEOUT_SECONDS
