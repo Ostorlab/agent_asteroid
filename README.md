@@ -34,6 +34,13 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-158987 (goshs command mode missing authentication):** sends
+  anonymous GETs only: `<base>/` for attribution and `<base>/?goshs-info` for
+  the state read, two GETs per base across at most six bases (five progressive
+  mount prefixes plus the origin root), at most 12 GETs in total; reports only
+  when the landing names goshs and the info document answers `cli:"true"` with
+  `auth:"false"`. 64 KiB info cap and one shared 20-second deadline; no
+  redirect, retry, credential, cookie, websocket, command or state change.
 - **Credential-bypass checks (in-product public secrets):** a check that
   confirms a public in-product secret is accepted submits only locally minted
   bearer tokens for a fabricated identity to non-sensitive identity, RBAC or
