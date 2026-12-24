@@ -14,12 +14,8 @@ from packaging import version
 from agent.exploits import common
 
 MAX_REDIRECTS = 2
-# Floor timeout, in seconds, applied to every request an exploit session makes
-# when the caller passes no timeout. The sessions live for the whole process and
-# are shared across exploits; a request made without a timeout waits forever on a
-# host that accepts the connection but never replies, stalling the worker and,
-# once every worker is stalled, the whole universe. A caller that needs a
-# different bound still passes its own timeout, which is preserved.
+# Applied to every exploit request whose caller passes no timeout. It bounds the
+# connection and each wait for data, not the total duration of the request.
 DEFAULT_REQUEST_TIMEOUT_SECONDS = 30
 
 
@@ -113,6 +109,23 @@ class _CloseConnectionAdapter(requests.adapters.HTTPAdapter):
         request.headers["Connection"] = "close"
         super().add_headers(request, **kwargs)
 
+    def send(
+        self,
+        request: requests.PreparedRequest,
+        stream: bool = False,
+        timeout: Any = None,
+        *args: Any,
+        **kwargs: Any,
+    ) -> requests.Response:
+        """Apply the default timeout when the caller gave none.
+
+        Without it, a host that accepts the connection but never replies blocks
+        the request forever.
+        """
+        if timeout is None:
+            timeout = DEFAULT_REQUEST_TIMEOUT_SECONDS
+        return super().send(request, stream, timeout, *args, **kwargs)
+
 
 class SSLAdapter(_CloseConnectionAdapter):
     def init_poolmanager(
@@ -155,40 +168,6 @@ class HttpSession(cloudscraper.CloudScraper):  # type:ignore[no-any-unimported,m
         self.mount("http://", _CloseConnectionAdapter())
         self.mount("https://", SSLAdapter())
         self.headers["Connection"] = "close"
-
-    def request(
-        self,
-        method: str | bytes,
-        url: str | bytes,
-        *args: Any,
-        **kwargs: Any,
-    ) -> requests.Response:
-        """Send a request, applying the default timeout when the caller gave none.
-
-        Every ``get``/``post``/``head`` an exploit makes funnels through here, so
-        a host that accepts the connection but never replies cannot block it
-        forever. A missing timeout or ``None`` gets the default; any other value
-        is left untouched.
-        """
-        if kwargs.get("timeout") is None:
-            kwargs["timeout"] = DEFAULT_REQUEST_TIMEOUT_SECONDS
-        response: requests.Response = super().request(method, url, *args, **kwargs)
-        return response
-
-    def send(
-        self, request: requests.PreparedRequest, **kwargs: Any
-    ) -> requests.Response:
-        """Send a prepared request, applying the default timeout when none is given.
-
-        ``session.send`` with a self-prepared request bypasses ``request`` and its
-        default, so the same default is applied here. Direct
-        ``session.get_adapter(url).send(...)`` calls bypass both methods and must
-        pass their own timeout.
-        """
-        if kwargs.get("timeout") is None:
-            kwargs["timeout"] = DEFAULT_REQUEST_TIMEOUT_SECONDS
-        response: requests.Response = super().send(request, **kwargs)
-        return response
 
 
 class Exploit(abc.ABC):
