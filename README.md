@@ -43,17 +43,19 @@ Checks that need more than a metadata read stay within these constraints:
   `roles: [public, admin]` with `options.showSettings: true`) and exercises
   them only against the identity endpoint and a non-existent-resource lookup
   that cannot succeed; it never performs an administrative action.
-- **CVE-2026-158949 (Daily Stock Analysis SPA fallback):** sends at most four
-  anonymous GETs for an attributed base: `GET <base>/openapi.json` (64 KiB)
-  and `GET <base>/` (64 KiB) for attribution and the SPA check, one random
-  missing `%2e%2e/ostorlab-<random>.txt` control (8 KiB) that must fall
-  through to the SPA document, and `GET <base>/%2e%2e/requirements.txt`
-  (64 KiB) with the encoded dot segments preserved; a deployment without the
-  manifest gets one more `%2e%2e/main.py` read. It reports only when a
-  product-owned non-secret file's marker is returned instead of the SPA
-  document; it never requests or retains `.env`, a credential or a
-  configuration value, follows no redirect and changes no state. At most
-  three base candidates are probed, with one shared 20-second deadline.
+- **CVE-2026-158949 (Daily Stock Analysis SPA fallback):** sends at most 15
+  anonymous GETs: up to three `GET <base>/openapi.json` (64 KiB) attribution
+  reads — one per candidate base — then, for each attributed base whose
+  landing answers the SPA document (64 KiB), one random missing
+  `%2e%2e/ostorlab-<random>.txt` control (8 KiB) that must answer 200 with
+  the SPA document markers and no product-file marker, and
+  `GET <base>/%2e%2e/requirements.txt` (64 KiB) with the encoded dot segments
+  preserved, plus one `%2e%2e/main.py` read when the manifest falls through.
+  It reports only when a product-owned non-secret file's marker is returned
+  instead of the SPA document; it never requests or retains `.env`, a
+  credential or a configuration value, follows no redirect and changes no
+  state. At most three base candidates are probed, with one shared
+  20-second deadline.
 - **CVE-2026-147178 (WowRevenue coupon list):** sends at most seven anonymous
   GETs: up to four `GET <prefix>/wp-json/` candidate reads (the scanned path's
   deployment prefixes, deepest first, plus the origin root; deep paths keep
@@ -524,15 +526,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 824 |
+| CVEs checked automatically during an `oxo` scan | 825 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **909** |
+| **Unique CVEs covered** | **910** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 23 December 2026._
 
-The yearly lists below contain 909 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 910 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -543,7 +545,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (824 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (825 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
