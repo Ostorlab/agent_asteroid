@@ -46,9 +46,10 @@ Checks that need more than a metadata read stay within these constraints:
 - **CVE-2026-158949 (Daily Stock Analysis SPA fallback):** sends at most 15
   anonymous GETs: up to three `GET <base>/openapi.json` (64 KiB) attribution
   reads — one per candidate base — then, for each attributed base whose
-  landing answers the SPA document (64 KiB), one random missing
-  `%2e%2e/ostorlab-<random>.txt` control (8 KiB) that must answer 200 with
-  the SPA document markers and no product-file marker, and
+  landing read (64 KiB) answers the SPA document, one random missing
+  `%2e%2e/ostorlab-<random>.txt` control (64 KiB, stopping as soon as both SPA
+  markers are seen) that must answer 200 with the SPA document markers and no
+  product-file marker, and
   `GET <base>/%2e%2e/requirements.txt` (64 KiB) with the encoded dot segments
   preserved, plus one `%2e%2e/main.py` read (64 KiB) when the manifest falls
   through. It reports only when a product-owned non-secret file's marker is
