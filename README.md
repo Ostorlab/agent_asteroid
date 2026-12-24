@@ -36,9 +36,10 @@ Checks that need more than a metadata read stay within these constraints:
 
 - **CVE-2026-159174 (local-content-share /download traversal):** sends
   anonymous GETs only: `GET /` to attribute the product from its exact
-  title, heading and manifest link, then one `GET
-  /download/<one to eight `%2e%2e` segments>/etc/os-release` per depth with
-  the encoding preserved on the wire, and one random missing-file control at
+  title, heading and manifest link, then one `GET /download/...` request per
+  climb depth (one to eight encoded `%2e%2e` segments) ending in
+  `etc/os-release`, with the encoding preserved on the wire, and one random
+  missing-file control at
   the winning depth; it reports only when the non-HTML release document is
   returned and the control answers 404. At most one 32 KiB landing read,
   eight 8 KiB traversal reads and one 8 KiB control inside one shared
