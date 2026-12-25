@@ -47,9 +47,8 @@ Checks that need more than a metadata read stay within these constraints:
   at most four module POSTs per base (at most 18 requests in total), 64 KiB body
   caps, one shared 20-second deadline, no redirects and no retries. It reports
   only when a response is a PHP-serialised PEM private key, and retains only
-  the key type; the key body is never stored, logged or reported. It never logs
-  in and never connects
-  to a managed server.
+  the key type; the key body is never stored, logged or reported. It never
+  logs in, changes no state and never connects to a managed server.
 - **CVE-2026-159153 (Platypush `/resources` traversal):** sends anonymous GETs
   only: up to two `GET <base>/login` (or `/register`) landing reads (32 KiB)
   per candidate base across at most three bases (up to two ancestor prefixes,
