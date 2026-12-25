@@ -46,8 +46,8 @@ Checks that need more than a metadata read stay within these constraints:
   GETs and two listing GETs per base (at most 12 requests in total), 64 KiB
   attribution and
   256 KiB listing caps, one shared 20-second deadline, no redirects and no
-  retries. It retains only the endpoint and the leaking record count; no
-  username, address or token is stored or reported.
+  retries. It retains only the attributed origin, the listing endpoint and the
+  leaking record count; no username, address or token is stored or reported.
 - **CVE-2026-159153 (Platypush `/resources` traversal):** sends anonymous GETs
   only: up to two `GET <base>/login` (or `/register`) landing reads (32 KiB)
   per candidate base across at most three bases (up to two ancestor prefixes,
