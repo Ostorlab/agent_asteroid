@@ -282,3 +282,43 @@ def testReadAdvertisedReleaseDetails_whenHomeAndSiteDiffer_returnsBothBases(
         "/blog/wp/wp-content/plugins/canto/readme.txt",
         "/blog",
     )
+
+
+@pytest.mark.parametrize(
+    "entry,expected",
+    [
+        ("= 1.56.2 (2026-07-30) =", "1.56.2"),
+        ("= 1.56.2 =", "1.56.2"),
+        ("= 1.56 (2026-07-30) =", "1.56"),
+        ("= 1.56.2.1 (2026-07-30) =", "1.56.2.1"),
+    ],
+)
+def testParseChangelogRelease_whenCanonical_returnsVersion(
+    entry: str, expected: str
+) -> None:
+    body = f"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\n{entry}\n\n- Fix.".encode()
+    assert wordpress_metadata.parse_changelog_release(body) == expected
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        b"=== Forminator ===\nStable tag: 1.56.0\n",
+        b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\n= Unreleased =\n",
+        b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\n= v1.56.2 (date) =\n",
+        b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\nThe next release is 1.56.2\n",
+        b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\n",
+    ],
+)
+def testParseChangelogRelease_whenMissingOrNonCanonical_returnsNone(
+    body: bytes,
+) -> None:
+    assert wordpress_metadata.parse_changelog_release(body) is None
+
+
+def testParseChangelogRelease_whenFirstEntryIsNotCanonical_doesNotSkip() -> None:
+    body = (
+        b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\n"
+        b"= Unreleased =\n\n= 1.56.1 (2026-07-28) =\n"
+    )
+    assert wordpress_metadata.parse_changelog_release(body) is None

@@ -157,6 +157,50 @@ def parse_readme(
     return stable_tags[0]
 
 
+_CHANGELOG_HEADING = re.compile(r"==[ \t]+Changelog[ \t]+==", re.IGNORECASE)
+_CHANGELOG_ENTRY = re.compile(
+    r"=[ \t]*(?P<version>[0-9]+(?:\.[0-9]+){0,3})[ \t]*"
+    r"(?:\([^)]*\)[ \t]*)?="
+)
+
+
+def parse_changelog_release(content: bytes) -> str | None:
+    """Read the first versioned entry of a plugin readme's changelog section.
+
+    Some distributed readmes carry a stale ``Stable tag`` while the changelog
+    still names the release actually shipped in the tag (Forminator 1.56.1 and
+    1.56.2 both advertise ``Stable tag: 1.56.0``). The first non-empty line
+    after the exact ``== Changelog ==`` heading must be a canonical versioned
+    entry, either ``= 1.2.3 (date) =`` or ``= 1.2.3 =``. An unreleased, prose,
+    beta, or otherwise non-canonical first entry is inconclusive rather than
+    skipped: a later entry may describe an older release.
+    """
+    try:
+        text = content.decode("utf-8-sig")
+    except UnicodeError:
+        return None
+    if (
+        _DOCUMENT_HTML.search(text) is not None
+        or any(ord(char) < 32 and char not in "\t\r\n" for char in text) is True
+    ):
+        return None
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        if _CHANGELOG_HEADING.fullmatch(line.strip(_ASCII_SPACE)) is None:
+            continue
+        for entry in lines[index + 1 :]:
+            stripped = entry.strip(_ASCII_SPACE)
+            if stripped == "":
+                continue
+            match = _CHANGELOG_ENTRY.fullmatch(stripped)
+            if match is None:
+                return None
+            version = match.group("version")
+            return version if parse_release(version) is not None else None
+        return None
+    return None
+
+
 _THEME_HEADER = re.compile(r"\A\s*/\*(?P<body>.*?)\*/", re.DOTALL)
 _THEME_VERSION_FIELD = re.compile(r"Version[ \t]*:[ \t]*(.*)", re.IGNORECASE)
 
@@ -416,6 +460,48 @@ def read_advertised_release_details(
     ):
         return None
     return release, path, home_base
+
+
+def read_advertised_changelog_release(
+    session: requests.Session,
+    target: definitions.Target,
+    readme_path: str,
+    headings: tuple[str, ...],
+    allow_section_headings: bool = False,
+    *,
+    max_index_bytes: int = MAX_INDEX_BYTES,
+) -> tuple[str, str, str, str] | None:
+    """Read a readme whose Stable tag is stale, using its latest changelog entry.
+
+    Returns ``(advertised_release, readme_path, stable_tag, changelog_release)``
+    where ``advertised_release`` is the higher canonical release of the two.
+    A missing or non-canonical changelog entry is inconclusive, so a fixed
+    release that kept the old Stable tag is never reported from the stale tag
+    alone. Identity, WordPress corroboration and the missing-path control are
+    the same as ``read_advertised_release_details``.
+    """
+    bases = _installation_bases(session, target, max_index_bytes=max_index_bytes)
+    if bases is None:
+        return None
+    _, site_base = bases
+    path = site_base + readme_path
+    content = defensive_metadata.read_bytes(session, target, path)
+    if content is None:
+        return None
+    stable_tag = parse_readme(content, headings, allow_section_headings)
+    changelog_release = parse_changelog_release(content)
+    if (
+        stable_tag is None
+        or changelog_release is None
+        or _missing_static_path(session, target, path.rsplit("/", 1)[0]) is False
+    ):
+        return None
+    stable_parts = parse_release(stable_tag)
+    changelog_parts = parse_release(changelog_release)
+    if stable_parts is None or changelog_parts is None:
+        return None
+    advertised = stable_tag if stable_parts >= changelog_parts else changelog_release
+    return advertised, path, stable_tag, changelog_release
 
 
 def read_advertised_theme_release(
