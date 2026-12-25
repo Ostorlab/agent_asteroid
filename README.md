@@ -34,6 +34,17 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-159131 (Reva `/sciencemesh/discover` SSRF):** applies to
+  plain-HTTP origins only and sends anonymous GETs and POSTs — at most
+  `GET <origin>/.well-known/ocm` (or `/ocm-provider`), one
+  `GET <origin>/sciencemesh/federations`, one
+  `POST <origin>/sciencemesh/discover` with `{}`, up to two loopback POSTs
+  (`http://127.0.0.1:<port>`, `http://localhost:<port>`) and one closed-port
+  control `http://127.0.0.1:1` — within 64 KiB body caps and a 6-second socket
+  timeout; the only request bodies are the documented `{}` and
+  `{"domain": ...}` JSON objects; no credential, cookie, file read,
+  cloud-metadata request or state change, no raw response body is echoed, and
+  only the parsed loopback `inviteAcceptDialog` URL is retained.
 - **CVE-2026-159621 (MStore API `blog/dynamic` non-public post disclosure):**
   sends anonymous GETs only across at most four candidate bases — the scanned
   path's deployment prefixes, deepest first (for paths deeper than the cap, the
