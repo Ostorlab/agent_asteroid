@@ -130,6 +130,17 @@ def testReadBytes_whenDeadlineExpiresMidStream_returnsNone(
         )
 
 
+def testDecodeJson_whenList_returnsList() -> None:
+    assert defensive_metadata.decode_json(b'[{"id": 1}]') == [{"id": 1}]
+
+
+def testDecodeJson_whenDuplicateKey_returnsNone() -> None:
+    assert (
+        defensive_metadata.decode_json(b'{"status": "publish", "status": "private"}')
+        is None
+    )
+
+
 def testReadJson_whenDeadlineExpired_returnsNoneWithoutRequest(
     requests_mock: req_mock.mocker.Mocker,
 ) -> None:

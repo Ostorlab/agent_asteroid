@@ -122,6 +122,19 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     return record
 
 
+def decode_json(content: bytes) -> object | None:
+    """Decode bounded JSON bytes, returning any JSON value or None when invalid.
+
+    Duplicate keys at every JSON nesting level are rejected.
+    """
+    try:
+        return typing.cast(
+            object, json.loads(content, object_pairs_hook=_unique_object)
+        )
+    except (ValueError, UnicodeError, RecursionError):
+        return None
+
+
 def read_json(
     session: requests.Session,
     target: definitions.Target,
@@ -142,10 +155,7 @@ def read_json(
     )
     if content is None:
         return None
-    try:
-        record: object = json.loads(content, object_pairs_hook=_unique_object)
-        if isinstance(record, dict) is True:
-            return typing.cast(dict[str, object], record)
-    except (ValueError, UnicodeError, RecursionError):
-        return None
+    record = decode_json(content)
+    if isinstance(record, dict) is True:
+        return typing.cast(dict[str, object], record)
     return None
