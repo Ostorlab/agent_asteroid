@@ -821,6 +821,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-5718](agent/exploits/cve_2026_5718.py) | [Drag and Drop Multiple File Upload for Contact Form 7 unauthenticated arbitrary file upload (advertised-release exposure)](docs/cve-2026-5718.md) | Remote |
 | [CVE-2026-159433](agent/exploits/cve_2026_159433.py) | [Pinry unauthenticated user email disclosure](docs/cve-2026-159433.md) | Remote |
 | [CVE-2026-159152](agent/exploits/cve_2026_159152.py) | [facileManager unauthenticated SSH private-key disclosure](docs/cve-2026-159152.md) | Remote |
 | [CVE-2026-159153](agent/exploits/cve_2026_159153.py) | [Platypush unauthenticated path traversal in /resources](docs/cve-2026-159153.md) | Remote |
