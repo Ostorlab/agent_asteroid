@@ -284,7 +284,7 @@ def _index_base(
     return _same_origin_path(record.get("url"), target)
 
 
-def _read_index_site_base(
+def read_installation_site_base(
     session: requests.Session,
     target: definitions.Target,
     home_base: str,
@@ -292,7 +292,13 @@ def _read_index_site_base(
     max_index_bytes: int = MAX_INDEX_BYTES,
     deadline: float | None = None,
 ) -> str | None:
-    """Read one REST index at ``home_base`` and return its verified siteurl base."""
+    """Return the WordPress core/siteurl base for one REST home base.
+
+    Reads the same-origin REST index at ``home_base + '/wp-json/'`` and returns
+    its verified same-origin ``url`` (siteurl) path, where ``wp-content`` lives;
+    it can differ from the base serving the REST routes on a "WordPress in its
+    own directory" site.
+    """
     record = defensive_metadata.read_json(
         session,
         target,
@@ -335,36 +341,12 @@ def _installation_bases(
             prefixes = [chain[0]] + chain[-(MAX_INDEX_BASES - 2) :]
     bases = list(dict.fromkeys([*prefixes, ""]))
     for base in bases:
-        site_base = _read_index_site_base(
+        site_base = read_installation_site_base(
             session, target, base, max_index_bytes=max_index_bytes
         )
         if site_base is not None:
             return base, site_base
     return None
-
-
-def read_installation_site_base(
-    session: requests.Session,
-    target: definitions.Target,
-    home_base: str,
-    *,
-    max_index_bytes: int = MAX_INDEX_BYTES,
-    deadline: float | None = None,
-) -> str | None:
-    """Return the WordPress core/siteurl base for one REST home base.
-
-    Reads the same-origin REST index at ``home_base + '/wp-json/'`` and returns
-    its verified same-origin ``url`` (siteurl) path, where ``wp-content`` lives;
-    it can differ from the base serving the REST routes on a "WordPress in its
-    own directory" site.
-    """
-    return _read_index_site_base(
-        session,
-        target,
-        home_base,
-        max_index_bytes=max_index_bytes,
-        deadline=deadline,
-    )
 
 
 def read_installation_base(
