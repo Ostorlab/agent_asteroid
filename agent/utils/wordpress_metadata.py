@@ -25,6 +25,7 @@ _VERSION = re.compile(
 _DOCUMENT_HTML = re.compile(
     r"<\s*(?:!doctype|/?(?:html|head|body)(?:\s|>))", re.IGNORECASE
 )
+_CHANGELOG_HEADING = re.compile(r"=+[ \t]*change[ \t]*log[ \t]*=+", re.IGNORECASE)
 # A WooCommerce REST index can exceed the generic 256 KiB metadata cap (a live
 # store measured about 1.3 MiB), which silently disabled every readme-family check.
 MAX_INDEX_BYTES = 2 * 1024 * 1024
@@ -74,6 +75,20 @@ def parse_release(value: object) -> tuple[int, ...] | None:
     return parts + (0,) * (4 - len(parts))
 
 
+def _decode_readme_text(content: bytes) -> str | None:
+    """Decode a static metadata document, rejecting HTML and control bytes."""
+    try:
+        text = content.decode("utf-8-sig")
+    except UnicodeError:
+        return None
+    if (
+        _DOCUMENT_HTML.search(text) is not None
+        or any(ord(char) < 32 and char not in "\t\r\n" for char in text) is True
+    ):
+        return None
+    return text
+
+
 def parse_readme(
     content: bytes,
     headings: tuple[str, ...],
@@ -86,16 +101,12 @@ def parse_readme(
     ``=== Section ===`` sub-headings in their body. The default rejects them
     because a second plugin heading is ambiguous; a profile that has verified
     that shape opts in with ``allow_section_headings`` while the exact first-line
-    name and the single initial Stable tag stay required.
+    name and the single initial Stable tag stay required. A ``=+ Change Log =+``
+    heading is exempt from that gate because it is not a second plugin identity
+    heading and is read separately by ``parse_changelog_release``.
     """
-    try:
-        text = content.decode("utf-8-sig")
-    except UnicodeError:
-        return None
-    if (
-        _DOCUMENT_HTML.search(text) is not None
-        or any(ord(char) < 32 and char not in "\t\r\n" for char in text) is True
-    ):
+    text = _decode_readme_text(content)
+    if text is None:
         return None
     lines = [
         line.strip(_ASCII_SPACE)
@@ -119,6 +130,7 @@ def parse_readme(
         allow_section_headings is False
         and any(
             re.fullmatch(r"===[ \t]+.+?[ \t]+===", line) is not None
+            and _CHANGELOG_HEADING.fullmatch(line) is None
             for line in lines[1:]
         )
         is True
@@ -157,6 +169,44 @@ def parse_readme(
     return stable_tags[0]
 
 
+_CHANGELOG_ENTRY = re.compile(
+    r"=[ \t]*(?P<version>[0-9]+(?:\.[0-9]+){0,3})[ \t]*"
+    r"(?:\([0-9]{4}-[0-9]{2}-[0-9]{2}\)[ \t]*)?="
+)
+
+
+def parse_changelog_release(content: bytes) -> str | None:
+    """Read the first versioned entry of a plugin readme's changelog section.
+
+    Some distributed readmes carry a stale ``Stable tag`` while the changelog
+    still names the release actually shipped in the tag (Forminator 1.56.1 and
+    1.56.2 both advertise ``Stable tag: 1.56.0``). The first non-empty line
+    after a case-insensitive full-line ``=+ Change Log =+`` heading (one or more
+    ``=`` on each side) must be a canonical versioned entry, either
+    ``= 1.2.3 (date) =`` or ``= 1.2.3 =``. An unreleased, prose, beta, or
+    otherwise non-canonical first entry is inconclusive rather than skipped: a
+    later entry may describe an older release.
+    """
+    text = _decode_readme_text(content)
+    if text is None:
+        return None
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        if _CHANGELOG_HEADING.fullmatch(line.strip(_ASCII_SPACE)) is None:
+            continue
+        for entry in lines[index + 1 :]:
+            stripped = entry.strip(_ASCII_SPACE)
+            if stripped == "":
+                continue
+            match = _CHANGELOG_ENTRY.fullmatch(stripped)
+            if match is None:
+                return None
+            version = match.group("version")
+            return version if parse_release(version) is not None else None
+        return None
+    return None
+
+
 _THEME_HEADER = re.compile(r"\A\s*/\*(?P<body>.*?)\*/", re.DOTALL)
 _THEME_VERSION_FIELD = re.compile(r"Version[ \t]*:[ \t]*(.*)", re.IGNORECASE)
 
@@ -169,14 +219,8 @@ def parse_theme_style(content: bytes, theme_names: tuple[str, ...]) -> str | Non
     anywhere else, a duplicate field, a child theme (``Template:``), a different
     Theme Name or a non-canonical version is rejected.
     """
-    try:
-        text = content.decode("utf-8-sig")
-    except UnicodeError:
-        return None
-    if (
-        _DOCUMENT_HTML.search(text) is not None
-        or any(ord(char) < 32 and char not in "\t\r\n" for char in text) is True
-    ):
+    text = _decode_readme_text(content)
+    if text is None:
         return None
     header = _THEME_HEADER.match(text)
     if header is None:
@@ -408,6 +452,38 @@ def read_advertised_release(
     return release, path
 
 
+def _read_verified_readme(
+    session: requests.Session,
+    target: definitions.Target,
+    readme_path: str,
+    headings: tuple[str, ...],
+    allow_section_headings: bool = False,
+    *,
+    max_index_bytes: int = MAX_INDEX_BYTES,
+) -> tuple[bytes, str, str, str] | None:
+    """Corroborate WordPress, read one readme and require its identity and control.
+
+    Returns ``(content, readme_path, home_base, stable_tag)``. Callers decide
+    whether the Stable tag is enough or whether the changelog must also be
+    consulted; every gate that makes a readme trustworthy lives here once.
+    """
+    bases = _installation_bases(session, target, max_index_bytes=max_index_bytes)
+    if bases is None:
+        return None
+    home_base, site_base = bases
+    path = site_base + readme_path
+    content = defensive_metadata.read_bytes(session, target, path)
+    if content is None:
+        return None
+    stable_tag = parse_readme(content, headings, allow_section_headings)
+    if (
+        stable_tag is None
+        or _missing_static_path(session, target, path.rsplit("/", 1)[0]) is False
+    ):
+        return None
+    return content, path, home_base, stable_tag
+
+
 def read_advertised_release_details(
     session: requests.Session,
     target: definitions.Target,
@@ -423,21 +499,58 @@ def read_advertised_release_details(
     second is the readme path under the WordPress core directory, which can be a
     different, deeper directory on a "WordPress in its own directory" site.
     """
-    bases = _installation_bases(session, target, max_index_bytes=max_index_bytes)
-    if bases is None:
+    verified = _read_verified_readme(
+        session,
+        target,
+        readme_path,
+        headings,
+        allow_section_headings,
+        max_index_bytes=max_index_bytes,
+    )
+    if verified is None:
         return None
-    home_base, site_base = bases
-    path = site_base + readme_path
-    content = defensive_metadata.read_bytes(session, target, path)
-    if content is None:
+    _, path, home_base, stable_tag = verified
+    return stable_tag, path, home_base
+
+
+def read_advertised_changelog_release(
+    session: requests.Session,
+    target: definitions.Target,
+    readme_path: str,
+    headings: tuple[str, ...],
+    allow_section_headings: bool = False,
+    *,
+    max_index_bytes: int = MAX_INDEX_BYTES,
+) -> tuple[str, str, str, str] | None:
+    """Read a readme whose Stable tag is stale, using its latest changelog entry.
+
+    Returns ``(advertised_release, readme_path, stable_tag, changelog_release)``
+    where ``advertised_release`` is the higher canonical release of the two.
+    A missing or non-canonical changelog entry is inconclusive, so a fixed
+    release that kept the old Stable tag is never reported from the stale tag
+    alone. Identity, WordPress corroboration and the missing-path control are
+    the same as ``read_advertised_release_details``.
+    """
+    verified = _read_verified_readme(
+        session,
+        target,
+        readme_path,
+        headings,
+        allow_section_headings,
+        max_index_bytes=max_index_bytes,
+    )
+    if verified is None:
         return None
-    release = parse_readme(content, headings, allow_section_headings)
-    if (
-        release is None
-        or _missing_static_path(session, target, path.rsplit("/", 1)[0]) is False
-    ):
+    content, path, _, stable_tag = verified
+    changelog_release = parse_changelog_release(content)
+    if changelog_release is None:
         return None
-    return release, path, home_base
+    stable_parts = parse_release(stable_tag)
+    changelog_parts = parse_release(changelog_release)
+    if stable_parts is None or changelog_parts is None:
+        return None
+    advertised = stable_tag if stable_parts >= changelog_parts else changelog_release
+    return advertised, path, stable_tag, changelog_release
 
 
 def read_advertised_theme_release(
