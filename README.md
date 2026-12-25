@@ -35,16 +35,26 @@ Metasploit coverage.
 Checks that need more than a metadata read stay within these constraints:
 
 - **CVE-2026-159621 (MStore API `blog/dynamic` non-public post disclosure):**
-  sends anonymous GETs only. It reads `<base>/wp-json/wp/v2/types` and the
-  exact MStore API readme (a release below 4.24.1 is required), then one
-  `<base>/wp-json/api/flutter_blog/blog/dynamic?url=...?p=0` control that must
-  answer the plugin's own `invalid_url` 404, and the newest 100 public post ids
-  (`_fields=id`). It probes at most 20 gaps in that public sequence followed by
-  the first four ids after the newest public post. It reports only when the
-  route returns a record whose id matches the probe and whose status is
-  `private`, `draft`, `pending` or `future`; the post title, content, author
-  and metadata are discarded, and no credential, cookie, body or state change
-  is used.
+  sends anonymous GETs only across at most four candidate bases — the scanned
+  path's deployment prefixes, deepest first (for paths deeper than the cap, the
+  full path plus the shallowest prefixes), then the origin root — where `<base>`
+  is one candidate origin-plus-prefix URL. Per candidate base it reads
+  `<base>/wp-json/wp/v2/types` and, when that matches, the exact MStore API
+  readme (a release below 4.24.1 is required), for at most eight attribution
+  GETs. On the attributed base it sends one
+  `<base>/wp-json/api/flutter_blog/blog/dynamic?url=<base>/?p=0` control that
+  must answer the plugin's own `invalid_url` 404 and reads the newest 100
+  public post ids (`_fields=id`); a readable but empty listing falls back to
+  probing ids 1 through 12. It probes at most 20 gaps in that public sequence
+  followed by the first four ids after the newest public post (at most 24
+  dynamic GETs and 34 anonymous GETs in total). It reports only when the route
+  returns HTTP 200 with a record whose integer id matches the probe, whose type
+  is `post`, and whose status is `private`, `draft`, `pending` or `future`; the
+  post title, content, author and metadata are discarded. All reads share one
+  20-second deadline with 5-second metadata and 7-second route per-request
+  socket timeouts (connect capped at 5 seconds; worst case about 25 seconds),
+  256 KiB metadata/control/listing caps and a 1 MiB dynamic-route cap; no
+  redirect or retry, and no credential, cookie, body or state change is used.
 - **CVE-2026-159153 (Platypush `/resources` traversal):** sends anonymous GETs
   only: up to two `GET <base>/login` (or `/register`) landing reads (32 KiB)
   per candidate base across at most three bases (up to two ancestor prefixes,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 import typing
 
 import requests
@@ -21,22 +22,35 @@ def read_bytes(
     *,
     accept: str | None = None,
     max_response_bytes: int = MAX_RESPONSE_BYTES,
+    deadline: float | None = None,
 ) -> bytes | None:
-    """Read one same-origin metadata resource without credentials or redirects."""
+    """Read one same-origin metadata resource without credentials or redirects.
+
+    ``deadline`` is an optional ``time.monotonic()`` instant shared across
+    sequential reads; each socket timeout and incremental read stops at it.
+    """
     if target.scheme not in ("http", "https"):
         return None
+    timeout: float = TIMEOUT_SECONDS
+    if deadline is not None:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return None
+        timeout = min(timeout, remaining)
     try:
         with defensive_http.send_anonymous(
             session,
             "GET",
             f"{target.origin}{path}",
-            timeout=TIMEOUT_SECONDS,
+            timeout=timeout,
             headers={"Accept": accept} if accept is not None else None,
         ) as response:
             if response.status_code != 200 or len(response.history) != 0:
                 return None
             content = bytearray()
             for chunk in response.iter_content(chunk_size=8192):
+                if deadline is not None and time.monotonic() >= deadline:
+                    return None
                 if len(content) + len(chunk) > max_response_bytes:
                     return None
                 content.extend(chunk)
@@ -52,6 +66,7 @@ def read_prefix(
     *,
     accept: str | None = None,
     max_response_bytes: int = MAX_RESPONSE_BYTES,
+    deadline: float | None = None,
 ) -> bytes | None:
     """Read up to max_response_bytes of a resource, keeping the prefix on overflow.
 
@@ -60,18 +75,26 @@ def read_prefix(
     """
     if target.scheme not in ("http", "https"):
         return None
+    timeout: float = TIMEOUT_SECONDS
+    if deadline is not None:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return None
+        timeout = min(timeout, remaining)
     try:
         with defensive_http.send_anonymous(
             session,
             "GET",
             f"{target.origin}{path}",
-            timeout=TIMEOUT_SECONDS,
+            timeout=timeout,
             headers={"Accept": accept} if accept is not None else None,
         ) as response:
             if response.status_code != 200 or len(response.history) != 0:
                 return None
             content = bytearray()
             for chunk in response.iter_content(chunk_size=8192):
+                if deadline is not None and time.monotonic() >= deadline:
+                    return None
                 content.extend(chunk)
                 if len(content) >= max_response_bytes:
                     break
@@ -97,10 +120,16 @@ def read_json(
     *,
     accept: str | None = None,
     max_response_bytes: int = MAX_RESPONSE_BYTES,
+    deadline: float | None = None,
 ) -> dict[str, object] | None:
     """Decode bounded JSON metadata, treating malformed responses as inconclusive."""
     content = read_bytes(
-        session, target, path, accept=accept, max_response_bytes=max_response_bytes
+        session,
+        target,
+        path,
+        accept=accept,
+        max_response_bytes=max_response_bytes,
+        deadline=deadline,
     )
     if content is None:
         return None
