@@ -34,6 +34,19 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-115737 (Bigship REST API protected-route bypass):** sends
+  anonymous GETs and one empty anonymous POST. It reads the same-origin REST
+  index, the exact `bigship-rest-api` readme (which must open with the
+  `Bigship REST API` heading and advertise a release in 1.0.3 through 1.0.10;
+  the 1.0.8 tag still advertises 1.0.7) and a random missing static path that
+  must answer 404/410. It then sends one `POST
+  <base>/wp-json/bigshiprestapi/v1/update-order-tracking` with the JSON body
+  `{}` and reports only when the handler's own `400` answer
+  `Order ID and tracking number are required.` proves the permission callback
+  let the request through. The request carries no credential, token, user id,
+  order id or tracking value; it never calls the key-generation, regeneration
+  or revocation routes, reads no key, and changes no state. One shared
+  15-second deadline, 64 KiB body cap, no redirect and no retry.
 - **CVE-2026-159131 (Reva `/sciencemesh/discover` SSRF):** applies to
   plain-HTTP origins only and sends anonymous GETs and POSTs — at most
   `GET <origin>/.well-known/ocm` (or `/ocm-provider`), one
@@ -656,15 +669,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 828 |
+| CVEs checked automatically during an `oxo` scan | 829 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **913** |
+| **Unique CVEs covered** | **914** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 25 December 2026._
 
-The yearly lists below contain 913 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 914 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -675,7 +688,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (828 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (829 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -836,7 +849,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **913 unique CVEs**, including 828 with remote checks and 85
+The table lists **914 unique CVEs**, including 829 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -844,7 +857,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 530 | 63 | 593 |
+| 2026 | 531 | 63 | 594 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -859,9 +872,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **828** | **85** | **913** |
+| **Total** | **829** | **85** | **914** |
 
-<details><summary><b>2026 — 593 CVEs</b></summary>
+<details><summary><b>2026 — 594 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -1274,6 +1287,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-114938](agent/exploits/cve_2026_114938.py) | Java4Shell affected JVM metadata and trusted inventory (potential exposure) | Remote + inventory |
 | [CVE-2026-115547](agent/exploits/cve_2026_115547.py) | Okta Access Gateway CVE-2026-115547 | Remote |
 | [CVE-2026-115560](agent/exploits/cve_2026_115560.py) | PHP Core CVE-2026-115560 Session Upload Progress Serializer RCE | Remote + inventory |
+| [CVE-2026-115737](agent/exploits/cve_2026_115737.py) | [Bigship REST API unauthenticated protected-route access](docs/cve-2026-115737.md) | Remote |
 | [CVE-2026-115761](agent/exploits/cve_2026_115761.py) | [Terragrunt provider-cache download proxy without authentication](docs/cve-2026-115761.md) | Remote |
 | [CVE-2026-115867](agent/exploits/cve_2026_115867.py) | Contact Form Entries arbitrary file upload (advertised-release exposure) (CVE-2026-115867) | Remote |
 | [CVE-2026-116485](agent/exploits/cve_2026_116485.py) | danmu_api default admin-token exposure (CVE-2026-116485) | Remote |
