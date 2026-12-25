@@ -97,8 +97,10 @@ Checks that need more than a metadata read stay within these constraints:
   with that cookie that must answer the application's own `user:
   harnessrouter`, `gated: true` and `usingDefaultPassword: true`. At most two
   candidate bases, 20-second shared deadline, 128 KiB page and 16 KiB JSON
-  caps, no redirect or retry. The cookie is stateless and discarded after the
-  profile read; no management API is called and no state is changed.
+  caps, no redirect or retry. The wrong-password control counts toward any
+  external rate limit in front of the console (the console itself adds a
+  400 ms delay). The cookie is stateless and discarded after the profile read;
+  no management API is called and no application state is changed.
 - **CVE-2026-159433 (Pinry email disclosure):** sends anonymous GETs only.
   `GET <base>/api/v2/docs/` must carry the `PinryAPI` title, or
   `GET <base>/api/v2/` must return a JSON index naming `pins`, `images`,
