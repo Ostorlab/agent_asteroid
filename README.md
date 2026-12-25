@@ -34,6 +34,18 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-159131 (Reva `/sciencemesh/discover` SSRF):** applies to
+  plain-HTTP origins only and sends anonymous GETs and POSTs — at most
+  `GET <origin>/.well-known/ocm` (or `/ocm-provider`), one
+  `GET <origin>/sciencemesh/federations`, one
+  `POST <origin>/sciencemesh/discover` with `{}`, up to two loopback POSTs
+  (`http://127.0.0.1:<port>`, `http://localhost:<port>`) and one closed-port
+  control `http://127.0.0.1:1` — within 64 KiB body caps and one shared
+  20-second deadline (per-request waits clamped to the remaining budget, POST
+  connect capped at 5 seconds); the only request bodies are the documented `{}`
+  and `{"domain": ...}` JSON objects; no credential, cookie, file read,
+  cloud-metadata request or state change, no raw response body is echoed, and
+  only the parsed loopback `inviteAcceptDialog` URL is retained.
 - **CVE-2026-159621 (MStore API `blog/dynamic` non-public post disclosure):**
   sends anonymous GETs only across at most four candidate bases — the scanned
   path's deployment prefixes, deepest first (for paths deeper than the cap, the
@@ -644,15 +656,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 827 |
+| CVEs checked automatically during an `oxo` scan | 828 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **912** |
+| **Unique CVEs covered** | **913** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 25 December 2026._
 
-The yearly lists below contain 912 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 913 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -663,7 +675,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (827 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (828 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -824,7 +836,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **912 unique CVEs**, including 827 with remote checks and 85
+The table lists **913 unique CVEs**, including 828 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -832,7 +844,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 529 | 63 | 592 |
+| 2026 | 530 | 63 | 593 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -847,12 +859,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **827** | **85** | **912** |
+| **Total** | **828** | **85** | **913** |
 
-<details><summary><b>2026 — 592 CVEs</b></summary>
+<details><summary><b>2026 — 593 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-159131](agent/exploits/cve_2026_159131.py) | [Reva /sciencemesh/discover unauthenticated server-side request forgery](docs/cve-2026-159131.md) | Remote |
 | [CVE-2026-5718](agent/exploits/cve_2026_5718.py) | [Drag and Drop Multiple File Upload for Contact Form 7 unauthenticated arbitrary file upload (advertised-release exposure)](docs/cve-2026-5718.md) | Remote |
 | [CVE-2026-159433](agent/exploits/cve_2026_159433.py) | [Pinry unauthenticated user email disclosure](docs/cve-2026-159433.md) | Remote |
 | [CVE-2026-159152](agent/exploits/cve_2026_159152.py) | [facileManager unauthenticated SSH private-key disclosure](docs/cve-2026-159152.md) | Remote |
