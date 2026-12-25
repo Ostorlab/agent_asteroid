@@ -5,6 +5,8 @@ from __future__ import annotations
 import io
 import json
 import pathlib
+import time
+import types
 from unittest import mock
 
 import pytest
@@ -82,6 +84,89 @@ def testReadPrefix_whenUnderCap_returnsFullBody(
         defensive_metadata.read_prefix(requests.Session(), TARGET, "/home")
         == b"short body"
     )
+
+
+def testReadPrefix_whenDeadlineExpired_returnsNoneWithoutRequest(
+    requests_mock: req_mock.mocker.Mocker,
+) -> None:
+    requests_mock.get(f"{ORIGIN}/home", content=b"short body")
+    assert (
+        defensive_metadata.read_prefix(
+            requests.Session(),
+            TARGET,
+            "/home",
+            deadline=time.monotonic() - 1,
+        )
+        is None
+    )
+    assert requests_mock.call_count == 0
+
+
+def testReadPrefix_whenDeadlineExpiresMidStream_returnsNone(
+    requests_mock: req_mock.mocker.Mocker,
+) -> None:
+    requests_mock.get(f"{ORIGIN}/home", content=b"short body")
+    fake_time = types.SimpleNamespace(monotonic=mock.Mock(side_effect=[0.0, 11.0]))
+    with mock.patch.object(defensive_metadata, "time", fake_time):
+        assert (
+            defensive_metadata.read_prefix(
+                requests.Session(), TARGET, "/home", deadline=10.0
+            )
+            is None
+        )
+
+
+def testReadBytes_whenDeadlineExpiresMidStream_returnsNone(
+    requests_mock: req_mock.mocker.Mocker,
+) -> None:
+    requests_mock.get(f"{ORIGIN}/home", content=b"short body")
+    fake_time = types.SimpleNamespace(monotonic=mock.Mock(side_effect=[0.0, 11.0]))
+    with mock.patch.object(defensive_metadata, "time", fake_time):
+        assert (
+            defensive_metadata.read_bytes(
+                requests.Session(), TARGET, "/home", deadline=10.0
+            )
+            is None
+        )
+
+
+def testDecodeJson_whenList_returnsList() -> None:
+    assert defensive_metadata.decode_json(b'[{"id": 1}]') == [{"id": 1}]
+
+
+def testDecodeJson_whenDuplicateKey_returnsNone() -> None:
+    assert (
+        defensive_metadata.decode_json(b'{"status": "publish", "status": "private"}')
+        is None
+    )
+
+
+def testReadJson_whenDeadlineExpired_returnsNoneWithoutRequest(
+    requests_mock: req_mock.mocker.Mocker,
+) -> None:
+    requests_mock.get(f"{ORIGIN}/version", json={"version": "1.0.0"})
+    assert (
+        defensive_metadata.read_json(
+            requests.Session(),
+            TARGET,
+            "/version",
+            deadline=time.monotonic() - 1,
+        )
+        is None
+    )
+    assert requests_mock.call_count == 0
+
+
+def testReadJson_whenDeadlineHasRemaining_returnsValue(
+    requests_mock: req_mock.mocker.Mocker,
+) -> None:
+    requests_mock.get(f"{ORIGIN}/version", json={"version": "1.0.0"})
+    assert defensive_metadata.read_json(
+        requests.Session(),
+        TARGET,
+        "/version",
+        deadline=time.monotonic() + 5,
+    ) == {"version": "1.0.0"}
 
 
 def _schema(release: object = "1.103.0") -> dict[str, object]:

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 import pytest
 import requests
 import requests_mock as req_mock
@@ -198,6 +200,96 @@ def _index(origin: str, home: str, site: str) -> dict[str, object]:
             "/wp/v2": {"namespace": "wp/v2"},
         },
     }
+
+
+def testReadInstallationSiteBase_whenIndexVerifies_returnsSiteBase(
+    requests_mock: req_mock.mocker.Mocker,
+) -> None:
+    origin = "http://wp.example:8080"
+    target = definitions.Target(
+        "http", "wp.example", 8080, path="/", scanned_path="/blog"
+    )
+    requests_mock.get(
+        origin + "/blog/wp-json/",
+        json=_index(origin, origin + "/blog", origin + "/blog/wp"),
+    )
+
+    result = wordpress_metadata.read_installation_site_base(
+        requests.Session(), target, "/blog"
+    )
+
+    assert result == "/blog/wp"
+
+
+def testReadInstallationSiteBase_whenIndexMissing_returnsNone(
+    requests_mock: req_mock.mocker.Mocker,
+) -> None:
+    origin = "http://wp.example:8080"
+    target = definitions.Target(
+        "http", "wp.example", 8080, path="/", scanned_path="/blog"
+    )
+    requests_mock.get(origin + "/blog/wp-json/", status_code=404, text="not found")
+
+    assert (
+        wordpress_metadata.read_installation_site_base(
+            requests.Session(), target, "/blog"
+        )
+        is None
+    )
+
+
+@pytest.mark.parametrize("mismatch", ["home", "self"])
+def testReadInstallationSiteBase_whenHomeOrSelfHrefMismatches_returnsNone(
+    requests_mock: req_mock.mocker.Mocker, mismatch: str
+) -> None:
+    origin = "http://wp.example:8080"
+    target = definitions.Target(
+        "http", "wp.example", 8080, path="/", scanned_path="/blog"
+    )
+    index = _index(
+        origin,
+        origin + "/other" if mismatch == "home" else origin + "/blog",
+        origin + "/blog/wp",
+    )
+    if mismatch == "self":
+        routes = index["routes"]
+        assert isinstance(routes, dict)
+        root = routes["/"]
+        assert isinstance(root, dict)
+        links = root["_links"]
+        assert isinstance(links, dict)
+        links["self"] = [{"href": origin + "/other/wp-json/"}]
+    requests_mock.get(origin + "/blog/wp-json/", json=index)
+
+    assert (
+        wordpress_metadata.read_installation_site_base(
+            requests.Session(), target, "/blog"
+        )
+        is None
+    )
+
+
+def testReadInstallationSiteBase_whenDeadlineExpired_returnsNoneWithoutRequest(
+    requests_mock: req_mock.mocker.Mocker,
+) -> None:
+    origin = "http://wp.example:8080"
+    target = definitions.Target(
+        "http", "wp.example", 8080, path="/", scanned_path="/blog"
+    )
+    requests_mock.get(
+        origin + "/blog/wp-json/",
+        json=_index(origin, origin + "/blog", origin + "/blog/wp"),
+    )
+
+    result = wordpress_metadata.read_installation_site_base(
+        requests.Session(),
+        target,
+        "/blog",
+        deadline=time.monotonic() - 1,
+    )
+
+    assert result is None
+    assert requests_mock.call_count == 0
 
 
 def testReadInstallationBase_whenScannedPathHasMultipleSegments_probesOrderedBases(
