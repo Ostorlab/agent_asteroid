@@ -34,6 +34,20 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-159433 (Pinry email disclosure):** sends anonymous GETs only.
+  `GET <base>/api/v2/docs/` must carry the `PinryAPI` title, or
+  `GET <base>/api/v2/` must return a JSON index naming `pins`, `images`,
+  `boards` and `boards-auto-complete`; it then reads at most 20 records from
+  each anonymous `/api/v2/pins/` and `/api/v2/boards/` DRF `results` listing
+  and reports only when a record's nested `submitter` carries a non-empty
+  `username`, a `/api/v2/profile/users/` profile link and a syntactically valid
+  email address. At most three candidate bases (the deepest and the shallowest
+  non-root prefixes of the scanned path, then the origin root), two attribution
+  GETs and two listing GETs per base (at most 12 requests in total), 64 KiB
+  attribution and
+  256 KiB listing caps, one shared 20-second deadline, no redirects and no
+  retries. It retains only the attributed origin, the listing endpoint and the
+  leaking record count; no username, address or token is stored or reported.
 - **CVE-2026-159152 (facileManager SSH private-key disclosure):** sends
   anonymous GETs and POSTs only. `GET <base>/` attributes facileManager from
   the login page (`facileManager`,
@@ -604,7 +618,7 @@ Checks that need more than a metadata read stay within these constraints:
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 24 December 2026._
+_Coverage snapshot: 25 December 2026._
 
 The yearly lists below contain 911 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
@@ -807,6 +821,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-159433](agent/exploits/cve_2026_159433.py) | [Pinry unauthenticated user email disclosure](docs/cve-2026-159433.md) | Remote |
 | [CVE-2026-159152](agent/exploits/cve_2026_159152.py) | [facileManager unauthenticated SSH private-key disclosure](docs/cve-2026-159152.md) | Remote |
 | [CVE-2026-159153](agent/exploits/cve_2026_159153.py) | [Platypush unauthenticated path traversal in /resources](docs/cve-2026-159153.md) | Remote |
 | [CVE-2026-158949](agent/exploits/cve_2026_158949.py) | [Daily Stock Analysis SPA fallback path traversal](docs/cve-2026-158949.md) | Remote |
