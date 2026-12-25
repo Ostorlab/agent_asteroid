@@ -146,6 +146,14 @@ def testParseReadme_whenTagAppearsOnlyAfterSubsection_returnsNone() -> None:
     assert wordpress_metadata.parse_readme(body, ("Canto",)) is None
 
 
+@pytest.mark.parametrize("heading", ["=== Change Log ===", "=== CHANGELOG ==="])
+def testParseReadme_whenThreeEqualsChangelogHeading_accepts(heading: str) -> None:
+    body = (
+        f"=== Canto ===\nStable tag: 3.0.4\n\n{heading}\n\n= 3.0.5 (2026-07-30) =\n"
+    ).encode()
+    assert wordpress_metadata.parse_readme(body, ("Canto",)) == "3.0.4"
+
+
 @pytest.mark.parametrize(
     "heading,expected",
     [("==== KEY FEATURES ====", "1.5.6.3"), ("=== Other plugin ===", None)],
@@ -319,7 +327,7 @@ def testParseChangelogRelease_whenMissingOrNonCanonical_returnsNone(
 
 
 @pytest.mark.parametrize(
-    "heading", ["== Changelog ==", "== CHANGELOG ==", "== Change Log =="]
+    "heading", ["== Changelog ==", "== CHANGELOG ==", "=== Change Log ==="]
 )
 def testParseChangelogRelease_whenHeadingVariant_returnsFirstEntry(
     heading: str,

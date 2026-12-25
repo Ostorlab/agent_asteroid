@@ -25,6 +25,7 @@ _VERSION = re.compile(
 _DOCUMENT_HTML = re.compile(
     r"<\s*(?:!doctype|/?(?:html|head|body)(?:\s|>))", re.IGNORECASE
 )
+_CHANGELOG_HEADING = re.compile(r"=+[ \t]*change[ \t]*log[ \t]*=+", re.IGNORECASE)
 # A WooCommerce REST index can exceed the generic 256 KiB metadata cap (a live
 # store measured about 1.3 MiB), which silently disabled every readme-family check.
 MAX_INDEX_BYTES = 2 * 1024 * 1024
@@ -100,7 +101,9 @@ def parse_readme(
     ``=== Section ===`` sub-headings in their body. The default rejects them
     because a second plugin heading is ambiguous; a profile that has verified
     that shape opts in with ``allow_section_headings`` while the exact first-line
-    name and the single initial Stable tag stay required.
+    name and the single initial Stable tag stay required. A ``=+ Change Log =+``
+    heading is exempt from that gate because it is not a second plugin identity
+    heading and is read separately by ``parse_changelog_release``.
     """
     text = _decode_readme_text(content)
     if text is None:
@@ -127,6 +130,7 @@ def parse_readme(
         allow_section_headings is False
         and any(
             re.fullmatch(r"===[ \t]+.+?[ \t]+===", line) is not None
+            and _CHANGELOG_HEADING.fullmatch(line) is None
             for line in lines[1:]
         )
         is True
@@ -165,7 +169,6 @@ def parse_readme(
     return stable_tags[0]
 
 
-_CHANGELOG_HEADING = re.compile(r"=+[ \t]*change[ \t]*log[ \t]*=+", re.IGNORECASE)
 _CHANGELOG_ENTRY = re.compile(
     r"=[ \t]*(?P<version>[0-9]+(?:\.[0-9]+){0,3})[ \t]*"
     r"(?:\([0-9]{4}-[0-9]{2}-[0-9]{2}\)[ \t]*)?="
@@ -178,10 +181,11 @@ def parse_changelog_release(content: bytes) -> str | None:
     Some distributed readmes carry a stale ``Stable tag`` while the changelog
     still names the release actually shipped in the tag (Forminator 1.56.1 and
     1.56.2 both advertise ``Stable tag: 1.56.0``). The first non-empty line
-    after the exact ``== Changelog ==`` heading must be a canonical versioned
-    entry, either ``= 1.2.3 (date) =`` or ``= 1.2.3 =``. An unreleased, prose,
-    beta, or otherwise non-canonical first entry is inconclusive rather than
-    skipped: a later entry may describe an older release.
+    after a case-insensitive full-line ``=+ Change Log =+`` heading (one or more
+    ``=`` on each side) must be a canonical versioned entry, either
+    ``= 1.2.3 (date) =`` or ``= 1.2.3 =``. An unreleased, prose, beta, or
+    otherwise non-canonical first entry is inconclusive rather than skipped: a
+    later entry may describe an older release.
     """
     text = _decode_readme_text(content)
     if text is None:
