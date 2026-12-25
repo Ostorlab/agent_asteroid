@@ -34,6 +34,17 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-159621 (MStore API `blog/dynamic` non-public post disclosure):**
+  sends anonymous GETs only. It reads `<base>/wp-json/wp/v2/types` and the
+  exact MStore API readme (a release below 4.24.1 is required), then one
+  `<base>/wp-json/api/flutter_blog/blog/dynamic?url=...?p=0` control that must
+  answer the plugin's own `invalid_url` 404, and the newest 100 public post ids
+  (`_fields=id`). It probes at most 20 gaps in that public sequence followed by
+  the first four ids after the newest public post. It reports only when the
+  route returns a record whose id matches the probe and whose status is
+  `private`, `draft`, `pending` or `future`; the post title, content, author
+  and metadata are discarded, and no credential, cookie, body or state change
+  is used.
 - **CVE-2026-159153 (Platypush `/resources` traversal):** sends anonymous GETs
   only: up to two `GET <base>/login` (or `/register`) landing reads (32 KiB)
   per candidate base across at most three bases (up to two ancestor prefixes,
@@ -580,15 +591,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 825 |
+| CVEs checked automatically during an `oxo` scan | 826 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **910** |
+| **Unique CVEs covered** | **911** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 24 December 2026._
+_Coverage snapshot: 25 December 2026._
 
-The yearly lists below contain 910 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 911 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -599,7 +610,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (825 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (826 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -760,7 +771,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **910 unique CVEs**, including 825 with remote checks and 85
+The table lists **911 unique CVEs**, including 826 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -768,7 +779,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 527 | 63 | 590 |
+| 2026 | 528 | 63 | 591 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -783,9 +794,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **825** | **85** | **910** |
+| **Total** | **826** | **85** | **911** |
 
-<details><summary><b>2026 — 590 CVEs</b></summary>
+<details><summary><b>2026 — 591 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -793,6 +804,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-158949](agent/exploits/cve_2026_158949.py) | [Daily Stock Analysis SPA fallback path traversal](docs/cve-2026-158949.md) | Remote |
 | [CVE-2026-158987](agent/exploits/cve_2026_158987.py) | [goshs command mode runs without authentication](docs/cve-2026-158987.md) | Remote |
 | [CVE-2026-159174](agent/exploits/cve_2026_159174.py) | [local-content-share unauthenticated file read through /download](docs/cve-2026-159174.md) | Remote |
+| [CVE-2026-159621](agent/exploits/cve_2026_159621.py) | [MStore API unauthenticated private or draft post disclosure](docs/cve-2026-159621.md) | Remote |
 | [CVE-2026-158827](agent/exploits/cve_2026_158827.py) | [Komodo Core API-key authentication bypass through /auth/manage](docs/cve-2026-158827.md) | Remote |
 | [CVE-2026-158247](agent/exploits/cve_2026_158247.py) | [OpenDeepWiki missing authorization exposes private repositories](docs/cve-2026-158247.md) | Remote |
 | [CVE-2026-157915](agent/exploits/cve_2026_157915.py) | [Ikaros Subsonic API missing authentication](docs/cve-2026-157915.md) | Remote |
