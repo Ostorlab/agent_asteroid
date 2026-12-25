@@ -384,6 +384,28 @@ def testReadAdvertisedReleaseDetails_whenHomeAndSiteDiffer_returnsBothBases(
     )
 
 
+def testReadAdvertisedReleaseDetails_whenDeadlineExpired_returnsNoneWithoutRequest(
+    requests_mock: req_mock.mocker.Mocker,
+) -> None:
+    origin = "http://wp.example:8080"
+    target = definitions.Target("http", "wp.example", 8080, path="/")
+    requests_mock.get(
+        origin + "/wp-json/",
+        json=_index(origin, origin, origin),
+    )
+
+    result = wordpress_metadata.read_advertised_release_details(
+        requests.Session(),
+        target,
+        "/wp-content/plugins/canto/readme.txt",
+        ("Canto",),
+        deadline=time.monotonic() - 1,
+    )
+
+    assert result is None
+    assert requests_mock.call_count == 0
+
+
 @pytest.mark.parametrize(
     "entry,expected",
     [

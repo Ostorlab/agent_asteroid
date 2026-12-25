@@ -7,6 +7,7 @@ establish activation, deployed code, patch status, or exploitability.
 from __future__ import annotations
 
 import re
+import time
 import typing
 import uuid
 from urllib import parse
@@ -360,6 +361,7 @@ def _installation_bases(
     target: definitions.Target,
     *,
     max_index_bytes: int = MAX_INDEX_BYTES,
+    deadline: float | None = None,
 ) -> tuple[str, str] | None:
     """Return ``(home_base, site_base)`` for a verified WordPress REST index.
 
@@ -385,8 +387,14 @@ def _installation_bases(
             prefixes = [chain[0]] + chain[-(MAX_INDEX_BASES - 2) :]
     bases = list(dict.fromkeys([*prefixes, ""]))
     for base in bases:
+        if deadline is not None and time.monotonic() >= deadline:
+            return None
         site_base = read_installation_site_base(
-            session, target, base, max_index_bytes=max_index_bytes
+            session,
+            target,
+            base,
+            max_index_bytes=max_index_bytes,
+            deadline=deadline,
         )
         if site_base is not None:
             return base, site_base
@@ -412,16 +420,26 @@ def read_installation_base(
 
 
 def _missing_static_path(
-    session: requests.Session, target: definitions.Target, directory: str
+    session: requests.Session,
+    target: definitions.Target,
+    directory: str,
+    *,
+    deadline: float | None = None,
 ) -> bool:
     """Require a negative static-path control; redirects and failed reads are inconclusive."""
+    timeout = float(defensive_metadata.TIMEOUT_SECONDS)
+    if deadline is not None:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return False
+        timeout = min(timeout, remaining)
     path = f"{directory}/asteroid-{uuid.uuid4().hex}.txt"
     try:
         with defensive_http.send_anonymous(
             session,
             "GET",
             target.origin + path,
-            timeout=defensive_metadata.TIMEOUT_SECONDS,
+            timeout=timeout,
         ) as response:
             return response.status_code in (404, 410) and len(response.history) == 0
     except requests.exceptions.RequestException:
@@ -460,6 +478,7 @@ def _read_verified_readme(
     allow_section_headings: bool = False,
     *,
     max_index_bytes: int = MAX_INDEX_BYTES,
+    deadline: float | None = None,
 ) -> tuple[bytes, str, str, str] | None:
     """Corroborate WordPress, read one readme and require its identity and control.
 
@@ -467,18 +486,23 @@ def _read_verified_readme(
     whether the Stable tag is enough or whether the changelog must also be
     consulted; every gate that makes a readme trustworthy lives here once.
     """
-    bases = _installation_bases(session, target, max_index_bytes=max_index_bytes)
+    bases = _installation_bases(
+        session, target, max_index_bytes=max_index_bytes, deadline=deadline
+    )
     if bases is None:
         return None
     home_base, site_base = bases
     path = site_base + readme_path
-    content = defensive_metadata.read_bytes(session, target, path)
+    content = defensive_metadata.read_bytes(session, target, path, deadline=deadline)
     if content is None:
         return None
     stable_tag = parse_readme(content, headings, allow_section_headings)
     if (
         stable_tag is None
-        or _missing_static_path(session, target, path.rsplit("/", 1)[0]) is False
+        or _missing_static_path(
+            session, target, path.rsplit("/", 1)[0], deadline=deadline
+        )
+        is False
     ):
         return None
     return content, path, home_base, stable_tag
@@ -492,12 +516,15 @@ def read_advertised_release_details(
     allow_section_headings: bool = False,
     *,
     max_index_bytes: int = MAX_INDEX_BYTES,
+    deadline: float | None = None,
 ) -> tuple[str, str, str] | None:
     """Read one readme and also return the home base that served the REST index.
 
     The third element is the base for REST routes (``get_home_url()``); the
     second is the readme path under the WordPress core directory, which can be a
     different, deeper directory on a "WordPress in its own directory" site.
+    ``deadline`` is an optional ``time.monotonic()`` instant shared across the
+    index, readme and missing-path reads.
     """
     verified = _read_verified_readme(
         session,
@@ -506,6 +533,7 @@ def read_advertised_release_details(
         headings,
         allow_section_headings,
         max_index_bytes=max_index_bytes,
+        deadline=deadline,
     )
     if verified is None:
         return None

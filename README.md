@@ -46,7 +46,8 @@ Checks that need more than a metadata read stay within these constraints:
   let the request through. The request carries no credential, token, user id,
   order id or tracking value; it never calls the key-generation, regeneration
   or revocation routes, reads no key, and changes no state. One shared
-  15-second deadline, 64 KiB body cap, no redirect and no retry.
+  15-second deadline (the final 7 seconds are reserved for the confirming
+  POST), 64 KiB body cap, no redirect and no retry.
 - **CVE-2026-159131 (Reva `/sciencemesh/discover` SSRF):** applies to
   plain-HTTP origins only and sends anonymous GETs and POSTs — at most
   `GET <origin>/.well-known/ocm` (or `/ocm-provider`), one
