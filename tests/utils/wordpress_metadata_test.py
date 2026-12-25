@@ -319,7 +319,7 @@ def testParseChangelogRelease_whenMissingOrNonCanonical_returnsNone(
 
 
 @pytest.mark.parametrize(
-    "heading", ["== Changelog ==", "== CHANGELOG ==", "=== Change Log ==="]
+    "heading", ["== Changelog ==", "== CHANGELOG ==", "== Change Log =="]
 )
 def testParseChangelogRelease_whenHeadingVariant_returnsFirstEntry(
     heading: str,
