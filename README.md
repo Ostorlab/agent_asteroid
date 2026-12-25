@@ -101,6 +101,22 @@ Checks that need more than a metadata read stay within these constraints:
   frame; no proxied request is made and no log record is requested, parsed,
   retained or printed. Three anonymous GETs, one shared 15-second deadline,
   2 KiB stream cap, no redirect, credential, cookie, body or state change.
+- **CVE-2026-159334 (HarnessRouter self-hosted default credentials):** sends
+  `GET <base>/login` and requires the self-hosted console's exact title,
+  `application-name` meta value and self-hosted description; then one
+  wrong-password control `POST <base>/api/selfhost/login` that must answer the
+  uniform 401 rejection, one `POST` with the published
+  `harnessrouter`/`harnessrouter` pair that must answer `{"ok": true}` and a
+  well-formed `hr_selfhost` cookie, and `GET <base>/api/selfhost/profile`
+  with that cookie that must answer the application's own `user:
+  harnessrouter`, `gated: true` and `usingDefaultPassword: true`. At most two
+  candidate bases, 20-second shared deadline, 128 KiB page and 16 KiB JSON
+  caps, no redirect or retry. The failed-login attempts count toward any
+  external rate limit in front of the console (the console itself adds a
+  400 ms delay): the wrong-password control, plus the published-pair attempt
+  on a fixed or custom-password console that refuses it. The cookie is
+  stateless and discarded after the profile read; no management API is called
+  and no application state is changed.
 - **CVE-2026-159433 (Pinry email disclosure):** sends anonymous GETs only.
   `GET <base>/api/v2/docs/` must carry the `PinryAPI` title, or
   `GET <base>/api/v2/` must return a JSON index naming `pins`, `images`,
@@ -888,6 +904,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-159334](agent/exploits/cve_2026_159334.py) | [HarnessRouter self-hosted console default credentials](docs/cve-2026-159334.md) | Remote |
 | [CVE-2026-156320](agent/exploits/cve_2026_156320.py) | [Portkey AI Gateway local log stream accepts unauthenticated clients](docs/cve-2026-156320.md) | Remote |
 | [CVE-2026-159131](agent/exploits/cve_2026_159131.py) | [Reva /sciencemesh/discover unauthenticated server-side request forgery](docs/cve-2026-159131.md) | Remote |
 | [CVE-2026-5718](agent/exploits/cve_2026_5718.py) | [Drag and Drop Multiple File Upload for Contact Form 7 unauthenticated arbitrary file upload (advertised-release exposure)](docs/cve-2026-5718.md) | Remote |
