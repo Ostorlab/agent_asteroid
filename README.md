@@ -36,14 +36,16 @@ Checks that need more than a metadata read stay within these constraints:
 
 - **CVE-2026-159433 (Pinry email disclosure):** sends anonymous GETs only.
   `GET <base>/api/v2/docs/` must carry the `PinryAPI` title, or
-  `GET <base>/api/v2/` must be Pinry's API root index; it then reads at most
-  the anonymous `/api/v2/pins/` and `/api/v2/boards/` listings and reports only
-  when a listed record's nested submitter carries a valid email address and the
-  `/api/v2/profile/users/` profile link. At most three candidate bases, two
-  attribution GETs and two listing GETs per base (at most 12 requests in total),
-  64 KiB attribution and 256 KiB listing caps, one shared 20-second deadline,
-  no redirects and no retries. It retains only the endpoint and the leaking
-  record count; no username, address or token is stored or reported.
+  `GET <base>/api/v2/` must return a JSON index naming `pins`, `images`,
+  `boards` and `boards-auto-complete`; it then reads at most 20 records from
+  each anonymous `/api/v2/pins/` and `/api/v2/boards/` DRF `results` listing
+  and reports only when a record's nested `submitter` carries a non-empty
+  `username`, a `/api/v2/profile/users/` profile link and a syntactically valid
+  email address. At most three candidate bases, two attribution GETs and two
+  listing GETs per base (at most 12 requests in total), 64 KiB attribution and
+  256 KiB listing caps, one shared 20-second deadline, no redirects and no
+  retries. It retains only the endpoint and the leaking record count; no
+  username, address or token is stored or reported.
 - **CVE-2026-159153 (Platypush `/resources` traversal):** sends anonymous GETs
   only: up to two `GET <base>/login` (or `/register`) landing reads (32 KiB)
   per candidate base across at most three bases (up to two ancestor prefixes,
