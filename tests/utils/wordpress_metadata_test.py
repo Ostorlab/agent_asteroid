@@ -148,6 +148,14 @@ def testParseReadme_whenTagAppearsOnlyAfterSubsection_returnsNone() -> None:
     assert wordpress_metadata.parse_readme(body, ("Canto",)) is None
 
 
+@pytest.mark.parametrize("heading", ["=== Change Log ===", "=== CHANGELOG ==="])
+def testParseReadme_whenThreeEqualsChangelogHeading_accepts(heading: str) -> None:
+    body = (
+        f"=== Canto ===\nStable tag: 3.0.4\n\n{heading}\n\n= 3.0.5 (2026-07-30) =\n"
+    ).encode()
+    assert wordpress_metadata.parse_readme(body, ("Canto",)) == "3.0.4"
+
+
 @pytest.mark.parametrize(
     "heading,expected",
     [("==== KEY FEATURES ====", "1.5.6.3"), ("=== Other plugin ===", None)],
@@ -374,3 +382,55 @@ def testReadAdvertisedReleaseDetails_whenHomeAndSiteDiffer_returnsBothBases(
         "/blog/wp/wp-content/plugins/canto/readme.txt",
         "/blog",
     )
+
+
+@pytest.mark.parametrize(
+    "entry,expected",
+    [
+        ("= 1.56.2 (2026-07-30) =", "1.56.2"),
+        ("= 1.56.2 =", "1.56.2"),
+        ("= 1.56 (2026-07-30) =", "1.56"),
+        ("= 1.56.2.1 (2026-07-30) =", "1.56.2.1"),
+    ],
+)
+def testParseChangelogRelease_whenCanonical_returnsVersion(
+    entry: str, expected: str
+) -> None:
+    body = f"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\n{entry}\n\n- Fix.".encode()
+    assert wordpress_metadata.parse_changelog_release(body) == expected
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        b"=== Forminator ===\nStable tag: 1.56.0\n",
+        b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\n= Unreleased =\n",
+        b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\n= v1.56.2 (date) =\n",
+        b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\n= 1.56.2 (unreleased) =\n",
+        b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\n= 1.56.2 (beta) =\n",
+        b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\nThe next release is 1.56.2\n",
+        b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\n",
+    ],
+)
+def testParseChangelogRelease_whenMissingOrNonCanonical_returnsNone(
+    body: bytes,
+) -> None:
+    assert wordpress_metadata.parse_changelog_release(body) is None
+
+
+@pytest.mark.parametrize(
+    "heading", ["== Changelog ==", "== CHANGELOG ==", "=== Change Log ==="]
+)
+def testParseChangelogRelease_whenHeadingVariant_returnsFirstEntry(
+    heading: str,
+) -> None:
+    body = f"=== Forminator ===\nStable tag: 1.56.0\n\n{heading}\n\n= 1.56.2 (2026-07-30) =\n".encode()
+    assert wordpress_metadata.parse_changelog_release(body) == "1.56.2"
+
+
+def testParseChangelogRelease_whenFirstEntryIsNotCanonical_doesNotSkip() -> None:
+    body = (
+        b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\n"
+        b"= Unreleased =\n\n= 1.56.1 (2026-07-28) =\n"
+    )
+    assert wordpress_metadata.parse_changelog_release(body) is None
