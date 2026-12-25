@@ -39,22 +39,29 @@ Checks that need more than a metadata read stay within these constraints:
   path's deployment prefixes, deepest first (for paths deeper than the cap, the
   full path plus the shallowest prefixes), then the origin root — where `<base>`
   is one candidate origin-plus-prefix URL. Per candidate base it reads
-  `<base>/wp-json/wp/v2/types` and, when that matches, the exact MStore API
-  readme (a release below 4.24.1 is required), for at most eight attribution
+  `<base>/wp-json/wp/v2/types`, then the same-origin `<base>/wp-json/` REST
+  index to resolve `<site>`, the WordPress core/siteurl base that serves
+  `wp-content` (which differs from `<base>` on a "WordPress in its own
+  directory" install), and when that matches, reads the exact MStore API readme
+  at `<site>/wp-content/plugins/mstore-api/readme.txt` — which must open with
+  the `MStore API - Create Native Android & iOS Apps On The Cloud` plugin
+  heading and carry a `Stable tag` below 4.24.1 — for at most 12 attribution
   GETs. On the attributed base it sends one
   `<base>/wp-json/api/flutter_blog/blog/dynamic?url=<base>/?p=0` control that
   must answer the plugin's own `invalid_url` 404 and reads the newest 100
   public post ids (`_fields=id`); a readable but empty listing falls back to
-  probing ids 1 through 12. It probes at most 20 gaps in that public sequence
-  followed by the first four ids after the newest public post (at most 24
-  dynamic GETs and 34 anonymous GETs in total). It reports only when the route
-  returns HTTP 200 with a record whose integer id matches the probe, whose type
-  is `post`, and whose status is `private`, `draft`, `pending` or `future`; the
-  post title, content, author and metadata are discarded. All reads share one
-  20-second deadline with 5-second metadata and 7-second route per-request
-  socket timeouts (connect capped at 5 seconds; worst case about 25 seconds),
-  256 KiB metadata/control/listing caps and a 1 MiB dynamic-route cap; no
-  redirect or retry, and no credential, cookie, body or state change is used.
+  probing ids 1 through 12. It probes at most the 20 highest-id gaps in that
+  public sequence, newest first, followed by the first four ids after the
+  newest public post (at most 24 dynamic GETs and 38 anonymous GETs in total).
+  It reports only when the route returns HTTP 200 with a record whose integer
+  id matches the probe, whose type is `post`, and whose status is `private`,
+  `draft`, `pending` or `future`; the post title, content, author and metadata
+  are discarded. All reads share one 20-second deadline with 5-second metadata
+  and 7-second route per-request socket timeouts (connect capped at 5 seconds;
+  worst case about 27 seconds, 20-second shared deadline plus the 7-second
+  final route timeout), a 2 MiB REST-index cap, 256 KiB
+  types/readme/control/listing caps and a 1 MiB dynamic-route cap; no redirect
+  or retry, and no credential, cookie, body or state change is used.
 - **CVE-2026-159153 (Platypush `/resources` traversal):** sends anonymous GETs
   only: up to two `GET <base>/login` (or `/register`) landing reads (32 KiB)
   per candidate base across at most three bases (up to two ancestor prefixes,
@@ -814,7 +821,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-158949](agent/exploits/cve_2026_158949.py) | [Daily Stock Analysis SPA fallback path traversal](docs/cve-2026-158949.md) | Remote |
 | [CVE-2026-158987](agent/exploits/cve_2026_158987.py) | [goshs command mode runs without authentication](docs/cve-2026-158987.md) | Remote |
 | [CVE-2026-159174](agent/exploits/cve_2026_159174.py) | [local-content-share unauthenticated file read through /download](docs/cve-2026-159174.md) | Remote |
-| [CVE-2026-159621](agent/exploits/cve_2026_159621.py) | [MStore API unauthenticated private or draft post disclosure](docs/cve-2026-159621.md) | Remote |
+| [CVE-2026-159621](agent/exploits/cve_2026_159621.py) | [MStore API unauthenticated non-public post disclosure](docs/cve-2026-159621.md) | Remote |
 | [CVE-2026-158827](agent/exploits/cve_2026_158827.py) | [Komodo Core API-key authentication bypass through /auth/manage](docs/cve-2026-158827.md) | Remote |
 | [CVE-2026-158247](agent/exploits/cve_2026_158247.py) | [OpenDeepWiki missing authorization exposes private repositories](docs/cve-2026-158247.md) | Remote |
 | [CVE-2026-157915](agent/exploits/cve_2026_157915.py) | [Ikaros Subsonic API missing authentication](docs/cve-2026-157915.md) | Remote |
