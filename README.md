@@ -808,7 +808,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-159152](agent/exploits/cve_2026_159152.py) | [facileManager unauthenticated SSH private-key disclosure](docs/cve-2026-159152.md) | Remote |
-| [CVE-2026-15748](agent/exploits/cve_2026_15748.py) | [Forminator Forms unauthenticated arbitrary file upload (advertised release)](docs/cve-2026-15748.md) | Remote |
+| [CVE-2026-15748](agent/exploits/cve_2026_15748.py) | [Forminator Forms unauthenticated arbitrary file upload (advertised-release exposure)](docs/cve-2026-15748.md) | Remote |
 | [CVE-2026-159153](agent/exploits/cve_2026_159153.py) | [Platypush unauthenticated path traversal in /resources](docs/cve-2026-159153.md) | Remote |
 | [CVE-2026-158949](agent/exploits/cve_2026_158949.py) | [Daily Stock Analysis SPA fallback path traversal](docs/cve-2026-158949.md) | Remote |
 | [CVE-2026-158987](agent/exploits/cve_2026_158987.py) | [goshs command mode runs without authentication](docs/cve-2026-158987.md) | Remote |

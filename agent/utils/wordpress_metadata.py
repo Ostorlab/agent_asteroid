@@ -74,6 +74,20 @@ def parse_release(value: object) -> tuple[int, ...] | None:
     return parts + (0,) * (4 - len(parts))
 
 
+def _decode_readme_text(content: bytes) -> str | None:
+    """Decode a static metadata document, rejecting HTML and control bytes."""
+    try:
+        text = content.decode("utf-8-sig")
+    except UnicodeError:
+        return None
+    if (
+        _DOCUMENT_HTML.search(text) is not None
+        or any(ord(char) < 32 and char not in "\t\r\n" for char in text) is True
+    ):
+        return None
+    return text
+
+
 def parse_readme(
     content: bytes,
     headings: tuple[str, ...],
@@ -88,14 +102,8 @@ def parse_readme(
     that shape opts in with ``allow_section_headings`` while the exact first-line
     name and the single initial Stable tag stay required.
     """
-    try:
-        text = content.decode("utf-8-sig")
-    except UnicodeError:
-        return None
-    if (
-        _DOCUMENT_HTML.search(text) is not None
-        or any(ord(char) < 32 and char not in "\t\r\n" for char in text) is True
-    ):
+    text = _decode_readme_text(content)
+    if text is None:
         return None
     lines = [
         line.strip(_ASCII_SPACE)
@@ -175,14 +183,8 @@ def parse_changelog_release(content: bytes) -> str | None:
     beta, or otherwise non-canonical first entry is inconclusive rather than
     skipped: a later entry may describe an older release.
     """
-    try:
-        text = content.decode("utf-8-sig")
-    except UnicodeError:
-        return None
-    if (
-        _DOCUMENT_HTML.search(text) is not None
-        or any(ord(char) < 32 and char not in "\t\r\n" for char in text) is True
-    ):
+    text = _decode_readme_text(content)
+    if text is None:
         return None
     lines = text.splitlines()
     for index, line in enumerate(lines):
@@ -213,14 +215,8 @@ def parse_theme_style(content: bytes, theme_names: tuple[str, ...]) -> str | Non
     anywhere else, a duplicate field, a child theme (``Template:``), a different
     Theme Name or a non-canonical version is rejected.
     """
-    try:
-        text = content.decode("utf-8-sig")
-    except UnicodeError:
-        return None
-    if (
-        _DOCUMENT_HTML.search(text) is not None
-        or any(ord(char) < 32 and char not in "\t\r\n" for char in text) is True
-    ):
+    text = _decode_readme_text(content)
+    if text is None:
         return None
     header = _THEME_HEADER.match(text)
     if header is None:
@@ -430,6 +426,38 @@ def read_advertised_release(
     return release, path
 
 
+def _read_verified_readme(
+    session: requests.Session,
+    target: definitions.Target,
+    readme_path: str,
+    headings: tuple[str, ...],
+    allow_section_headings: bool = False,
+    *,
+    max_index_bytes: int = MAX_INDEX_BYTES,
+) -> tuple[bytes, str, str, str] | None:
+    """Corroborate WordPress, read one readme and require its identity and control.
+
+    Returns ``(content, readme_path, home_base, stable_tag)``. Callers decide
+    whether the Stable tag is enough or whether the changelog must also be
+    consulted; every gate that makes a readme trustworthy lives here once.
+    """
+    bases = _installation_bases(session, target, max_index_bytes=max_index_bytes)
+    if bases is None:
+        return None
+    home_base, site_base = bases
+    path = site_base + readme_path
+    content = defensive_metadata.read_bytes(session, target, path)
+    if content is None:
+        return None
+    stable_tag = parse_readme(content, headings, allow_section_headings)
+    if (
+        stable_tag is None
+        or _missing_static_path(session, target, path.rsplit("/", 1)[0]) is False
+    ):
+        return None
+    return content, path, home_base, stable_tag
+
+
 def read_advertised_release_details(
     session: requests.Session,
     target: definitions.Target,
@@ -445,21 +473,18 @@ def read_advertised_release_details(
     second is the readme path under the WordPress core directory, which can be a
     different, deeper directory on a "WordPress in its own directory" site.
     """
-    bases = _installation_bases(session, target, max_index_bytes=max_index_bytes)
-    if bases is None:
+    verified = _read_verified_readme(
+        session,
+        target,
+        readme_path,
+        headings,
+        allow_section_headings,
+        max_index_bytes=max_index_bytes,
+    )
+    if verified is None:
         return None
-    home_base, site_base = bases
-    path = site_base + readme_path
-    content = defensive_metadata.read_bytes(session, target, path)
-    if content is None:
-        return None
-    release = parse_readme(content, headings, allow_section_headings)
-    if (
-        release is None
-        or _missing_static_path(session, target, path.rsplit("/", 1)[0]) is False
-    ):
-        return None
-    return release, path, home_base
+    _, path, home_base, stable_tag = verified
+    return stable_tag, path, home_base
 
 
 def read_advertised_changelog_release(
@@ -480,21 +505,19 @@ def read_advertised_changelog_release(
     alone. Identity, WordPress corroboration and the missing-path control are
     the same as ``read_advertised_release_details``.
     """
-    bases = _installation_bases(session, target, max_index_bytes=max_index_bytes)
-    if bases is None:
+    verified = _read_verified_readme(
+        session,
+        target,
+        readme_path,
+        headings,
+        allow_section_headings,
+        max_index_bytes=max_index_bytes,
+    )
+    if verified is None:
         return None
-    _, site_base = bases
-    path = site_base + readme_path
-    content = defensive_metadata.read_bytes(session, target, path)
-    if content is None:
-        return None
-    stable_tag = parse_readme(content, headings, allow_section_headings)
+    content, path, _, stable_tag = verified
     changelog_release = parse_changelog_release(content)
-    if (
-        stable_tag is None
-        or changelog_release is None
-        or _missing_static_path(session, target, path.rsplit("/", 1)[0]) is False
-    ):
+    if changelog_release is None:
         return None
     stable_parts = parse_release(stable_tag)
     changelog_parts = parse_release(changelog_release)
