@@ -15,6 +15,21 @@ MAX_RESPONSE_BYTES = 256 * 1024
 TIMEOUT_SECONDS = 5
 
 
+def _deadline_timeout(deadline: float | None) -> float | None:
+    """Return the per-request timeout, or None when an optional deadline expired."""
+    if deadline is None:
+        return float(TIMEOUT_SECONDS)
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        return None
+    return min(float(TIMEOUT_SECONDS), remaining)
+
+
+def _deadline_expired(deadline: float | None) -> bool:
+    """Return True when an optional shared deadline has been reached."""
+    return deadline is not None and time.monotonic() >= deadline
+
+
 def read_bytes(
     session: requests.Session,
     target: definitions.Target,
@@ -31,12 +46,9 @@ def read_bytes(
     """
     if target.scheme not in ("http", "https"):
         return None
-    timeout: float = TIMEOUT_SECONDS
-    if deadline is not None:
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            return None
-        timeout = min(timeout, remaining)
+    timeout = _deadline_timeout(deadline)
+    if timeout is None:
+        return None
     try:
         with defensive_http.send_anonymous(
             session,
@@ -49,7 +61,7 @@ def read_bytes(
                 return None
             content = bytearray()
             for chunk in response.iter_content(chunk_size=8192):
-                if deadline is not None and time.monotonic() >= deadline:
+                if _deadline_expired(deadline):
                     return None
                 if len(content) + len(chunk) > max_response_bytes:
                     return None
@@ -75,12 +87,9 @@ def read_prefix(
     """
     if target.scheme not in ("http", "https"):
         return None
-    timeout: float = TIMEOUT_SECONDS
-    if deadline is not None:
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            return None
-        timeout = min(timeout, remaining)
+    timeout = _deadline_timeout(deadline)
+    if timeout is None:
+        return None
     try:
         with defensive_http.send_anonymous(
             session,
@@ -93,7 +102,7 @@ def read_prefix(
                 return None
             content = bytearray()
             for chunk in response.iter_content(chunk_size=8192):
-                if deadline is not None and time.monotonic() >= deadline:
+                if _deadline_expired(deadline):
                     return None
                 content.extend(chunk)
                 if len(content) >= max_response_bytes:

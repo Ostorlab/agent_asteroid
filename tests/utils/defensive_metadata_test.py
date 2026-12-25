@@ -6,6 +6,7 @@ import io
 import json
 import pathlib
 import time
+import types
 from unittest import mock
 
 import pytest
@@ -83,6 +84,36 @@ def testReadPrefix_whenUnderCap_returnsFullBody(
         defensive_metadata.read_prefix(requests.Session(), TARGET, "/home")
         == b"short body"
     )
+
+
+def testReadPrefix_whenDeadlineExpired_returnsNoneWithoutRequest(
+    requests_mock: req_mock.mocker.Mocker,
+) -> None:
+    requests_mock.get(f"{ORIGIN}/home", content=b"short body")
+    assert (
+        defensive_metadata.read_prefix(
+            requests.Session(),
+            TARGET,
+            "/home",
+            deadline=time.monotonic() - 1,
+        )
+        is None
+    )
+    assert requests_mock.call_count == 0
+
+
+def testReadPrefix_whenDeadlineExpiresMidStream_returnsNone(
+    requests_mock: req_mock.mocker.Mocker,
+) -> None:
+    requests_mock.get(f"{ORIGIN}/home", content=b"short body")
+    fake_time = types.SimpleNamespace(monotonic=mock.Mock(side_effect=[0.0, 11.0]))
+    with mock.patch.object(defensive_metadata, "time", fake_time):
+        assert (
+            defensive_metadata.read_prefix(
+                requests.Session(), TARGET, "/home", deadline=10.0
+            )
+            is None
+        )
 
 
 def testReadJson_whenDeadlineExpired_returnsNoneWithoutRequest(

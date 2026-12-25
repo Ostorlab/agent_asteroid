@@ -284,6 +284,27 @@ def _index_base(
     return _same_origin_path(record.get("url"), target)
 
 
+def _read_index_site_base(
+    session: requests.Session,
+    target: definitions.Target,
+    home_base: str,
+    *,
+    max_index_bytes: int = MAX_INDEX_BYTES,
+    deadline: float | None = None,
+) -> str | None:
+    """Read one REST index at ``home_base`` and return its verified siteurl base."""
+    record = defensive_metadata.read_json(
+        session,
+        target,
+        home_base + "/wp-json/",
+        max_response_bytes=max_index_bytes,
+        deadline=deadline,
+    )
+    if record is None:
+        return None
+    return _index_base(record, target, home_base)
+
+
 def _installation_bases(
     session: requests.Session,
     target: definitions.Target,
@@ -314,16 +335,11 @@ def _installation_bases(
             prefixes = [chain[0]] + chain[-(MAX_INDEX_BASES - 2) :]
     bases = list(dict.fromkeys([*prefixes, ""]))
     for base in bases:
-        record = defensive_metadata.read_json(
-            session,
-            target,
-            base + "/wp-json/",
-            max_response_bytes=max_index_bytes,
+        site_base = _read_index_site_base(
+            session, target, base, max_index_bytes=max_index_bytes
         )
-        if record is not None:
-            site_base = _index_base(record, target, base)
-            if site_base is not None:
-                return base, site_base
+        if site_base is not None:
+            return base, site_base
     return None
 
 
@@ -335,22 +351,20 @@ def read_installation_site_base(
     max_index_bytes: int = MAX_INDEX_BYTES,
     deadline: float | None = None,
 ) -> str | None:
-    """Return the verified WordPress core (siteurl) base for one REST home base.
+    """Return the WordPress core/siteurl base for one REST home base.
 
-    Reads ``home_base + '/wp-json/'`` and returns the same-origin ``url``
-    (siteurl) path, which is where ``wp-content`` lives and can differ from the
-    base serving the REST routes on a "WordPress in its own directory" site.
+    Reads the same-origin REST index at ``home_base + '/wp-json/'`` and returns
+    its verified same-origin ``url`` (siteurl) path, where ``wp-content`` lives;
+    it can differ from the base serving the REST routes on a "WordPress in its
+    own directory" site.
     """
-    record = defensive_metadata.read_json(
+    return _read_index_site_base(
         session,
         target,
-        home_base + "/wp-json/",
-        max_response_bytes=max_index_bytes,
+        home_base,
+        max_index_bytes=max_index_bytes,
         deadline=deadline,
     )
-    if record is None:
-        return None
-    return _index_base(record, target, home_base)
 
 
 def read_installation_base(
