@@ -87,6 +87,18 @@ Checks that need more than a metadata read stay within these constraints:
   frame; no proxied request is made and no log record is requested, parsed,
   retained or printed. Three anonymous GETs, one shared 15-second deadline,
   2 KiB stream cap, no redirect, credential, cookie, body or state change.
+- **CVE-2026-159334 (HarnessRouter self-hosted default credentials):** sends
+  `GET <base>/login` and requires the self-hosted console's exact title,
+  `application-name` meta value and self-hosted description; then one
+  wrong-password control `POST <base>/api/selfhost/login` that must answer the
+  uniform 401 rejection, one `POST` with the published
+  `harnessrouter`/`harnessrouter` pair that must answer `{"ok": true}` and a
+  well-formed `hr_selfhost` cookie, and `GET <base>/api/selfhost/profile`
+  with that cookie that must answer the application's own `user:
+  harnessrouter`, `gated: true` and `usingDefaultPassword: true`. At most two
+  candidate bases, 20-second shared deadline, 128 KiB page and 16 KiB JSON
+  caps, no redirect or retry. The cookie is stateless and discarded after the
+  profile read; no management API is called and no state is changed.
 - **CVE-2026-159433 (Pinry email disclosure):** sends anonymous GETs only.
   `GET <base>/api/v2/docs/` must carry the `PinryAPI` title, or
   `GET <base>/api/v2/` must return a JSON index naming `pins`, `images`,
@@ -665,15 +677,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 829 |
+| CVEs checked automatically during an `oxo` scan | 830 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **914** |
+| **Unique CVEs covered** | **915** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 25 December 2026._
 
-The yearly lists below contain 914 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 915 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -684,7 +696,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (829 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (830 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -845,7 +857,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **914 unique CVEs**, including 829 with remote checks and 85
+The table lists **915 unique CVEs**, including 830 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -853,7 +865,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 531 | 63 | 594 |
+| 2026 | 532 | 63 | 595 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -868,12 +880,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **829** | **85** | **914** |
+| **Total** | **830** | **85** | **915** |
 
-<details><summary><b>2026 — 594 CVEs</b></summary>
+<details><summary><b>2026 — 595 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-159334](agent/exploits/cve_2026_159334.py) | [HarnessRouter self-hosted console default credentials](docs/cve-2026-159334.md) | Remote |
 | [CVE-2026-156320](agent/exploits/cve_2026_156320.py) | [Portkey AI Gateway local log stream accepts unauthenticated clients](docs/cve-2026-156320.md) | Remote |
 | [CVE-2026-159131](agent/exploits/cve_2026_159131.py) | [Reva /sciencemesh/discover unauthenticated server-side request forgery](docs/cve-2026-159131.md) | Remote |
 | [CVE-2026-5718](agent/exploits/cve_2026_5718.py) | [Drag and Drop Multiple File Upload for Contact Form 7 unauthenticated arbitrary file upload (advertised-release exposure)](docs/cve-2026-5718.md) | Remote |
