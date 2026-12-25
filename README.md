@@ -38,11 +38,12 @@ Checks that need more than a metadata read stay within these constraints:
   anonymous GETs and POSTs only. `GET <base>/` attributes facileManager from
   the login page (`facileManager`,
   `fm-modules/facileManager/images/favicon.png`, `id="loginform"`); one
-  random-key control `POST <base>/admin-servers.php?ssh=key_priv` with
-  `AUTHKEY=ostorlab-<hex>` must not return a serialised private key; then, per
-  attributed base, at most four module POSTs (`module_name=fmDNS`, `fmDHCP`,
-  `fmFirewall`, `fmWifi` with `module_type=CLIENT`, `compress=0` and the
-  constant `AUTHKEY=default`). At most three candidate bases (scanned path,
+  random-key control `POST <base>/admin-servers.php?ssh=key_priv` repeating
+  the same body (`module_name=fmDNS`, `module_type=CLIENT`, `compress=0`) with
+  `AUTHKEY=ostorlab-<hex>`, which must not return a serialised private key;
+  then, per attributed base, at most four module POSTs (`module_name=fmDNS`,
+  `fmDHCP`, `fmFirewall`, `fmWifi` with `module_type=CLIENT`, `compress=0` and
+  the constant `AUTHKEY=default`). At most three candidate bases (scanned path,
   target path, origin root), one landing GET, one random-key control POST and
   at most four module POSTs per base (at most 18 requests in total), 64 KiB body
   caps, one shared 20-second deadline, no redirects and no retries. It reports
