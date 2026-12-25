@@ -306,6 +306,8 @@ def testParseChangelogRelease_whenCanonical_returnsVersion(
         b"=== Forminator ===\nStable tag: 1.56.0\n",
         b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\n= Unreleased =\n",
         b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\n= v1.56.2 (date) =\n",
+        b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\n= 1.56.2 (unreleased) =\n",
+        b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\n= 1.56.2 (beta) =\n",
         b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\nThe next release is 1.56.2\n",
         b"=== Forminator ===\nStable tag: 1.56.0\n\n== Changelog ==\n\n",
     ],
@@ -314,6 +316,16 @@ def testParseChangelogRelease_whenMissingOrNonCanonical_returnsNone(
     body: bytes,
 ) -> None:
     assert wordpress_metadata.parse_changelog_release(body) is None
+
+
+@pytest.mark.parametrize(
+    "heading", ["== Changelog ==", "== CHANGELOG ==", "=== Change Log ==="]
+)
+def testParseChangelogRelease_whenHeadingVariant_returnsFirstEntry(
+    heading: str,
+) -> None:
+    body = f"=== Forminator ===\nStable tag: 1.56.0\n\n{heading}\n\n= 1.56.2 (2026-07-30) =\n".encode()
+    assert wordpress_metadata.parse_changelog_release(body) == "1.56.2"
 
 
 def testParseChangelogRelease_whenFirstEntryIsNotCanonical_doesNotSkip() -> None:

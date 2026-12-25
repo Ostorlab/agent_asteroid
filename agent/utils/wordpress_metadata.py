@@ -157,10 +157,10 @@ def parse_readme(
     return stable_tags[0]
 
 
-_CHANGELOG_HEADING = re.compile(r"==[ \t]+Changelog[ \t]+==", re.IGNORECASE)
+_CHANGELOG_HEADING = re.compile(r"=+[ \t]*change[ \t]*log[ \t]*=+", re.IGNORECASE)
 _CHANGELOG_ENTRY = re.compile(
     r"=[ \t]*(?P<version>[0-9]+(?:\.[0-9]+){0,3})[ \t]*"
-    r"(?:\([^)]*\)[ \t]*)?="
+    r"(?:\([0-9]{4}-[0-9]{2}-[0-9]{2}\)[ \t]*)?="
 )
 
 
