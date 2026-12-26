@@ -103,7 +103,9 @@ Checks that need more than a metadata read stay within these constraints:
   `memory_store`, `memory_search`, `memory_harvest` and `memory_ingest`.
   At most five requests, one 20-second shared deadline, 2 KiB health and
   POST caps and a 512 KiB stream cap, no redirect or retry. It never sends
-  `tools/call`, reads no memory or host file and changes no state.
+  `tools/call` and reads no memory or host file; the only effect is the
+  short-lived anonymous MCP session the `initialize` handshake allocates,
+  ended when the probe closes the SSE stream.
 - **CVE-2026-156320 (Portkey AI Gateway local log stream):** sends two
   anonymous metadata GETs (`/` for the constant body `AI Gateway says hey!`
   and `/public/` for the local UI title `Portkey AI Gateway`) and then opens
