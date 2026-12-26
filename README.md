@@ -729,9 +729,10 @@ Checks that need more than a metadata read stay within these constraints:
   appears in the request text. A deployment whose realm is outside these 12
   documented names (`basic`, `mqttkit-1`, `mqttkit-2`, `composite-1`, `hiveeyes`,
   `luftdaten`, `weewx`, `sensorwan-influxdb`, `amazonas`, `testdrive`, `lst`,
-  `h2m`) is not detected. It writes no file, reads no record and
-  contacts no other host; a fixed server rejects the expression before the
-  query.
+  `h2m`) is not detected. The probe always requests `/api/<realm>/...` at the
+  target origin root, so an export route mounted under a path prefix is not
+  detected. It writes no file, reads no record and contacts no other host; a
+  fixed server rejects the expression before the query.
 
 | Coverage | Count |
 | --- | ---: |
