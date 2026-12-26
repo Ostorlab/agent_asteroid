@@ -695,15 +695,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 830 |
+| CVEs checked automatically during an `oxo` scan | 832 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **915** |
+| **Unique CVEs covered** | **917** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
-_Coverage snapshot: 25 December 2026._
+_Coverage snapshot: 26 December 2026._
 
-The yearly lists below contain 915 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 917 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -714,7 +714,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (830 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (832 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -898,12 +898,14 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **830** | **85** | **915** |
+| **Total** | **832** | **85** | **917** |
 
-<details><summary><b>2026 — 595 CVEs</b></summary>
+<details><summary><b>2026 — 597 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-18351](agent/exploits/cve_2026_18351.py) | [Drag and Drop File Upload for Elementor Forms unauthenticated arbitrary file upload (advertised-release exposure)](docs/cve-2026-18351.md) | Remote |
+| [CVE-2026-81780](agent/exploits/cve_2026_81780.py) | [Hash Form unauthenticated arbitrary file upload (advertised-release exposure)](docs/cve-2026-81780.md) | Remote |
 | [CVE-2026-159334](agent/exploits/cve_2026_159334.py) | [HarnessRouter self-hosted console default credentials](docs/cve-2026-159334.md) | Remote |
 | [CVE-2026-156320](agent/exploits/cve_2026_156320.py) | [Portkey AI Gateway local log stream accepts unauthenticated clients](docs/cve-2026-156320.md) | Remote |
 | [CVE-2026-159131](agent/exploits/cve_2026_159131.py) | [Reva /sciencemesh/discover unauthenticated server-side request forgery](docs/cve-2026-159131.md) | Remote |
