@@ -222,8 +222,9 @@ Checks that need more than a metadata read stay within these constraints:
   read alone when the page is not attributed) — against the URL asset's
   `scanned_path` first, then `target.path` only when it differs and
   `scanned_path` produced no finding (up to eight base requests across both
-  paths). Both logins target the reserved non-resolving host
-  `ostorlab-invalid.invalid:65432` and each POST appends `?ext=pdo` with
+  paths). Both logins set the PostgreSQL server field to the reserved
+  non-resolving host `ostorlab-invalid.invalid:65432`, while the HTTP POST still
+  goes to the candidate Adminer path; each POST appends `?ext=pdo` with
   `auth[driver]=pgsql`. It follows at most one same-origin redirect per login
   (a GET for 301/302/303, a repeated POST with the same form data for 307/308,
   up to two follow-ups per candidate path) and caps each response body at

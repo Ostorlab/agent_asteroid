@@ -6,7 +6,7 @@ PDO cuts the DSN at the NUL and loses the closing quote; `pdo_pgsql` appends `us
 
 ## How does the detector verify the vulnerability?
 
-The detector proves the vulnerable `PdoDb::dsn()` path with a control-plus-probe differential: it posts two synthetic PostgreSQL logins to the reserved non-resolving host `ostorlab-invalid.invalid:65432`, one with a normal `db` value and one with a NUL byte in `db`, and reports only when the control returns a libpq connection error and the NUL login returns a libpq connection-info parse error that differs from it (the fixed server answers `Invalid credentials.`).
+The detector proves the vulnerable `PdoDb::dsn()` path with a control-plus-probe differential: it posts two synthetic PostgreSQL login submissions to the Adminer login page with the PostgreSQL server field set to the reserved non-resolving host `ostorlab-invalid.invalid:65432` — one with a normal `db` value and one with a NUL byte in `db` — and reports only when the control returns a libpq connection error and the NUL login returns a libpq connection-info parse error that differs from it (the fixed server answers `Invalid credentials.`).
 
 Attribution requires the Adminer product marker, the `name="token"` input and an `auth[driver]` select carrying a `pgsql` option; the version is read from the `<span class='version'>` footer or the `verifyVersion` call when present, and the finding omits the release when both are absent.
 
@@ -26,13 +26,13 @@ Validated against the real Adminer 6.3.3 and 6.3.4 single-file releases served b
 | Mock: control without the PDO error | `Invalid credentials.` | — | TN (mock) |
 | Mock: NUL stripped by the server | `SQLSTATE[08006] [7] could not translate host name ...` | `SQLSTATE[08006] [7] could not translate host name ...` | TN (mock) |
 
-Focused tests (21 passed, including the loopback protocol mock):
+Focused tests (22 passed, including the loopback protocol mock):
 
 ```sh
 python -m pytest tests/exploits/ghsa_ppcf_545x_q33p_test.py
 ```
 
-The focused plus registry/definitions run is 35 passed, and `tests/asteroid_agent_test.py` is 188 passed. `ruff check`, `ruff format --check` and changed-file mypy are clean. Independent held-out evaluation is pending.
+The focused plus registry/definitions run is 36 passed, and `tests/asteroid_agent_test.py` is 188 passed. `ruff check`, `ruff format --check` and changed-file mypy are clean. Independent held-out evaluation is pending.
 
 ## Does the fingerprint inventory identify Adminer?
 
