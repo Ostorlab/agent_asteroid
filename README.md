@@ -215,6 +215,16 @@ Checks that need more than a metadata read stay within these constraints:
   confirmation probes, with a 64 KiB body cap, no redirect or retry, no
   cookie, nothing echoed from a response into the finding, and no management
   method that changes state.
+- **GHSA-ppcf-545x-q33p (Adminer PDO PostgreSQL NUL truncation):** sends one
+  anonymous login-page read, then two synthetic PostgreSQL logins that both
+  target the reserved non-resolving host `ostorlab-invalid.invalid:65432`
+  (one with a normal `db` value and one with a NUL byte in `db`). It follows at
+  most one same-origin 303 per login and reads a 64 KiB cap. The synthetic
+  user name and password are probe values, never credentials; no database is
+  contacted successfully, no shared library is uploaded, no code is executed
+  and no state changes. It reports only when the normal login reaches the
+  PostgreSQL driver and the NUL login returns a libpq connection-info parse
+  error that differs from the control, which is the documented DSN truncation.
 - **Credential-bypass checks (in-product public secrets):** a check that
   confirms a public in-product secret is accepted submits only locally minted
   bearer tokens for a fabricated identity to non-sensitive identity, RBAC or
@@ -765,7 +775,7 @@ Checks that need more than a metadata read stay within these constraints:
 | Additional CVEs assessed from owner-supplied inventory | 85 |
 | **Unique CVEs covered** | **920** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
-| Non-CVE exposure checks | 6 |
+| Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 26 December 2026._
 
@@ -790,7 +800,7 @@ configuration and authenticated-only checks can require local verification.
 - **Ruby GHSA inventory assessments (3).** Native CRuby/Onigmo regexp bugs
   have separate advisory identities while upstream CVE assignment is pending.
   These do not change the CVE totals above.
-- **Non-CVE exposure checks (6).** Unauthenticated ADB, the Docker Registry API
+- **Non-CVE exposure checks (7).** Unauthenticated ADB, the Docker Registry API
   and the Jetpack contact-form data exposure, plus:
   - Cacti 4HTTP2SHELL guest-profile stored SQL injection (GHSA-5x85-g4vc-gq53;
     fixed by Cacti's `8910e2a` maintenance patch, shipping in 1.2.32)
@@ -798,6 +808,8 @@ configuration and authenticated-only checks can require local verification.
     CVE-2026-41901, fixed in CAS 7.3.8.3)
   - MapServer OGC API Features feature-id SQL injection (GHSA-4jrx-3wx7-6pm4;
     fixed in 8.6.7)
+  - Adminer 6.3.3 PDO PostgreSQL database-name NUL truncation
+    (GHSA-ppcf-545x-q33p; fixed in 6.3.4)
 
 The eleven CVEs covered by both modes are:
 
@@ -2012,6 +2024,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | Cacti 4HTTP2SHELL guest-profile stored SQL injection | [cacti_guest_settings_exploit.py](agent/exploits/cacti_guest_settings_exploit.py) · [notes](docs/cacti-4http2shell.md) |
 | Apereo CAS 7.3.x theme-header SpEL injection (potential exposure) | [cve_2026_41901_cas.py](agent/exploits/cve_2026_41901_cas.py) · [notes](docs/cve-2026-41901-cas.md) |
 | MapServer OGC API Features feature-id SQL injection | [mapserver_ogcapi_sqli.py](agent/exploits/mapserver_ogcapi_sqli.py) · [notes](docs/mapserver-ogcapi-sqli.md) |
+| Adminer 6.3.3 PDO PostgreSQL database-name NUL truncation | [ghsa_ppcf_545x_q33p.py](agent/exploits/ghsa_ppcf_545x_q33p.py) · [notes](docs/ghsa-ppcf-545x-q33p.md) |
 
 ### Coverage notes
 
