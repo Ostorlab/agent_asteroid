@@ -712,15 +712,17 @@ Checks that need more than a metadata read stay within these constraints:
   authentication bypass):** sends anonymous GETs only. A random, almost
   certainly nonexistent leaf `/.os-<token>` must be redirected to a `Location`
   containing `/outpost.goauthentik.io/start`, which attributes the authentik
-  nginx forward-auth outpost. It then sends at most three leaf probes and, when
-  the origin root is itself protected, three root probes whose percent-encoded
-  or dot segments decode to the same leaf (`/outpost.goauthentik.io%2f..%2f` and
-  variants); it reports only when a crafted request is answered by the
-  protected upstream (2xx, a non-authentik 3xx, or a body-bearing
-  404/405/406/410) instead of the identity-provider redirect. At most eight
-  requests, one 8-second per-request timeout, a 64 KiB body cap and no redirect
-  or retry. It reads only a random leaf and sends no credential, cookie, form
-  submission or state change.
+  nginx forward-auth outpost. It then sends three probes that decode to the
+  same random leaf (`/outpost.goauthentik.io%2f..%2f.os-<token>`,
+  `/outpost.goauthentik.io/..%2f.os-<token>`,
+  `/outpost.goauthentik.io%2F%2e%2e%2F.os-<token>`) and, when the site root `/`
+  is itself protected, three root-ending variants such as
+  `/outpost.goauthentik.io%2f..%2f` that decode to `/`; it reports only when a
+  crafted request is answered by the protected upstream (2xx, a non-authentik
+  3xx, or a body-bearing 404/405/406/410) instead of the identity-provider
+  redirect. At most eight requests, one shared 8-second deadline, a 64 KiB body
+  cap and no redirect or retry. It reads only a random leaf and sends no
+  credential, cookie, form submission or state change.
 
 | Coverage | Count |
 | --- | ---: |
