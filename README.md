@@ -215,15 +215,16 @@ Checks that need more than a metadata read stay within these constraints:
   confirmation probes, with a 64 KiB body cap, no redirect or retry, no
   cookie, nothing echoed from a response into the finding, and no management
   method that changes state.
-- **GHSA-ppcf-545x-q33p (Adminer PDO PostgreSQL NUL truncation):** sends two
-  anonymous login-page reads and two synthetic PostgreSQL logins per candidate
-  path — once for `target.path` and again for a distinct URL-asset
-  `scanned_path` (up to eight base requests across both), with the logins
-  separated by a login-page re-read for a fresh CSRF token — both targeting the
-  reserved non-resolving host `ostorlab-invalid.invalid:65432`. Each synthetic
-  login posts to `?ext=pdo` with `auth[driver]=pgsql`. It follows at most one
-  same-origin redirect per login (up to two follow-up GETs per candidate path),
-  caps each response body at 64 KiB within one shared 15-second deadline. The
+- **GHSA-ppcf-545x-q33p (Adminer PDO PostgreSQL NUL truncation):** sends four
+  base requests per candidate path — the login-page read, a synthetic
+  PostgreSQL login with a normal `db` value, a second login-page read for a
+  fresh CSRF token, and the same login with a NUL byte in `db` — against
+  `target.path` and, when distinct, the URL asset's `scanned_path` (up to eight
+  base requests across both paths). Both logins target the reserved
+  non-resolving host `ostorlab-invalid.invalid:65432` and each POST appends
+  `?ext=pdo` with `auth[driver]=pgsql`. It follows at most one same-origin
+  redirect per login (up to two follow-up GETs per candidate path) and caps
+  each response body at 64 KiB within one shared 15-second deadline. The
   synthetic user name and password are probe values, never credentials; no
   database is contacted successfully, no shared library is uploaded, no code is
   executed and no state changes. It reports only when the normal login reaches

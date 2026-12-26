@@ -6,7 +6,9 @@ PDO cuts the DSN at the NUL and loses the closing quote; `pdo_pgsql` appends `us
 
 ## How does the detector verify the vulnerability?
 
-`agent/exploits/ghsa_ppcf-545x-q33p.py` attributes the Adminer login page from the `name="token"` input and an `auth[driver]` select carrying a `pgsql` option, and reads the version from the `<span class='version'>` footer or the `verifyVersion` call when present (a page that omits both is still probed, and the finding then omits the release). It reads the login page, posts a synthetic login to the reserved non-resolving host `ostorlab-invalid.invalid:65432` with a normal `db` value (the control), re-reads the login page for a fresh CSRF token, and posts the same login with a NUL byte in `db`; each login POST appends `?ext=pdo` and sends `auth[driver]=pgsql`. Four base requests per candidate path (`target.path` and, when distinct, the URL asset's `scanned_path`), plus at most one same-origin redirect follow per login (up to six requests per path), with no retries. The control must return a libpq connection error, proving the PDO PostgreSQL path is reachable. The NUL login must then return a libpq connection-info parse error that differs from the control; the fixed server returns the ordinary `Invalid credentials.` rejection. URL assets whose `scanned_path` differs from `target.path` are probed at both paths.
+The detector proves the vulnerable `PdoDb::dsn()` path with a control-plus-probe differential: it posts two synthetic PostgreSQL logins to the reserved non-resolving host `ostorlab-invalid.invalid:65432`, one with a normal `db` value and one with a NUL byte in `db`, and reports only when the control returns a libpq connection error and the NUL login returns a libpq connection-info parse error that differs from it (the fixed server answers `Invalid credentials.`).
+
+Attribution requires the `name="token"` input and an `auth[driver]` select carrying a `pgsql` option; the version is read from the `<span class='version'>` footer or the `verifyVersion` call when present, and the finding omits the release when both are absent. Each candidate path (`target.path` and, when distinct, the URL asset's `scanned_path`) takes four base requests — login-page read, control POST, a second login-page read for a fresh CSRF token, NUL POST — with each POST appending `?ext=pdo` and sending `auth[driver]=pgsql`, at most one same-origin redirect follow per login (six requests per path), and no retries.
 
 It caps each response body at 64 KiB within one shared 15-second deadline, sends no credential, uploads no library, runs no code and changes no state. The synthetic username and password are probe values.
 
@@ -14,21 +16,21 @@ It caps each response body at 64 KiB within one shared 15-second deadline, sends
 
 TP means true positive (the detector raised the finding); TN means true negative (no finding). Conclusive on the curated cases: TP 1 / TN 4.
 
-| Case | Control | NUL login | Detector |
+| Case | Control response | NUL login response | Detector |
 |---|---|---|---|
 | Real Adminer 6.3.3 (PHP 8.4.23, `pdo_pgsql`) | `SQLSTATE[08006] [7] could not translate host name ...` | `SQLSTATE[08006] [7] missing "=" after "u'" in connection info string` | TP |
-| Real Adminer 6.3.4 (PHP 8.4.23, `pdo_pgsql`) | same connection error | `Invalid credentials.` | TN (real) |
+| Real Adminer 6.3.4 (PHP 8.4.23, `pdo_pgsql`) | `SQLSTATE[08006] [7] could not translate host name ...` | `Invalid credentials.` | TN (real) |
 | Mock: Adminer page without login markers | — | — | TN (mock) |
 | Mock: control without the PDO error | `Invalid credentials.` | — | TN (mock) |
-| Mock: NUL stripped by the server | connection error | same as control | TN (mock) |
+| Mock: NUL stripped by the server | `SQLSTATE[08006] [7] could not translate host name ...` | `SQLSTATE[08006] [7] could not translate host name ...` | TN (mock) |
 
-Focused tests (13 passed, including the loopback protocol mock):
+Focused tests (15 passed, including the loopback protocol mock):
 
 ```sh
 python -m pytest tests/exploits/ghsa_ppcf_545x_q33p_test.py
 ```
 
-The focused plus registry/definitions run is 27 passed, and `tests/asteroid_agent_test.py` is 188 passed. `ruff check`, `ruff format --check` and changed-file mypy are clean. Independent held-out evaluation is pending.
+The focused plus registry/definitions run is 29 passed, and `tests/asteroid_agent_test.py` is 188 passed. `ruff check`, `ruff format --check` and changed-file mypy are clean. Independent held-out evaluation is pending.
 
 The companion `Ostorlab/agent_whatweb` Adminer plugin identifies the product but does not extract a release on the merged branch, so fingerprint-based inventory carries no version for Adminer. [agent_whatweb #335](https://github.com/Ostorlab/agent_whatweb/pull/335) moves the version regexes into `matches` and adds a behavioural check; validated with WhatWeb 0.6.4 against the real 6.3.3 and 6.3.4 pages. The detector reads the version from the login page itself, so the finding does not depend on the fingerprint.
 
