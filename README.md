@@ -710,20 +710,23 @@ Checks that need more than a metadata read stay within these constraints:
 
 - **CVE-2026-160086 (authentik nginx forward-auth path-normalization
   authentication bypass):** sends anonymous GETs only. A random, almost
-  certainly nonexistent leaf `/ostorlab-<token>` must be redirected to a `Location`
-  containing `/outpost.goauthentik.io/start`, which attributes the authentik
-  nginx forward-auth outpost. It then sends three probes that decode to the
-  same random leaf (`/outpost.goauthentik.io%2f..%2fostorlab-<token>`,
+  certainly nonexistent leaf `/ostorlab-<token>` must be redirected to a
+  `Location` containing `/outpost.goauthentik.io/start`, and
+  `/outpost.goauthentik.io/auth/nginx` must answer the forward-auth handler's
+  500 `configuration error`, which attributes the authentik nginx forward-auth
+  outpost and excludes proxy-mode outposts. It then sends one control on the
+  site root `/` and three probes that decode to the same random leaf
+  (`/outpost.goauthentik.io%2f..%2fostorlab-<token>`,
   `/outpost.goauthentik.io/..%2fostorlab-<token>`,
-  `/outpost.goauthentik.io%2F%2e%2e%2Fostorlab-<token>`) and, when the site root `/`
-  is itself protected, three root-ending variants such as
-  `/outpost.goauthentik.io%2f..%2f` that decode to `/`; it reports only when a
-  crafted request is answered by the protected upstream (2xx, a non-authentik
-  3xx, or a body-bearing 404/405/406/410) instead of the identity-provider
-  redirect. At most eight requests, one shared 8-second deadline, a 64 KiB body
-  cap and no redirect or retry. It reads only one random leaf and, when the
-  site root `/` is protected, the root itself; it sends no credential, cookie,
-  form submission or state change.
+  `/outpost.goauthentik.io%2F%2e%2e%2Fostorlab-<token>`); when that control is
+  itself redirected to `/outpost.goauthentik.io/start`, it adds three
+  root-ending variants such as `/outpost.goauthentik.io%2f..%2f` that decode
+  to `/`; it reports only when a crafted request is answered by the protected
+  upstream (2xx, a non-authentik 3xx, or a body-bearing 404/405/406/410)
+  instead of the identity-provider redirect. At most nine requests, one shared
+  8-second deadline, a 64 KiB body cap and no redirect or retry. It reads only
+  one random leaf and, when the site root `/` is protected, the root itself;
+  it sends no credential, cookie, form submission or state change.
 
 | Coverage | Count |
 | --- | ---: |
