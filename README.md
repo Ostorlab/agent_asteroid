@@ -764,8 +764,9 @@ Checks that need more than a metadata read stay within these constraints:
   15-second deadline, with no redirect, retry, credential, cookie, body or state
   change. It attributes Ycode from the config document's
   `{"data":{"url":...,"anonKey":...}}` shape plus the proxy's `x-pathname`
-  header, and reports only when the random leaf is answered by the Next.js
-  app's own 404 with the same `x-pathname` header instead of
+  header equal to the request path, and reports only when the random leaf is
+  answered by the Next.js app's own 404 carrying an `x-pathname` header equal
+  to that leaf path instead of
   `401 {"error":"Not authenticated"}` or
   `503 {"error":"Supabase is not configured"}`. It never calls
   `/ycode/api/api-keys`, `/ycode/api/mcp-tokens`, `/ycode/api/publish` or
