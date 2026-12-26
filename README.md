@@ -716,6 +716,23 @@ Checks that need more than a metadata read stay within these constraints:
   and the control answers an observed 4xx; it retains only the number of listed
   streams and the control's observed HTTP status, never a stream name, and never
   calls `kick_off_client`, `start_relay_stream` or `stop_relay_stream`.
+- **CVE-2026-160222 (Kotori HTTP export API):** tries the documented Kotori
+  realms with one anonymous export GET each and attributes the route from its
+  `Channel-Id`, `Target-Address-Scheme` and `Target-Expression` response
+  headers. It sends at most 12 realm-candidate GETs plus one evaluating GET
+  (13 anonymous GETs), one shared 20-second deadline, 8 KiB body caps, no
+  redirect or retry, and no credential, body or state change. It then sends
+  one `from` value that is a side-effect-free Python `datetime` constructor and
+  reports only when `1999-01-02` appears in the server's own
+  `Target-Expression`; the request carries only
+  `__import__('datetime').datetime(2000-1,1,2)`, so the evaluated date never
+  appears in the request text. A deployment whose realm is outside these 12
+  documented names (`basic`, `mqttkit-1`, `mqttkit-2`, `composite-1`, `hiveeyes`,
+  `luftdaten`, `weewx`, `sensorwan-influxdb`, `amazonas`, `testdrive`, `lst`,
+  `h2m`) is not detected. The probe always requests `/api/<realm>/...` at the
+  target origin root, so an export route mounted under a path prefix is not
+  detected. It writes no file, reads no record and contacts no other host; a
+  fixed server rejects the expression before the query.
 
 - **CVE-2026-160086 (authentik nginx forward-auth path-normalization
   authentication bypass):** sends anonymous GETs only. A random, almost
@@ -953,6 +970,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-160222](agent/exploits/cve_2026_160222.py) | [Kotori HTTP export API unauthenticated Python evaluation](docs/cve-2026-160222.md) | Remote |
 | [CVE-2026-160120](agent/exploits/cve_2026_160120.py) | [Xiu unauthenticated HTTP management API](docs/cve-2026-160120.md) | Remote |
 | [CVE-2026-160086](agent/exploits/cve_2026_160086.py) | [authentik nginx forward-auth path-normalization authentication bypass](docs/cve-2026-160086.md) | Remote |
 | [CVE-2026-18351](agent/exploits/cve_2026_18351.py) | [Drag and Drop File Upload for Elementor Forms unauthenticated arbitrary file upload (advertised-release exposure)](docs/cve-2026-18351.md) | Remote |
