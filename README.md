@@ -731,8 +731,10 @@ Checks that need more than a metadata read stay within these constraints:
   itself redirected to `/outpost.goauthentik.io/start`, it adds three
   root-ending variants such as `/outpost.goauthentik.io%2f..%2f` that decode
   to `/`; it reports only when a crafted request is answered by the protected
-  upstream (2xx, a non-authentik 3xx, or a body-bearing 404/405/406/410)
-  instead of the identity-provider redirect. At most nine requests, one shared
+  upstream (2xx, a non-authentik 3xx, or a body-bearing 404/405/406/410,
+  excluding a path-cleaning redirect to the probe's own normalized path and the
+  outpost's `404 page not found` body) instead of the identity-provider
+  redirect. At most nine requests, one shared
   15-second deadline, a 64 KiB body cap and no redirect or retry. It reads only
   one random leaf, the outpost's `/auth/nginx` attribution route and the site
   root `/`; it sends no credential, cookie, form submission or state change.
