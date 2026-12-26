@@ -708,7 +708,7 @@ Checks that need more than a metadata read stay within these constraints:
   state. Any non-200 probe response, including a fixed 6.4.0 server's HTTP 400
   `SERVICE found in query`, is not reported.
 - **CVE-2026-160120 (Xiu v1 management API):** sends three anonymous GETs — a
-  16 KiB read of the usage document on `/`, a 16 KiB read of
+  16 KiB read of the usage document on `/`, a 256 KiB read of
   `/api/query_whole_streams`, and a 1 KiB missing-path control — under one
   shared 15-second deadline, with no redirect, retry, credential, cookie, body
   or state change. It reports only when the usage markers and the v1
