@@ -8,7 +8,9 @@ PDO cuts the DSN at the NUL and loses the closing quote; `pdo_pgsql` appends `us
 
 The detector proves the vulnerable `PdoDb::dsn()` path with a control-plus-probe differential: it posts two synthetic PostgreSQL logins to the reserved non-resolving host `ostorlab-invalid.invalid:65432`, one with a normal `db` value and one with a NUL byte in `db`, and reports only when the control returns a libpq connection error and the NUL login returns a libpq connection-info parse error that differs from it (the fixed server answers `Invalid credentials.`).
 
-Attribution requires the `name="token"` input and an `auth[driver]` select carrying a `pgsql` option; the version is read from the `<span class='version'>` footer or the `verifyVersion` call when present, and the finding omits the release when both are absent. Each candidate path (`target.path` and, when distinct, the URL asset's `scanned_path`) takes four base requests — login-page read, control POST, a second login-page read for a fresh CSRF token, NUL POST — with each POST appending `?ext=pdo` and sending `auth[driver]=pgsql`, at most one same-origin redirect follow per login (six requests per path), and no retries.
+Attribution requires the Adminer product marker, the `name="token"` input and an `auth[driver]` select carrying a `pgsql` option; the version is read from the `<span class='version'>` footer or the `verifyVersion` call when present, and the finding omits the release when both are absent.
+
+The discovery `scanned_path` is probed first, and `target.path` only when it differs and the first path did not resolve the check. Each attempted path takes four base requests — login-page read, control POST, a second login-page read for a fresh CSRF token, NUL POST — with each POST appending `?ext=pdo` and sending `auth[driver]=pgsql`, plus at most one same-origin redirect follow per login (six requests per path at most). No request is retried.
 
 It caps each response body at 64 KiB within one shared 15-second deadline, sends no credential, uploads no library, runs no code and changes no state. The synthetic username and password are probe values.
 
@@ -46,7 +48,14 @@ The companion `Ostorlab/agent_whatweb` Adminer plugin identifies the product but
 
 ## How do I remediate?
 
-Upgrade Adminer to [6.3.4](https://github.com/vrana/adminer/releases/tag/v6.3.4), which rejects a NUL byte in `PdoDb::dsn()`. If an upgrade is not immediate, put HTTP authentication in front of Adminer, reject login requests whose query string or POST body carries a decoded NUL byte (`%00` or raw `0x00`), keep the login page off untrusted networks, and inspect WAF or reverse-proxy request-body logs for a login POST with a NUL byte in `auth[db]` and an `sslkey` value in `auth[username]` — treat any such request as possible code execution under the web-server account.
+Upgrade Adminer to [6.3.4](https://github.com/vrana/adminer/releases/tag/v6.3.4), which rejects a NUL byte in `PdoDb::dsn()`. If an upgrade is not immediate:
+
+- Put HTTP authentication in front of Adminer.
+- Reject login requests whose query string or POST body carries a decoded NUL byte (`%00` or raw `0x00`).
+- Keep the login page off untrusted networks.
+- Inspect WAF or reverse-proxy request-body logs for a login POST carrying a NUL byte in `auth[db]` and an `sslkey` value in `auth[username]`.
+
+Treat any logged request matching those markers as possible code execution under the web-server account.
 
 ## Run the check
 

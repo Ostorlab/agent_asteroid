@@ -223,8 +223,9 @@ Checks that need more than a metadata read stay within these constraints:
   base requests across both paths). Both logins target the reserved
   non-resolving host `ostorlab-invalid.invalid:65432` and each POST appends
   `?ext=pdo` with `auth[driver]=pgsql`. It follows at most one same-origin
-  redirect per login (up to two follow-up GETs per candidate path) and caps
-  each response body at 64 KiB within one shared 15-second deadline. The
+  redirect per login (a GET for 301/302/303, a repeated POST with the same form
+  data for 307/308, up to two follow-ups per candidate path) and caps each
+  response body at 64 KiB within one shared 15-second deadline. The
   synthetic user name and password are probe values, never credentials; no
   database is contacted successfully, no shared library is uploaded, no code is
   executed and no state changes. It reports only when the normal login reaches
