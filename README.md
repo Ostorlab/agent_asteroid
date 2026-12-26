@@ -727,7 +727,9 @@ Checks that need more than a metadata read stay within these constraints:
   `Target-Expression`; the request carries only
   `__import__('datetime').datetime(2000-1,1,2)`, so the evaluated date never
   appears in the request text. A deployment whose realm is outside these 12
-  documented names is not detected. It writes no file, reads no record and
+  documented names (`basic`, `mqttkit-1`, `mqttkit-2`, `composite-1`, `hiveeyes`,
+  `luftdaten`, `weewx`, `sensorwan-influxdb`, `amazonas`, `testdrive`, `lst`,
+  `h2m`) is not detected. It writes no file, reads no record and
   contacts no other host; a fixed server rejects the expression before the
   query.
 
