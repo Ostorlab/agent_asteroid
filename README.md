@@ -93,11 +93,12 @@ Checks that need more than a metadata read stay within these constraints:
   no redirect or retry, and no credential, cookie, body or state change is
   used.
 - **CVE-2026-157276 (mcp-memory-service unauthenticated MCP SSE):** sends
-  anonymous requests only. `GET <base>/health` must answer
-  `{"status":"ok"}`; one `GET <base>/sse` must open a
+  anonymous requests only. `GET <origin>/health` must answer
+  `{"status":"ok"}`; one `GET <origin>/sse` must open a
   `text/event-stream` and deliver an `event: endpoint` frame for a
-  same-origin `/messages/?session_id=...`; one `POST initialize` (and
-  `notifications/initialized` plus one `tools/list`) must answer 202 and the
+  same-origin `/messages/?session_id=...`; `POST <origin>/messages/?session_id=...`
+  for `initialize` (plus `notifications/initialized` and one `tools/list`)
+  must answer 202 and the
   stream must name `serverInfo.name` `memory`, carry the
   `hardware_info` capability, report a release below 11.11.0 and list
   `memory_store`, `memory_search`, `memory_harvest` and `memory_ingest`.
