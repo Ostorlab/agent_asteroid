@@ -14,7 +14,7 @@ It caps each response body at 64 KiB within one shared 15-second deadline, sends
 
 ## How was the detector validated?
 
-TP means true positive (the detector raised the finding); TN means true negative (no finding). Conclusive on the curated cases: TP 1 / TN 4.
+Validated against the real Adminer 6.3.3 and 6.3.4 single-file releases served by PHP 8.4.23 with `pdo_pgsql` — the detector reports 6.3.3 and stays silent on 6.3.4 — plus a loopback protocol mock covering three negative cases. Conclusive on the curated cases: TP 1 / TN 4. TP means true positive (the detector raised the finding); TN means true negative (no finding).
 
 | Case | Control response | NUL login response | Detector |
 |---|---|---|---|
@@ -24,15 +24,17 @@ TP means true positive (the detector raised the finding); TN means true negative
 | Mock: control without the PDO error | `Invalid credentials.` | — | TN (mock) |
 | Mock: NUL stripped by the server | `SQLSTATE[08006] [7] could not translate host name ...` | `SQLSTATE[08006] [7] could not translate host name ...` | TN (mock) |
 
-Focused tests (15 passed, including the loopback protocol mock):
+Focused tests (16 passed, including the loopback protocol mock):
 
 ```sh
 python -m pytest tests/exploits/ghsa_ppcf_545x_q33p_test.py
 ```
 
-The focused plus registry/definitions run is 29 passed, and `tests/asteroid_agent_test.py` is 188 passed. `ruff check`, `ruff format --check` and changed-file mypy are clean. Independent held-out evaluation is pending.
+The focused plus registry/definitions run is 30 passed, and `tests/asteroid_agent_test.py` is 188 passed. `ruff check`, `ruff format --check` and changed-file mypy are clean. Independent held-out evaluation is pending.
 
-The companion `Ostorlab/agent_whatweb` Adminer plugin identifies the product but does not extract a release on the merged branch, so fingerprint-based inventory carries no version for Adminer. [agent_whatweb #335](https://github.com/Ostorlab/agent_whatweb/pull/335) moves the version regexes into `matches` and adds a behavioural check; validated with WhatWeb 0.6.4 against the real 6.3.3 and 6.3.4 pages. The detector reads the version from the login page itself, so the finding does not depend on the fingerprint.
+## Does the fingerprint inventory identify Adminer?
+
+The companion `Ostorlab/agent_whatweb` Adminer plugin identifies the product but does not extract a release on the merged branch, so fingerprint-based inventory carries no version for Adminer. [agent_whatweb #335](https://github.com/Ostorlab/agent_whatweb/pull/335) moves the version regexes into `matches` and adds a behavioral check; validated with WhatWeb 0.6.4 against the real 6.3.3 and 6.3.4 pages. The detector reads the version from the login page itself, so the finding does not depend on the fingerprint.
 
 ## What does the detector miss?
 
