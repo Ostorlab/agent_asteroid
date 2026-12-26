@@ -216,17 +216,19 @@ Checks that need more than a metadata read stay within these constraints:
   cookie, nothing echoed from a response into the finding, and no management
   method that changes state.
 - **GHSA-ppcf-545x-q33p (Adminer PDO PostgreSQL NUL truncation):** sends two
-  anonymous login-page reads and two synthetic PostgreSQL logins (one normal
-  `db` value, then the same login with a NUL byte in `db`, separated by a
-  login-page re-read for a fresh CSRF token), both targeting the reserved
-  non-resolving host `ostorlab-invalid.invalid:65432`. It follows at most one
-  same-origin redirect per login, caps each response body at 64 KiB within one
-  shared 15-second deadline. The synthetic user name and password are probe
-  values, never credentials; no database is contacted successfully, no shared
-  library is uploaded, no code is executed and no state changes. It reports
-  only when the normal login reaches the PostgreSQL driver and the NUL login
-  returns a libpq connection-info parse error that differs from the control,
-  which is the documented DSN truncation.
+  anonymous login-page reads and two synthetic PostgreSQL logins per candidate
+  path — once for `target.path` and again for a distinct URL-asset
+  `scanned_path` (up to eight base requests across both), with the logins
+  separated by a login-page re-read for a fresh CSRF token — both targeting the
+  reserved non-resolving host `ostorlab-invalid.invalid:65432`. Each synthetic
+  login posts to `?ext=pdo` with `auth[driver]=pgsql`. It follows at most one
+  same-origin redirect per login (up to two follow-up GETs per candidate path),
+  caps each response body at 64 KiB within one shared 15-second deadline. The
+  synthetic user name and password are probe values, never credentials; no
+  database is contacted successfully, no shared library is uploaded, no code is
+  executed and no state changes. It reports only when the normal login reaches
+  the PostgreSQL driver and the NUL login returns a libpq connection-info parse
+  error that differs from the control, which is the documented DSN truncation.
 - **Credential-bypass checks (in-product public secrets):** a check that
   confirms a public in-product secret is accepted submits only locally minted
   bearer tokens for a fabricated identity to non-sensitive identity, RBAC or
