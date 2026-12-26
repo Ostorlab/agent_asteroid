@@ -734,9 +734,8 @@ Checks that need more than a metadata read stay within these constraints:
   upstream (2xx, a non-authentik 3xx, or a body-bearing 404/405/406/410)
   instead of the identity-provider redirect. At most nine requests, one shared
   15-second deadline, a 64 KiB body cap and no redirect or retry. It reads only
-  one random leaf, the outpost's `/auth/nginx` attribution route and, when the
-  site root `/` is protected, the root itself; it sends no credential, cookie,
-  form submission or state change.
+  one random leaf, the outpost's `/auth/nginx` attribution route and the site
+  root `/`; it sends no credential, cookie, form submission or state change.
 
 | Coverage | Count |
 | --- | ---: |
