@@ -712,9 +712,9 @@ Checks that need more than a metadata read stay within these constraints:
   authentication bypass):** sends anonymous GETs only. A random, almost
   certainly nonexistent leaf `/ostorlab-<token>` must be redirected to a
   `Location` containing `/outpost.goauthentik.io/start`, and
-  `/outpost.goauthentik.io/auth/nginx` must answer the forward-auth handler's
-  500 `configuration error`, which attributes the authentik nginx forward-auth
-  outpost and excludes proxy-mode outposts. It then sends one control on the
+  `/outpost.goauthentik.io/auth/nginx` must answer HTTP 200 with an
+  `authentik_proxy_*` session `Set-Cookie`, which attributes the authentik
+  nginx forward-auth outpost and excludes proxy-mode outposts. It then sends one control on the
   site root `/` and three probes that decode to the same random leaf
   (`/outpost.goauthentik.io%2f..%2fostorlab-<token>`,
   `/outpost.goauthentik.io/..%2fostorlab-<token>`,
@@ -725,8 +725,9 @@ Checks that need more than a metadata read stay within these constraints:
   upstream (2xx, a non-authentik 3xx, or a body-bearing 404/405/406/410)
   instead of the identity-provider redirect. At most nine requests, one shared
   15-second deadline, a 64 KiB body cap and no redirect or retry. It reads only
-  one random leaf and, when the site root `/` is protected, the root itself;
-  it sends no credential, cookie, form submission or state change.
+  one random leaf, the outpost's `/auth/nginx` attribution route and, when the
+  site root `/` is protected, the root itself; it sends no credential, cookie,
+  form submission or state change.
 
 | Coverage | Count |
 | --- | ---: |
