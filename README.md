@@ -717,17 +717,42 @@ Checks that need more than a metadata read stay within these constraints:
   streams and the control's observed HTTP status, never a stream name, and never
   calls `kick_off_client`, `start_relay_stream` or `stop_relay_stream`.
 
+- **CVE-2026-160086 (authentik nginx forward-auth path-normalization
+  authentication bypass):** sends anonymous GETs only. A random, almost
+  certainly nonexistent leaf `/ostorlab-<token>` must be redirected to a
+  `Location` containing `/outpost.goauthentik.io/start`, and
+  `/outpost.goauthentik.io/auth/nginx` must answer HTTP 200 with an
+  `authentik_proxy_*` session `Set-Cookie`, which attributes the authentik
+  nginx forward-auth outpost and excludes proxy-mode outposts. It then sends one control on the
+  site root `/` and three probes that decode to the same random leaf
+  (`/outpost.goauthentik.io%2f..%2fostorlab-<token>`,
+  `/outpost.goauthentik.io/..%2fostorlab-<token>`,
+  `/outpost.goauthentik.io%2F%2e%2e%2Fostorlab-<token>`); when that control is
+  itself redirected to `/outpost.goauthentik.io/start`, it adds three
+  root-ending variants such as `/outpost.goauthentik.io%2f..%2f` that decode
+  to `/`; it reports only when a crafted request is answered by the protected
+  upstream (2xx, a non-authentik 3xx, or a body-bearing 404/405/406/410,
+  excluding a path-cleaning redirect to the probe's own normalized path and the
+  outpost's `404 page not found` body) instead of the identity-provider
+  redirect. At most nine requests per probe attempt: a conclusive result is
+  cached per origin for the rest of the scan, while an inconclusive probe
+  (network error, timeout or malformed response) is not cached, so a later
+  asset on the same origin re-probes. One shared 15-second deadline, a 64 KiB
+  body cap and no redirect or retry. It reads only one random leaf, the
+  outpost's `/auth/nginx` attribution route and the site root `/`; it sends no
+  credential, cookie, form submission or state change.
+
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 834 |
+| CVEs checked automatically during an `oxo` scan | 835 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **919** |
+| **Unique CVEs covered** | **920** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 26 December 2026._
 
-The yearly lists below contain 919 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 920 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -738,7 +763,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (834 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (835 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -899,7 +924,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **919 unique CVEs**, including 834 with remote checks and 85
+The table lists **920 unique CVEs**, including 835 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -907,7 +932,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 536 | 63 | 599 |
+| 2026 | 537 | 63 | 600 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -922,13 +947,14 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **834** | **85** | **919** |
+| **Total** | **835** | **85** | **920** |
 
-<details><summary><b>2026 — 599 CVEs</b></summary>
+<details><summary><b>2026 — 600 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-160120](agent/exploits/cve_2026_160120.py) | [Xiu unauthenticated HTTP management API](docs/cve-2026-160120.md) | Remote |
+| [CVE-2026-160086](agent/exploits/cve_2026_160086.py) | [authentik nginx forward-auth path-normalization authentication bypass](docs/cve-2026-160086.md) | Remote |
 | [CVE-2026-18351](agent/exploits/cve_2026_18351.py) | [Drag and Drop File Upload for Elementor Forms unauthenticated arbitrary file upload (advertised-release exposure)](docs/cve-2026-18351.md) | Remote |
 | [CVE-2026-81780](agent/exploits/cve_2026_81780.py) | [Hash Form unauthenticated arbitrary file upload (advertised-release exposure)](docs/cve-2026-81780.md) | Remote |
 | [CVE-2026-157276](agent/exploits/cve_2026_157276.py) | [mcp-memory-service unauthenticated MCP SSE transport](docs/cve-2026-157276.md) | Remote |
