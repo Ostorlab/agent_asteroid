@@ -707,6 +707,15 @@ Checks that need more than a metadata read stay within these constraints:
   content, sends no credential or cookie, follows no redirect and changes no
   state. Any non-200 probe response, including a fixed 6.4.0 server's HTTP 400
   `SERVICE found in query`, is not reported.
+- **CVE-2026-160120 (Xiu v1 management API):** sends three anonymous GETs — a
+  16 KiB read of the usage document on `/`, a 256 KiB read of
+  `/api/query_whole_streams`, and a 1 KiB missing-path control — under one
+  shared 15-second deadline, with no redirect, retry, credential, cookie, body
+  or state change. It reports only when the usage markers and the v1
+  `ApiResponse` envelope (`error_code` integer 0, `desp`, `data`) are present
+  and the control answers an observed 4xx; it retains only the number of listed
+  streams and the control's observed HTTP status, never a stream name, and never
+  calls `kick_off_client`, `start_relay_stream` or `stop_relay_stream`.
 
 - **CVE-2026-160086 (authentik nginx forward-auth path-normalization
   authentication bypass):** sends anonymous GETs only. A random, almost
@@ -940,6 +949,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-160120](agent/exploits/cve_2026_160120.py) | [Xiu unauthenticated HTTP management API](docs/cve-2026-160120.md) | Remote |
 | [CVE-2026-160086](agent/exploits/cve_2026_160086.py) | [authentik nginx forward-auth path-normalization authentication bypass](docs/cve-2026-160086.md) | Remote |
 | [CVE-2026-18351](agent/exploits/cve_2026_18351.py) | [Drag and Drop File Upload for Elementor Forms unauthenticated arbitrary file upload (advertised-release exposure)](docs/cve-2026-18351.md) | Remote |
 | [CVE-2026-81780](agent/exploits/cve_2026_81780.py) | [Hash Form unauthenticated arbitrary file upload (advertised-release exposure)](docs/cve-2026-81780.md) | Remote |
