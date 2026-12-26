@@ -1,51 +1,60 @@
 # Adminer PDO PostgreSQL database-name NUL truncation (GHSA-ppcf-545x-q33p)
 
-Adminer through 6.3.3 accepts a NUL byte in the login page's `db` value. With
-the PDO PostgreSQL driver selected (`?ext=pdo` and `pdo_pgsql` loaded),
-`PdoDb::dsn()` passes the value to PDO, which truncates the DSN at the NUL and
-loses the closing quote. `pdo_pgsql` then appends `user='...'` and
-`password='...'`, so libpq reads the user name as connection options. An
-unauthenticated visitor can name an attacker-controlled PostgreSQL server and
-make libpq load a shared library through an `sslkey=...:engine` option, running
-code as the web-server user. The fix in 6.3.4 refuses a NUL in `PdoDb::dsn()`
-for every PDO driver.
+**Adminer through 6.3.3 with the PDO PostgreSQL driver selected (`?ext=pdo` and `pdo_pgsql` loaded) truncates the login page's `db` value at a NUL byte inside `PdoDb::dsn()`, letting an unauthenticated visitor redirect libpq to an attacker-controlled PostgreSQL server and run code as the web-server user (CWE-88/CWE-158, CVSS 3.1 9.8). The fix in 6.3.4 refuses a NUL in `PdoDb::dsn()` for every PDO driver.**
 
-## Detection
+PDO cuts the DSN at the NUL and loses the closing quote; `pdo_pgsql` appends `user='...'`, so libpq reads the user name as connection options. An unauthenticated visitor can select an attacker-controlled PostgreSQL server and make libpq load a shared library through an `sslkey=...:engine` option, running code as the web-server user. The login page connects before any credential check, and the official Docker image is affected as published.
 
-`agent/exploits/ghsa_ppcf_545x_q33p.py` attributes the Adminer login page from
-its token input, `auth[driver]` select with a `pgsql` option and version
-footer. It sends a synthetic login to the reserved non-resolving host
-`ostorlab-invalid.invalid:65432` with a normal `db` value (the control) and the
-same login with a NUL byte in `db`. The control must return a PostgreSQL
-connection error, proving the PDO PostgreSQL path is reachable. The NUL login
-must then return a libpq connection-info parse error that differs from the
-control; the fixed server returns the ordinary `Invalid credentials.`
-rejection. The check follows at most one same-origin redirect per login, uses a
-64 KiB body cap and one 15-second deadline, and sends no credential, uploads no
-library, runs no code and changes no state.
+## How does the detector verify the vulnerability?
 
-## Validation
+`agent/exploits/ghsa_ppcf-545x-q33p.py` attributes the Adminer login page from the `name="token"` input and an `auth[driver]` select carrying a `pgsql` option, and reads the version from the `<span class='version'>` footer or the `verifyVersion` call when present (a page that omits both is still probed, and the finding then omits the release). It reads the login page, posts a synthetic login to the reserved non-resolving host `ostorlab-invalid.invalid:65432` with a normal `db` value (the control), re-reads the login page for a fresh CSRF token, and posts the same login with a NUL byte in `db`. Four requests, no retries. The control must return a libpq connection error, proving the PDO PostgreSQL path is reachable. The NUL login must then return a libpq connection-info parse error that differs from the control; the fixed server returns the ordinary `Invalid credentials.` rejection. URL assets that carry the discovered path in `scanned_path` are probed at that path as well as `target.path`.
 
-Real Adminer 6.3.3 and 6.3.4 single-file releases served by PHP 8.4.23 with
-`pdo_pgsql`, plus the loopback protocol mock in
-`tests/exploits/ghsa_ppcf_545x_q33p_mock.py`:
+It follows at most one same-origin redirect per login, caps each response body at 64 KiB within one shared 15-second deadline, sends no credential, uploads no library, runs no code and changes no state. The synthetic username and password are probe values.
 
-| Case | Control (`db` without NUL) | NUL in `db` | Result |
-| --- | --- | --- | --- |
-| Adminer 6.3.3 | `SQLSTATE[08006] ... could not translate host name` | `SQLSTATE[08006] ... missing "=" after "u'" in connection info string` | **TP** |
-| Adminer 6.3.4 | `SQLSTATE[08006] ... could not translate host name` | `Invalid credentials.` | **TN** |
-| Generic Adminer page without login markers | n/a | n/a | **TN** |
-| Control without the PDO connection error | `Invalid credentials.` | n/a | **TN** |
-| NUL stripped by the server | `SQLSTATE[08006] ... could not translate host name` | same as control | **TN** |
+## How was the detector validated?
 
-Focused tests: `python -m pytest tests/exploits/ghsa_ppcf_545x_q33p_test.py`.
-The companion fingerprint is the existing `Ostorlab/agent_whatweb` Adminer
-plugin, whose version extraction is fixed in the same run.
+TP means true positive (the detector raised the finding); TN means true negative (no finding). Conclusive on the curated cases: TP 1 / TN 5.
 
-## Limitation
+| Case | Control | NUL login | Detector |
+|---|---|---|---|
+| Real Adminer 6.3.3 (PHP 8.4.23, `pdo_pgsql`) | `SQLSTATE[08006] [7] could not translate host name ...` | `SQLSTATE[08006] [7] missing "=" after "u'" in connection info string` | TP |
+| Real Adminer 6.3.4 (PHP 8.4.23, `pdo_pgsql`) | same connection error | `Invalid credentials.` | TN (real) |
+| Mock: Adminer page without login markers | — | — | TN (mock) |
+| Mock: control without the PDO error | `Invalid credentials.` | — | TN (mock) |
+| Mock: NUL stripped by the server | connection error | same as control | TN (mock) |
 
-A deployment whose `pdo_pgsql` extension is absent, or which selects the native
-`pgsql` driver, does not reach the vulnerable PDO `dsn()` path and is not
-reported. The check confirms the NUL truncation, the documented root cause of
-the code-execution primitive; it does not upload the shared library or execute
-code.
+Focused tests (12 passed, including the loopback protocol mock):
+
+```sh
+python -m pytest tests/exploits/ghsa_ppcf_545x_q33p_test.py
+```
+
+The focused plus registry/definitions run is 26 passed, and `tests/asteroid_agent_test.py` is 188 passed. `ruff check`, `ruff format --check` and changed-file mypy are clean. Independent held-out evaluation is pending.
+
+The companion `Ostorlab/agent_whatweb` Adminer plugin identifies the product but does not extract a release on the merged branch, so fingerprint-based inventory carries no version for Adminer. [agent_whatweb #335](https://github.com/Ostorlab/agent_whatweb/pull/335) moves the version regexes into `matches` and adds a behavioural check; validated with WhatWeb 0.6.4 against the real 6.3.3 and 6.3.4 pages. The detector reads the version from the login page itself, so the finding does not depend on the fingerprint.
+
+## What does the detector miss?
+
+- A deployment without `pdo_pgsql`, or one that selects the native `pgsql` driver, does not reach the vulnerable `PdoDb::dsn()` path and is not reported.
+- A reverse proxy, WAF or PHP configuration that strips the NUL byte from the posted `db` field produces the control error and is not reported; a proxy or WAF that blocks or rewrites `?ext=pdo` hides the probe.
+- A login page rendered without the `token` input or the `pgsql` driver option is not attributed.
+- Network errors, timeouts past the shared 15-second deadline, an oversized body and a response with no `<div class='error'>` block are inconclusive and emit nothing.
+- The check confirms the DSN truncation, not the code-execution step; a finding means the vulnerable condition is reachable, not that code was run.
+
+## How do I remediate?
+
+Upgrade Adminer to [6.3.4](https://github.com/vrana/adminer/releases/tag/v6.3.4), which rejects a NUL byte in `PdoDb::dsn()`. If an upgrade is not immediate, put HTTP authentication in front of Adminer, reject requests whose query string contains `%00`, keep the login page off untrusted networks, and review access logs for `db=...%00` with an `sslkey` value in the username — treat any such request as possible code execution under the web-server account.
+
+## Run the check
+
+```sh
+oxo scan run --install --agent agent/ostorlab/asteroid link \
+  --url https://adminer.example.com/adminer.php --method GET
+```
+
+The registered detector is [`agent/exploits/ghsa_ppcf_545x_q33p.py`](../agent/exploits/ghsa_ppcf_545x_q33p.py). This check has no CVE id, so it runs in any scan of an http/https target and cannot be selected through `custom_cve_list`.
+
+## References
+
+- [GHSA-ppcf-545x-q33p](https://github.com/vrana/adminer/security/advisories/GHSA-ppcf-545x-q33p)
+- [Adminer 6.3.4 release](https://github.com/vrana/adminer/releases/tag/v6.3.4)
+- [Vulnerable `PdoDb::dsn()` source](https://github.com/vrana/adminer/blob/v6.3.3/adminer/include/pdo.inc.php)

@@ -215,16 +215,18 @@ Checks that need more than a metadata read stay within these constraints:
   confirmation probes, with a 64 KiB body cap, no redirect or retry, no
   cookie, nothing echoed from a response into the finding, and no management
   method that changes state.
-- **GHSA-ppcf-545x-q33p (Adminer PDO PostgreSQL NUL truncation):** sends one
-  anonymous login-page read, then two synthetic PostgreSQL logins that both
-  target the reserved non-resolving host `ostorlab-invalid.invalid:65432`
-  (one with a normal `db` value and one with a NUL byte in `db`). It follows at
-  most one same-origin 303 per login and reads a 64 KiB cap. The synthetic
-  user name and password are probe values, never credentials; no database is
-  contacted successfully, no shared library is uploaded, no code is executed
-  and no state changes. It reports only when the normal login reaches the
-  PostgreSQL driver and the NUL login returns a libpq connection-info parse
-  error that differs from the control, which is the documented DSN truncation.
+- **GHSA-ppcf-545x-q33p (Adminer PDO PostgreSQL NUL truncation):** sends two
+  anonymous login-page reads and two synthetic PostgreSQL logins (one normal
+  `db` value, then the same login with a NUL byte in `db`, separated by a
+  login-page re-read for a fresh CSRF token), both targeting the reserved
+  non-resolving host `ostorlab-invalid.invalid:65432`. It follows at most one
+  same-origin redirect per login, caps each response body at 64 KiB within one
+  shared 15-second deadline. The synthetic user name and password are probe
+  values, never credentials; no database is contacted successfully, no shared
+  library is uploaded, no code is executed and no state changes. It reports
+  only when the normal login reaches the PostgreSQL driver and the NUL login
+  returns a libpq connection-info parse error that differs from the control,
+  which is the documented DSN truncation.
 - **Credential-bypass checks (in-product public secrets):** a check that
   confirms a public in-product secret is accepted submits only locally minted
   bearer tokens for a fabricated identity to non-sensitive identity, RBAC or
