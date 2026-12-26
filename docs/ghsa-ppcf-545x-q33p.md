@@ -12,7 +12,7 @@ It follows at most one same-origin redirect per login, caps each response body a
 
 ## How was the detector validated?
 
-TP means true positive (the detector raised the finding); TN means true negative (no finding). Conclusive on the curated cases: TP 1 / TN 5.
+TP means true positive (the detector raised the finding); TN means true negative (no finding). Conclusive on the curated cases: TP 1 / TN 4.
 
 | Case | Control | NUL login | Detector |
 |---|---|---|---|
