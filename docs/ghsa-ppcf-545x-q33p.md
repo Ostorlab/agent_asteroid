@@ -26,13 +26,13 @@ Validated against the real Adminer 6.3.3 and 6.3.4 single-file releases served b
 | Mock: control without the PDO error | `Invalid credentials.` | — | TN (mock) |
 | Mock: NUL stripped by the server | `SQLSTATE[08006] [7] could not translate host name ...` | `SQLSTATE[08006] [7] could not translate host name ...` | TN (mock) |
 
-Focused tests (18 passed, including the loopback protocol mock):
+Focused tests (21 passed, including the loopback protocol mock):
 
 ```sh
 python -m pytest tests/exploits/ghsa_ppcf_545x_q33p_test.py
 ```
 
-The focused plus registry/definitions run is 32 passed, and `tests/asteroid_agent_test.py` is 188 passed. `ruff check`, `ruff format --check` and changed-file mypy are clean. Independent held-out evaluation is pending.
+The focused plus registry/definitions run is 35 passed, and `tests/asteroid_agent_test.py` is 188 passed. `ruff check`, `ruff format --check` and changed-file mypy are clean. Independent held-out evaluation is pending.
 
 ## Does the fingerprint inventory identify Adminer?
 
