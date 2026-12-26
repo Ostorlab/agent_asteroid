@@ -734,10 +734,13 @@ Checks that need more than a metadata read stay within these constraints:
   upstream (2xx, a non-authentik 3xx, or a body-bearing 404/405/406/410,
   excluding a path-cleaning redirect to the probe's own normalized path and the
   outpost's `404 page not found` body) instead of the identity-provider
-  redirect. At most nine requests, one shared
-  15-second deadline, a 64 KiB body cap and no redirect or retry. It reads only
-  one random leaf, the outpost's `/auth/nginx` attribution route and the site
-  root `/`; it sends no credential, cookie, form submission or state change.
+  redirect. At most nine requests per probe attempt: a conclusive result is
+  cached per origin for the rest of the scan, while an inconclusive probe
+  (network error, timeout or malformed response) is not cached, so a later
+  asset on the same origin re-probes. One shared 15-second deadline, a 64 KiB
+  body cap and no redirect or retry. It reads only one random leaf, the
+  outpost's `/auth/nginx` attribution route and the site root `/`; it sends no
+  credential, cookie, form submission or state change.
 
 | Coverage | Count |
 | --- | ---: |
