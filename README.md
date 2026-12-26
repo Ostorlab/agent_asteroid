@@ -219,9 +219,10 @@ Checks that need more than a metadata read stay within these constraints:
   four base requests per candidate path — the login-page read, a synthetic
   PostgreSQL login with a normal `db` value, a second login-page read for a
   fresh CSRF token, and the same login with a NUL byte in `db` (the login-page
-  read alone when the page is not attributed) — against `target.path` and, when
-  distinct, the URL asset's `scanned_path` (up to eight base requests across
-  both paths). Both logins target the reserved non-resolving host
+  read alone when the page is not attributed) — against the URL asset's
+  `scanned_path` first, then `target.path` only when it differs and
+  `scanned_path` produced no finding (up to eight base requests across both
+  paths). Both logins target the reserved non-resolving host
   `ostorlab-invalid.invalid:65432` and each POST appends `?ext=pdo` with
   `auth[driver]=pgsql`. It follows at most one same-origin redirect per login
   (a GET for 301/302/303, a repeated POST with the same form data for 307/308,
@@ -815,7 +816,7 @@ configuration and authenticated-only checks can require local verification.
     CVE-2026-41901, fixed in CAS 7.3.8.3)
   - MapServer OGC API Features feature-id SQL injection (GHSA-4jrx-3wx7-6pm4;
     fixed in 8.6.7)
-  - Adminer 6.3.3 PDO PostgreSQL database-name NUL truncation
+  - Adminer through 6.3.3 PDO PostgreSQL database-name NUL truncation
     (GHSA-ppcf-545x-q33p; fixed in 6.3.4)
 
 The eleven CVEs covered by both modes are:
@@ -2031,7 +2032,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | Cacti 4HTTP2SHELL guest-profile stored SQL injection | [cacti_guest_settings_exploit.py](agent/exploits/cacti_guest_settings_exploit.py) · [notes](docs/cacti-4http2shell.md) |
 | Apereo CAS 7.3.x theme-header SpEL injection (potential exposure) | [cve_2026_41901_cas.py](agent/exploits/cve_2026_41901_cas.py) · [notes](docs/cve-2026-41901-cas.md) |
 | MapServer OGC API Features feature-id SQL injection | [mapserver_ogcapi_sqli.py](agent/exploits/mapserver_ogcapi_sqli.py) · [notes](docs/mapserver-ogcapi-sqli.md) |
-| Adminer 6.3.3 PDO PostgreSQL database-name NUL truncation | [ghsa_ppcf_545x_q33p.py](agent/exploits/ghsa_ppcf_545x_q33p.py) · [notes](docs/ghsa-ppcf-545x-q33p.md) |
+| Adminer through 6.3.3 PDO PostgreSQL database-name NUL truncation | [ghsa_ppcf_545x_q33p.py](agent/exploits/ghsa_ppcf_545x_q33p.py) · [notes](docs/ghsa-ppcf-545x-q33p.md) |
 
 ### Coverage notes
 

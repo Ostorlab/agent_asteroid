@@ -10,7 +10,7 @@ The detector proves the vulnerable `PdoDb::dsn()` path with a control-plus-probe
 
 Attribution requires the Adminer product marker, the `name="token"` input and an `auth[driver]` select carrying a `pgsql` option; the version is read from the `<span class='version'>` footer or the `verifyVersion` call when present, and the finding omits the release when both are absent.
 
-The discovery `scanned_path` is probed first, and `target.path` only when it differs and the first path produced no finding. Each attributed path takes at most four base requests — login-page read, control POST, a second login-page read for a fresh CSRF token, NUL POST — with each POST appending `?ext=pdo` and sending `auth[driver]=pgsql`, plus at most one same-origin redirect follow per login (six requests per path at most). No request is retried.
+The discovery `scanned_path` is probed first, and `target.path` only when it differs and the first path produced no finding. Each attributed path takes at most four base requests — login-page read, control POST, a second login-page read for a fresh CSRF token, NUL POST — with each POST appending `?ext=pdo` and sending `auth[driver]=pgsql`, plus at most one same-origin redirect follow per login (a GET for 301/302/303, a repeated POST with the same form data for 307/308; six requests per path at most). No request is retried outside a followed redirect.
 
 It caps each response body at 64 KiB within one shared 15-second deadline, sends no credential — the synthetic username and password are probe values — uploads no library, runs no code and changes no state.
 
@@ -26,13 +26,13 @@ Validated against the real Adminer 6.3.3 and 6.3.4 single-file releases served b
 | Mock: control without the PDO error | `Invalid credentials.` | — | TN (mock) |
 | Mock: NUL stripped by the server | `SQLSTATE[08006] [7] could not translate host name ...` | `SQLSTATE[08006] [7] could not translate host name ...` | TN (mock) |
 
-Focused tests (17 passed, including the loopback protocol mock):
+Focused tests (18 passed, including the loopback protocol mock):
 
 ```sh
 python -m pytest tests/exploits/ghsa_ppcf_545x_q33p_test.py
 ```
 
-The focused plus registry/definitions run is 31 passed, and `tests/asteroid_agent_test.py` is 188 passed. `ruff check`, `ruff format --check` and changed-file mypy are clean. Independent held-out evaluation is pending.
+The focused plus registry/definitions run is 32 passed, and `tests/asteroid_agent_test.py` is 188 passed. `ruff check`, `ruff format --check` and changed-file mypy are clean. Independent held-out evaluation is pending.
 
 ## Does the fingerprint inventory identify Adminer?
 
