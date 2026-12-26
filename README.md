@@ -215,22 +215,23 @@ Checks that need more than a metadata read stay within these constraints:
   confirmation probes, with a 64 KiB body cap, no redirect or retry, no
   cookie, nothing echoed from a response into the finding, and no management
   method that changes state.
-- **GHSA-ppcf-545x-q33p (Adminer PDO PostgreSQL NUL truncation):** sends four
-  base requests per candidate path — the login-page read, a synthetic
+- **GHSA-ppcf-545x-q33p (Adminer PDO PostgreSQL NUL truncation):** sends at most
+  four base requests per candidate path — the login-page read, a synthetic
   PostgreSQL login with a normal `db` value, a second login-page read for a
-  fresh CSRF token, and the same login with a NUL byte in `db` — against
-  `target.path` and, when distinct, the URL asset's `scanned_path` (up to eight
-  base requests across both paths). Both logins target the reserved
-  non-resolving host `ostorlab-invalid.invalid:65432` and each POST appends
-  `?ext=pdo` with `auth[driver]=pgsql`. It follows at most one same-origin
-  redirect per login (a GET for 301/302/303, a repeated POST with the same form
-  data for 307/308, up to two follow-ups per candidate path) and caps each
-  response body at 64 KiB within one shared 15-second deadline. The
-  synthetic user name and password are probe values, never credentials; no
-  database is contacted successfully, no shared library is uploaded, no code is
-  executed and no state changes. It reports only when the normal login reaches
-  the PostgreSQL driver and the NUL login returns a libpq connection-info parse
-  error that differs from the control, which is the documented DSN truncation.
+  fresh CSRF token, and the same login with a NUL byte in `db` (the login-page
+  read alone when the page is not attributed) — against `target.path` and, when
+  distinct, the URL asset's `scanned_path` (up to eight base requests across
+  both paths). Both logins target the reserved non-resolving host
+  `ostorlab-invalid.invalid:65432` and each POST appends `?ext=pdo` with
+  `auth[driver]=pgsql`. It follows at most one same-origin redirect per login
+  (a GET for 301/302/303, a repeated POST with the same form data for 307/308,
+  up to two follow-ups per candidate path) and caps each response body at
+  64 KiB within one shared 15-second deadline. The synthetic user name and
+  password are probe values, never credentials; no database is contacted
+  successfully, no shared library is uploaded, no code is executed and no state
+  changes. It reports only when the control login returns a libpq connection
+  error and the NUL login returns a libpq connection-info parse error that
+  differs from the control, which is the documented DSN truncation.
 - **Credential-bypass checks (in-product public secrets):** a check that
   confirms a public in-product secret is accepted submits only locally minted
   bearer tokens for a fabricated identity to non-sensitive identity, RBAC or
