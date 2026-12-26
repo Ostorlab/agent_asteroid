@@ -714,8 +714,8 @@ Checks that need more than a metadata read stay within these constraints:
   or state change. It reports only when the usage markers and the v1
   `ApiResponse` envelope (`error_code` integer 0, `desp`, `data`) are present
   and the control answers an observed 4xx; it retains only the number of listed
-  streams and never calls `kick_off_client`, `start_relay_stream` or
-  `stop_relay_stream`.
+  streams and the control's observed HTTP status, never a stream name, and never
+  calls `kick_off_client`, `start_relay_stream` or `stop_relay_stream`.
 
 | Coverage | Count |
 | --- | ---: |
