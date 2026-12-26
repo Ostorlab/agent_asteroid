@@ -92,6 +92,21 @@ Checks that need more than a metadata read stay within these constraints:
   cap, 256 KiB types/readme/control/listing caps and a 1 MiB dynamic-route cap;
   no redirect or retry, and no credential, cookie, body or state change is
   used.
+- **CVE-2026-157276 (mcp-memory-service unauthenticated MCP SSE):** sends
+  anonymous requests only. `GET <origin>/health` must answer
+  `{"status":"ok"}`; one `GET <origin>/sse` must open a
+  `text/event-stream` and deliver an `event: endpoint` frame for a
+  same-origin `/messages/?session_id=...`; `POST <origin>/messages/?session_id=...`
+  for `initialize` (plus `notifications/initialized` and one `tools/list`)
+  must answer 202 and the
+  stream must name `serverInfo.name` `memory`, carry the
+  `hardware_info` capability, report a release below 11.11.0 and list
+  `memory_store`, `memory_search`, `memory_harvest` and `memory_ingest`.
+  At most five requests, one 20-second shared deadline, 2 KiB health and
+  POST caps and a 512 KiB stream cap, no redirect or retry. It never sends
+  `tools/call` and reads no memory or host file; the only effect is the
+  short-lived anonymous MCP session the `initialize` handshake allocates,
+  ended when the probe closes the SSE stream.
 - **CVE-2026-156320 (Portkey AI Gateway local log stream):** sends two
   anonymous metadata GETs (`/` for the constant body `AI Gateway says hey!`
   and `/public/` for the local UI title `Portkey AI Gateway`) and then opens
@@ -695,15 +710,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 832 |
+| CVEs checked automatically during an `oxo` scan | 833 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **917** |
+| **Unique CVEs covered** | **918** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 26 December 2026._
 
-The yearly lists below contain 917 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 918 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -714,7 +729,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (832 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (833 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -875,7 +890,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **917 unique CVEs**, including 832 with remote checks and 85
+The table lists **918 unique CVEs**, including 833 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -883,7 +898,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 534 | 63 | 597 |
+| 2026 | 535 | 63 | 598 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -898,14 +913,15 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **832** | **85** | **917** |
+| **Total** | **833** | **85** | **918** |
 
-<details><summary><b>2026 — 597 CVEs</b></summary>
+<details><summary><b>2026 — 598 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-18351](agent/exploits/cve_2026_18351.py) | [Drag and Drop File Upload for Elementor Forms unauthenticated arbitrary file upload (advertised-release exposure)](docs/cve-2026-18351.md) | Remote |
 | [CVE-2026-81780](agent/exploits/cve_2026_81780.py) | [Hash Form unauthenticated arbitrary file upload (advertised-release exposure)](docs/cve-2026-81780.md) | Remote |
+| [CVE-2026-157276](agent/exploits/cve_2026_157276.py) | [mcp-memory-service unauthenticated MCP SSE transport](docs/cve-2026-157276.md) | Remote |
 | [CVE-2026-159334](agent/exploits/cve_2026_159334.py) | [HarnessRouter self-hosted console default credentials](docs/cve-2026-159334.md) | Remote |
 | [CVE-2026-156320](agent/exploits/cve_2026_156320.py) | [Portkey AI Gateway local log stream accepts unauthenticated clients](docs/cve-2026-156320.md) | Remote |
 | [CVE-2026-159131](agent/exploits/cve_2026_159131.py) | [Reva /sciencemesh/discover unauthenticated server-side request forgery](docs/cve-2026-159131.md) | Remote |
