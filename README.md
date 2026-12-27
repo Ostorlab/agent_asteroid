@@ -856,17 +856,44 @@ Checks that need more than a metadata read stay within these constraints:
   `/ycode/api/files/upload`, and the public publishable key the config route
   returns is not retained or reported.
 
+- **CVE-2026-132068 (JetHost Total Care wp-config.php backup disclosure):**
+  sends at most eight anonymous GETs per target. It tries up to four candidate
+  bases — the scanned path's deployment prefixes, deepest first (for paths
+  deeper than the cap, the full path plus the shallowest prefixes), then the
+  origin root — where `<base>` is one candidate origin-plus-prefix URL, and
+  reads `<base>/wp-json/`, accepting the first index that carries the `wp/v2`
+  namespace, reports `home` as `<base>`, exposes a `/` route `self` link at
+  `<base>/wp-json` and gives a same-origin `url` field for `<site>`, the
+  WordPress core directory. It then reads
+  `<site>/wp-content/plugins/jethost-total-care/readme.txt`, which must open
+  with the exact `=== JetHost Total Care – Security & Enhancements ===`
+  heading and carry a single `Stable tag:` header below 2.5.2 (a conflicting
+  second header rejects the readme), and a random
+  missing file in the plugin directory must answer 404/410. Finally it requires
+  `<site>/wp-config.php.bak.ostorlab-<hex>` to answer 404/410 and reads
+  `<site>/wp-config.php.bak`; only HTTP 200 with a PHP document carrying at
+  least four of `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `table_prefix`, `ABSPATH`
+  and `AUTH_KEY` is reported. Caps are 2 MiB for the index, 256 KiB for the
+  readme and 64 KiB for the backup. The index candidates, the readme and its
+  missing-file control share one 20-second deadline with a 5-second per-request
+  timeout; the missing-sibling control and the backup read share a second
+  20-second deadline with a 5-second connect cap, so the worst case is about
+  50 seconds.
+  The body is discarded and no database name, user, password, key or salt is
+  retained, returned or reported. It sends no credential, cookie or request
+  body, follows no redirect and changes no state.
+
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 839 |
+| CVEs checked automatically during an `oxo` scan | 840 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **924** |
+| **Unique CVEs covered** | **925** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 27 December 2026._
 
-The yearly lists below contain 924 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 925 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -877,7 +904,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (839 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (840 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1040,7 +1067,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **924 unique CVEs**, including 839 with remote checks and 85
+The table lists **925 unique CVEs**, including 840 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1048,7 +1075,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 541 | 63 | 604 |
+| 2026 | 542 | 63 | 605 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1063,12 +1090,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **839** | **85** | **924** |
+| **Total** | **840** | **85** | **925** |
 
-<details><summary><b>2026 — 604 CVEs</b></summary>
+<details><summary><b>2026 — 605 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-132068](agent/exploits/cve_2026_132068.py) | [JetHost Total Care wp-config.php backup disclosure](docs/cve-2026-132068.md) | Remote |
 | [CVE-2026-160445](agent/exploits/cve_2026_160445.py) | [Mouthful OAuth-only password-login authentication bypass](docs/cve-2026-160445.md) | Remote |
 | [CVE-2026-160403](agent/exploits/cve_2026_160403.py) | [m3u editor unauthenticated network playlist disclosure](docs/cve-2026-160403.md) | Remote |
 | [CVE-2026-160235](agent/exploits/cve_2026_160235.py) | [Ycode builder API fail-open authentication bypass](docs/cve-2026-160235.md) | Remote |
