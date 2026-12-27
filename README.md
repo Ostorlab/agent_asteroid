@@ -44,7 +44,9 @@ Checks that need more than a metadata read stay within these constraints:
   `/network/<uuid>/stream.<format>` URL, and requires a nonexistent user id
   not to return a playlist. It never requests a stream, EPG document or media
   integration, keeps only the user id and the channel count, and changes no
-  state.
+  state. One shared 15-second deadline, 64 KiB landing and 128 KiB playlist
+  caps, no retry on the playlist route, and a control transport error,
+  timeout or redirect is inconclusive and emits nothing.
 - **CVE-2026-115737 (Bigship REST API protected-route bypass):** sends
   anonymous GETs and one empty anonymous POST. It reads the same-origin REST
   index, the exact `bigship-rest-api` readme (which must open with the
@@ -786,15 +788,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 836 |
+| CVEs checked automatically during an `oxo` scan | 837 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **921** |
+| **Unique CVEs covered** | **922** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 6 |
 
 _Coverage snapshot: 26 December 2026._
 
-The yearly lists below contain 921 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 922 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -805,7 +807,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (836 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (837 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
