@@ -35,18 +35,22 @@ Metasploit coverage.
 Checks that need more than a metadata read stay within these constraints:
 
 - **CVE-2026-160403 (m3u editor unauthenticated network playlist):** sends
-  anonymous GETs only. It follows the one same-origin redirect from `/` to
-  the login page, which must carry the `m3u editor` title, the
-  `m3u editor logo` image and the `https://github.com/m3ue/m3u-editor`
-  project link, then requests `/networks/<id>/playlist.m3u` for user ids 1
-  through 3. It reports only an HTTP 200 `audio/x-mpegurl` document starting
-  with `#EXTM3U` that carries a `tvg-id="network-<id>"` `#EXTINF` line and a
-  `/network/<uuid>/stream.<format>` URL, and requires a nonexistent user id
-  not to return a playlist. It never requests a stream, EPG document or media
-  integration, keeps only the user id and the channel count, and changes no
+  anonymous GETs only. Attribution reads `GET /`, follows at most one
+  same-origin redirect (the shipped panel redirects to `/login`), and requires
+  the final 200 page to carry the `m3u editor` title, the `m3u editor logo`
+  image and the `https://github.com/m3ue/m3u-editor` project link. It requests
+  `/networks/<id>/playlist.m3u` for user ids 1 through 3 and the fixed
+  nonexistent user id `987654321` as the control. It reports only an HTTP 200
+  response whose Content-Type carries `mpegurl` or `m3u` (the shipped
+  `audio/x-mpegurl`), starting with `#EXTM3U` and carrying an `#EXTINF` line
+  with `tvg-id="network-<id>"` and a `/network/<uuid>/stream.<format>` URL. It
+  never requests a stream, EPG document or media integration, keeps only the
+  playlist URL, user id, channel count and control status, and changes no
   state. One shared 15-second deadline, 64 KiB landing, 128 KiB playlist and
-  8 KiB control caps, no retry on the playlist route, and a control transport
-  error, timeout or redirect is inconclusive and emits nothing.
+  8 KiB control caps; no retry on the playlist route; a redirect on the
+  playlist route, or a transport error, timeout or redirect on the control, is
+  inconclusive and emits nothing. Bodies are read only up to the caps, so
+  markers or playlist lines beyond a cap are not seen.
 - **CVE-2026-115737 (Bigship REST API protected-route bypass):** sends
   anonymous GETs and one empty anonymous POST. It reads the same-origin REST
   index, the exact `bigship-rest-api` readme (which must open with the
@@ -997,6 +1001,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-160403](agent/exploits/cve_2026_160403.py) | [m3u editor unauthenticated network playlist disclosure](docs/cve-2026-160403.md) | Remote |
 | [CVE-2026-160235](agent/exploits/cve_2026_160235.py) | [Ycode builder API fail-open authentication bypass](docs/cve-2026-160235.md) | Remote |
 | [CVE-2026-160222](agent/exploits/cve_2026_160222.py) | [Kotori HTTP export API unauthenticated Python evaluation](docs/cve-2026-160222.md) | Remote |
 | [CVE-2026-160120](agent/exploits/cve_2026_160120.py) | [Xiu unauthenticated HTTP management API](docs/cve-2026-160120.md) | Remote |
@@ -1415,7 +1420,6 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-114938](agent/exploits/cve_2026_114938.py) | Java4Shell affected JVM metadata and trusted inventory (potential exposure) | Remote + inventory |
 | [CVE-2026-115547](agent/exploits/cve_2026_115547.py) | Okta Access Gateway CVE-2026-115547 | Remote |
 | [CVE-2026-115560](agent/exploits/cve_2026_115560.py) | PHP Core CVE-2026-115560 Session Upload Progress Serializer RCE | Remote + inventory |
-| [CVE-2026-160403](agent/exploits/cve_2026_160403.py) | [m3u editor unauthenticated network playlist disclosure](docs/cve-2026-160403.md) | Remote |
 | [CVE-2026-115737](agent/exploits/cve_2026_115737.py) | [Bigship REST API unauthenticated protected-route access](docs/cve-2026-115737.md) | Remote |
 | [CVE-2026-115761](agent/exploits/cve_2026_115761.py) | [Terragrunt provider-cache download proxy without authentication](docs/cve-2026-115761.md) | Remote |
 | [CVE-2026-115867](agent/exploits/cve_2026_115867.py) | Contact Form Entries arbitrary file upload (advertised-release exposure) (CVE-2026-115867) | Remote |
