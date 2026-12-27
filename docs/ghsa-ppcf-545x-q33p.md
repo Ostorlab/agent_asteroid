@@ -14,7 +14,7 @@ Attribution requires the Adminer product marker, the `name="token"` input and an
 - **Redirect follows:** at most one same-origin follow per login-page read and per login POST — a GET for a read and for 301/302/303 on a POST, a repeated POST with the same form data for 307/308 on a POST.
 - **Ceiling:** eight requests per candidate path, sixteen across both paths. No request is retried outside a followed redirect.
 
-The probe caps each response body at 64 KiB within one shared 15-second deadline, sends no credential — the synthetic username and password are probe values — uploads no library, runs no code and changes no state.
+The probe caps each response body at 64 KiB within one shared 15-second deadline, sends no credential — the synthetic username and password are probe values — and replays only the target-issued anonymous Adminer session cookie between each login-page read and its matching POST so the CSRF token validates, discarding it when the probe session closes. It uploads no library, runs no code and changes no application data or configuration.
 
 ## How was the detector validated?
 
@@ -28,13 +28,13 @@ Validated against the real Adminer 6.3.3 and 6.3.4 single-file releases served b
 | Mock: control without the PDO error | `Invalid credentials.` | — | TN (mock) |
 | Mock: NUL stripped by the server | `SQLSTATE[08006] [7] could not translate host name ...` | `SQLSTATE[08006] [7] could not translate host name ...` | TN (mock) |
 
-Focused tests (24 passed, including the loopback protocol mock):
+Focused tests (26 passed, including the loopback protocol mock):
 
 ```sh
 python -m pytest tests/exploits/ghsa_ppcf_545x_q33p_test.py
 ```
 
-The focused run plus the registry and definitions suites is 38 passed, and `tests/asteroid_agent_test.py` is 188 passed. Independent held-out evaluation is pending.
+The focused run plus the registry and definitions suites is 40 passed, and `tests/asteroid_agent_test.py` is 188 passed. Independent held-out evaluation is pending.
 
 ## Does the fingerprint inventory identify Adminer?
 

@@ -231,12 +231,15 @@ Checks that need more than a metadata read stay within these constraints:
   a POST, a repeated POST with the same form data for 307/308 on a POST; up to
   four follow-ups per candidate path, sixteen requests across both paths at
   most) and caps each response body at 64 KiB within one shared 15-second
-  deadline. The synthetic user name and
-  password are probe values, never credentials; no database is contacted
-  successfully, no shared library is uploaded, no code is executed and no state
-  changes. It reports only when the control login returns a libpq connection
-  error and the NUL login returns a libpq connection-info parse error that
-  differs from the control, which is the documented DSN truncation.
+  deadline. The probe replays only the target-issued anonymous Adminer session
+  cookie between each login-page read and its matching POST so the CSRF token
+  validates, and discards it when the probe session closes; the synthetic user
+  name and password are probe values, never credentials. No database is
+  contacted successfully, no shared library is uploaded, no code is executed
+  and no application data or configuration changes. It reports only when the
+  control login returns a libpq connection error and the NUL login returns a
+  libpq connection-info parse error that differs from the control, which is
+  the documented DSN truncation.
 - **Credential-bypass checks (in-product public secrets):** a check that
   confirms a public in-product secret is accepted submits only locally minted
   bearer tokens for a fabricated identity to non-sensitive identity, RBAC or
