@@ -14,7 +14,7 @@ Attribution requires the Adminer product marker, the `name="token"` input and an
 - **Redirect follows:** at most one same-origin follow per login-page read and per login POST — a GET for a read and for 301/302/303 on a POST, a repeated POST with the same form data for 307/308 on a POST.
 - **Ceiling:** eight requests per candidate path, sixteen across both paths. No request is retried outside a followed redirect.
 
-The probe caps each response body at 64 KiB within one shared 15-second deadline, sends no credential — the synthetic username and password are probe values — and replays only the target-issued anonymous Adminer session cookie between each login-page read and its matching POST so the CSRF token validates, discarding it when the probe session closes. It uploads no library, runs no code and changes no application data or configuration.
+The probe caps each response body at 64 KiB within one shared 15-second deadline, sends no credential — the synthetic username and password are probe values — and replays only the target-issued anonymous Adminer session cookie between each login-page read and its matching POST so the CSRF token validates, discarding its copy of the cookie when the probe session closes. It uploads no library and runs no code; the anonymous PHP session the login-page read allocates on the target remains until PHP's session garbage collection expires it.
 
 ## How was the detector validated?
 

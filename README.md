@@ -24,7 +24,9 @@ login creates open on the server until Webmin's session timeout, while both
 failed login attempts count toward Webmin's `blockhost_failures` counter
 (CVE-2026-156569); leaving any server-side MCP session that a stateful
 `initialize` response allocates until the server expires it (CVE-2026-155815);
-or opening the short-lived relay client session that the `/api/version`
+leaving the anonymous PHP session that each Adminer login-page read allocates
+until PHP's session garbage collection (GHSA-ppcf-545x-q33p); or opening the
+short-lived relay client session that the `/api/version`
 response closes (CVE-2026-86036). One check is crash-capable: the Hamlib
 control-daemon check (CVE-2026-157251/157252/157253) kills an affected daemon
 with one oversized parser command, taking it offline until a supervisor or
@@ -233,10 +235,12 @@ Checks that need more than a metadata read stay within these constraints:
   most) and caps each response body at 64 KiB within one shared 15-second
   deadline. The probe replays only the target-issued anonymous Adminer session
   cookie between each login-page read and its matching POST so the CSRF token
-  validates, and discards it when the probe session closes; the synthetic user
-  name and password are probe values, never credentials. No database is
-  contacted successfully, no shared library is uploaded, no code is executed
-  and no application data or configuration changes. It reports only when the
+  validates, and discards its copy of the cookie when the probe session closes;
+  the anonymous PHP session the login-page read allocates remains on the target
+  until PHP's session garbage collection expires it; the synthetic user name
+  and password are probe values, never credentials. No database is contacted
+  successfully, no shared library is uploaded, no code is executed and no
+  application data or configuration changes. It reports only when the
   control login returns a libpq connection error and the NUL login returns a
   libpq connection-info parse error that differs from the control, which is
   the documented DSN truncation.
