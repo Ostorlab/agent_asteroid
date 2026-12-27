@@ -36,9 +36,10 @@ Checks that need more than a metadata read stay within these constraints:
 
 - **CVE-2026-160403 (m3u editor unauthenticated network playlist):** sends
   anonymous GETs only. Attribution reads `GET /`, follows at most one
-  same-origin redirect (the shipped panel redirects to `/login`), and requires
-  the final 200 page to carry the `m3u editor` title, the `m3u editor logo`
-  image and the `https://github.com/m3ue/m3u-editor` project link. It first
+  redirect hop regardless of origin (the shipped panel redirects to `/login`),
+  and requires the final 200 page to be same-origin and carry the
+  `Login - m3u editor` title, the `m3u editor logo` image and the
+  `https://github.com/m3ue/m3u-editor` project link. It first
   requests `/networks/<id>/playlist.m3u` for user ids 1 through 3, and after a
   matching playlist sends one control `GET /networks/987654321/playlist.m3u`.
   A 200 playlist answered for the control id rejects a catch-all playlist
