@@ -36,6 +36,23 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-160445 (Mouthful OAuth-only password-login bypass):** sends at
+  most six anonymous requests per candidate base — five unauthenticated probes
+  plus one cookie-bearing read of `/v1/admin/threads` — across at most two
+  candidate bases (twelve requests in total) under one shared 12-second
+  deadline, with 16 KiB config/thread-list and 4 KiB per-login response caps.
+  It reads the public `/v1/admin/config` (the exact three-field OAuth-only
+  object) and `/v1/client/config`, requires `/v1/admin/threads` without a
+  cookie to answer `401`, signs in with an empty password (then the documented
+  `somepassword` sample only if needed, so at most two login attempts), and
+  requires the returned `mouthful-session` cookie to read the same thread list
+  with `200`. It discards the thread-list body after the JSON-array prefix
+  check (at most 16 KiB is fetched); no thread title, comment, account or
+  credential is parsed, logged or retained, no cookie is kept after the probe,
+  and no server-side state is written — `mouthful-session` is a signed
+  stateless cookie keyed from `adminPassword`, so the administrator session
+  the target issued remains valid until Mouthful's session expiry. The finding
+  confirms an administrator session, not a specific stored value.
 - **CVE-2026-160403 (m3u editor unauthenticated network playlist):** sends
   anonymous GETs only. Attribution reads `GET /`, follows at most one
   redirect hop regardless of origin (the shipped panel redirects to `/login`),
@@ -841,15 +858,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 838 |
+| CVEs checked automatically during an `oxo` scan | 839 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **923** |
+| **Unique CVEs covered** | **924** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 27 December 2026._
 
-The yearly lists below contain 923 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 924 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -860,7 +877,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (838 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (839 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1023,7 +1040,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **923 unique CVEs**, including 838 with remote checks and 85
+The table lists **924 unique CVEs**, including 839 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1031,7 +1048,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 540 | 63 | 603 |
+| 2026 | 541 | 63 | 604 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1046,12 +1063,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **838** | **85** | **923** |
+| **Total** | **839** | **85** | **924** |
 
-<details><summary><b>2026 — 603 CVEs</b></summary>
+<details><summary><b>2026 — 604 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-160445](agent/exploits/cve_2026_160445.py) | [Mouthful OAuth-only password-login authentication bypass](docs/cve-2026-160445.md) | Remote |
 | [CVE-2026-160403](agent/exploits/cve_2026_160403.py) | [m3u editor unauthenticated network playlist disclosure](docs/cve-2026-160403.md) | Remote |
 | [CVE-2026-160235](agent/exploits/cve_2026_160235.py) | [Ycode builder API fail-open authentication bypass](docs/cve-2026-160235.md) | Remote |
 | [CVE-2026-160222](agent/exploits/cve_2026_160222.py) | [Kotori HTTP export API unauthenticated Python evaluation](docs/cve-2026-160222.md) | Remote |
