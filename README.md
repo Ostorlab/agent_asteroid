@@ -885,6 +885,21 @@ Checks that need more than a metadata read stay within these constraints:
   retained, returned or reported. It sends no credential, cookie or request
   body, follows no redirect and changes no state.
 
+- **CVE-2026-160558 (OSHMI proxy.php local file read):** sends anonymous GETs
+  only. Attribution reads `GET <base>/` for up to two bases (the scanned path's
+  directory or single-segment path, then the origin root; 64 KiB) and accepts
+  only a 200 page carrying both `<title>OSHMI</title>` and the `OSHMI - Open
+  Substation HMI` description. Under the attributed base it tries
+  `htdocs/proxy.php`, then `proxy.php`, sending at most three GETs per
+  candidate: the triple-percent-encoded `file:///etc/os-release` read (8 KiB),
+  the single-encoded deny-branch control and a random missing-file control,
+  both of which must answer 200 with an empty body. All requests share one
+  20-second deadline with a 5-second connect cap; no redirect, retry,
+  credential, cookie, request body or state change, and no body content is
+  retained. The only file requested is the non-sensitive `/etc/os-release`; no
+  credential, configuration value, internal service or third-party host is
+  contacted.
+
 | Coverage | Count |
 | --- | ---: |
 | CVEs checked automatically during an `oxo` scan | 844 |
