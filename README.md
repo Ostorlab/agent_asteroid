@@ -1040,7 +1040,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **924 unique CVEs**, including 839 with remote checks and 85
+The table lists **925 unique CVEs**, including 840 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1048,7 +1048,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 541 | 63 | 604 |
+| 2026 | 542 | 63 | 605 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1063,12 +1063,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **839** | **85** | **924** |
+| **Total** | **840** | **85** | **925** |
 
-<details><summary><b>2026 — 604 CVEs</b></summary>
+<details><summary><b>2026 — 605 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-160558](agent/exploits/cve_2026_160558.py) | [OSHMI proxy.php unauthenticated local file read](docs/cve-2026-160558.md) | Remote |
 | [CVE-2026-160445](agent/exploits/cve_2026_160445.py) | [Mouthful OAuth-only password-login authentication bypass](docs/cve-2026-160445.md) | Remote |
 | [CVE-2026-160403](agent/exploits/cve_2026_160403.py) | [m3u editor unauthenticated network playlist disclosure](docs/cve-2026-160403.md) | Remote |
 | [CVE-2026-160235](agent/exploits/cve_2026_160235.py) | [Ycode builder API fail-open authentication bypass](docs/cve-2026-160235.md) | Remote |
