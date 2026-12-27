@@ -41,17 +41,18 @@ Checks that need more than a metadata read stay within these constraints:
   image and the `https://github.com/m3ue/m3u-editor` project link. It first
   requests `/networks/<id>/playlist.m3u` for user ids 1 through 3, and after a
   matching playlist sends one control `GET /networks/987654321/playlist.m3u`.
-  It reports only an HTTP 200 response whose Content-Type carries `mpegurl` or
-  `m3u` (the shipped `audio/x-mpegurl`), starting with `#EXTM3U` and carrying
-  an `#EXTINF` line with `tvg-id="network-<network-id>"` followed by a
-  `/network/<uuid>/stream.<format>` URL line. It never requests a stream, EPG
-  document or media integration, keeps only the
-  playlist URL, user id, channel count and control status, and changes no
-  state. One shared 15-second deadline, 64 KiB landing, 128 KiB playlist and
-  8 KiB control caps; no retry on the playlist route; a redirect on the
-  playlist route, or a transport error, timeout or redirect on the control, is
-  inconclusive and emits nothing. Bodies are read only up to the caps, so
-  markers or playlist lines beyond a cap are not seen.
+  A 200 playlist answered for the control id rejects a catch-all playlist
+  server. It reports only an HTTP 200 response whose Content-Type carries
+  `mpegurl` or `m3u` (the shipped `audio/x-mpegurl`), starting with `#EXTM3U`
+  and carrying an `#EXTINF` line with `tvg-id="network-<network-id>"`
+  followed by a `/network/<uuid>/stream.<format>` URL line. It never requests
+  a stream, EPG document or media integration, keeps only the playlist URL,
+  user id, channel count and control status, and changes no
+  state. All requests share one 15-second deadline, with 64 KiB landing,
+  128 KiB playlist and 8 KiB control caps, and nothing is retried; a redirect
+  on the playlist route, or a transport error, timeout or redirect on the
+  control, is inconclusive and emits nothing. Bodies are read only up to the
+  caps, so markers or playlist lines beyond a cap are not seen.
 - **CVE-2026-115737 (Bigship REST API protected-route bypass):** sends
   anonymous GETs and one empty anonymous POST. It reads the same-origin REST
   index, the exact `bigship-rest-api` readme (which must open with the
