@@ -37,12 +37,12 @@ Metasploit coverage.
 Checks that need more than a metadata read stay within these constraints:
 
 - **CVE-2026-160445 (Mouthful OAuth-only password-login bypass):** sends at
-  most five anonymous requests under one shared 12-second deadline, with 16 KiB
+  most six anonymous requests under one shared 12-second deadline, with 16 KiB
   config/thread-list and 4 KiB login caps. It reads the public
   `/v1/admin/config` (the exact three-field OAuth-only object) and
   `/v1/client/config`, requires `/v1/admin/threads` without a cookie to answer
   `401`, signs in with an empty password (then the documented `somepassword`
-  sample only if needed), and requires the returned `mouthful-session` cookie
+  sample only if needed, so at most two login attempts), and requires the returned `mouthful-session` cookie
   to read the same thread list with `200`. It never reads a thread title,
   comment, account or credential, keeps no cookie, and changes no server-side
   state; the finding confirms an administrator session, not a specific stored
