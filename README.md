@@ -903,10 +903,12 @@ Checks that need more than a metadata read stay within these constraints:
 - **CVE-2026-160567 (OpenCOOP unauthenticated MCP transport):** sends one
   anonymous `POST /mcp` JSON-RPC `initialize` with `Accept:
   text/event-stream` (64 KiB, one 12-second deadline, no redirect or retry) and
-  reports only when the response is HTTP 200 with a `data:` record whose
+  reports only when the response is HTTP 200 with a JSON or `data:` record whose
   `result.serverInfo.name` is `opencoop`. It invokes no tool, reads or writes no
-  workspace file, reads no configuration, mints no invite and changes no state.
-  Loopback targets are skipped because the fixed server trusts loopback.
+  workspace file, reads no configuration and mints no invite; OpenCOOP's
+  stateless initialize branch issues no `Mcp-Session-Id`, so it allocates no
+  server-side session, and it changes no other state. Loopback targets are
+  skipped because the fixed server trusts loopback.
 
 | Coverage | Count |
 | --- | ---: |
