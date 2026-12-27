@@ -866,9 +866,10 @@ Checks that need more than a metadata read stay within these constraints:
   `<base>/wp-json` and gives a same-origin `url` field for `<site>`, the
   WordPress core directory. It then reads
   `<site>/wp-content/plugins/jethost-total-care/readme.txt`, which must open
-  with the exact `=== JetHost Total Care – Security & Enhancements ===`
-  heading and carry a single `Stable tag:` header below 2.5.2 (a conflicting
-  second header rejects the readme), and a random
+  with the exact `JetHost Total Care – Security & Enhancements` plugin name on
+  the first line (as a `=== ... ===` heading or the bare name) and carry a
+  single `Stable tag:` header below 2.5.2 (any second `Stable tag:` line, or a
+  `Version:` header that disagrees with it, rejects the readme), and a random
   missing file in the plugin directory must answer 404/410. Finally it requires
   `<site>/wp-config.php.bak.ostorlab-<hex>` to answer 404/410 and reads
   `<site>/wp-config.php.bak`; only HTTP 200 with a PHP document carrying at
@@ -1096,7 +1097,6 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
-| [CVE-2026-132068](agent/exploits/cve_2026_132068.py) | [JetHost Total Care wp-config.php backup disclosure](docs/cve-2026-132068.md) | Remote |
 | [CVE-2026-160445](agent/exploits/cve_2026_160445.py) | [Mouthful OAuth-only password-login authentication bypass](docs/cve-2026-160445.md) | Remote |
 | [CVE-2026-160403](agent/exploits/cve_2026_160403.py) | [m3u editor unauthenticated network playlist disclosure](docs/cve-2026-160403.md) | Remote |
 | [CVE-2026-160235](agent/exploits/cve_2026_160235.py) | [Ycode builder API fail-open authentication bypass](docs/cve-2026-160235.md) | Remote |
@@ -1181,6 +1181,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-149799](agent/exploits/cve_2026_149799.py) | [XX-Net web control unauthenticated path traversal](docs/cve-2026-149799.md) | Remote |
 | [CVE-2026-118158](agent/exploits/cve_2026_118158.py) | [Exchange Server Subscription Edition use-after-free RCE (potential exposure)](docs/cve-2026-118158.md) | Remote |
 | [CVE-2026-132575](agent/exploits/cve_2026_118158.py) | [Exchange Server Subscription Edition use-after-free RCE (potential exposure)](docs/cve-2026-118158.md) | Remote |
+| [CVE-2026-132068](agent/exploits/cve_2026_132068.py) | [JetHost Total Care wp-config.php backup disclosure](docs/cve-2026-132068.md) | Remote |
 | [CVE-2026-130196](agent/exploits/cve_2026_130196.py) | [SharePoint Server Subscription Edition deserialization RCE (potential exposure)](docs/cve-2026-130196.md) | Remote |
 | [CVE-2026-136562](agent/exploits/cve_2026_130196.py) | [SharePoint Server Subscription Edition heap overflow RCE (potential exposure)](docs/cve-2026-130196.md) | Remote |
 | [CVE-2026-133538](agent/exploits/cve_2026_133538.py) | [Komodo Core default JWT secret token forgery](docs/cve-2026-133538.md) | Remote |
