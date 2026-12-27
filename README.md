@@ -864,7 +864,8 @@ Checks that need more than a metadata read stay within these constraints:
   reads `<base>/wp-json/`, accepting the first index that carries the `wp/v2`
   namespace, reports `home` as `<base>`, exposes a `/` route `self` link at
   `<base>/wp-json` and gives a same-origin `url` field for `<site>`, the
-  WordPress core directory. It then reads
+  WordPress core/siteurl directory (it differs from `<base>` on a "WordPress in
+  its own directory" install). It then reads
   `<site>/wp-content/plugins/jethost-total-care/readme.txt`, which must open
   with the exact `JetHost Total Care – Security & Enhancements` plugin name on
   the first line (as a `=== ... ===` heading or the bare name) and carry a
