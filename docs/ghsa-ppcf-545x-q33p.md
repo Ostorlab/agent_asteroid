@@ -2,15 +2,17 @@
 
 **Adminer through 6.3.3 with the PDO PostgreSQL driver selected (`?ext=pdo` and `pdo_pgsql` loaded) truncates the login page's `db` value at a NUL byte inside `PdoDb::dsn()`, letting an unauthenticated visitor redirect libpq to an attacker-controlled PostgreSQL server and run code as the web-server user (CWE-88/CWE-158, CVSS 3.1 9.8). The fix in 6.3.4 refuses a NUL in `PdoDb::dsn()` for every PDO driver.**
 
-PDO cuts the DSN at the NUL and loses the closing quote; `pdo_pgsql` appends `user='...'`, so libpq reads the user name as connection options. An `sslkey=...:engine` value in that user name makes libpq load a shared library, running code as the web-server user. The login page connects before any credential check, and the official Docker image is affected as published.
+PDO cuts the DSN at the NUL and loses the closing quote; `pdo_pgsql` appends `user='...'`, so libpq reads the user name as connection options. An `sslkey=...:engine` value in that user name makes libpq load a shared library, running code as the web-server user. The login page connects before any credential check.
 
 ## How does the detector verify the vulnerability?
 
 The detector proves the vulnerable `PdoDb::dsn()` path with a control-plus-probe differential: it posts two synthetic PostgreSQL login submissions to the Adminer login page with the PostgreSQL server field set to the reserved non-resolving host `ostorlab-invalid.invalid:65432` — one with a normal `db` value and one with a NUL byte in `db` — and reports only when the control returns a libpq connection error and the NUL login returns a libpq connection-info parse error that differs from it (the fixed server answers `Invalid credentials.`).
 
-Attribution requires the Adminer product marker, the `name="token"` input and an `auth[driver]` select carrying a `pgsql` option; the version is read from the `<span class='version'>` footer or the `verifyVersion` call when present, and the finding omits the release when both are absent.
+Attribution requires the Adminer product marker, the `name="token"` input and an `auth[driver]` select carrying a `pgsql` option; the version is read from the `<span class='version'>` footer or the `verifyVersion` call when present, and the finding omits the release when both are absent. The discovery `scanned_path` is probed first, and `target.path` only when it differs and the first path produced no finding. The login POSTs use the resolved login URL after any same-origin redirect on the login-page read.
 
-The discovery `scanned_path` is probed first, and `target.path` only when it differs and the first path produced no finding. Each attributed path takes at most four base requests — login-page read, control POST, a second login-page read for a fresh CSRF token, NUL POST — with each POST appending `?ext=pdo` and sending `auth[driver]=pgsql`, plus at most one same-origin redirect follow for each login-page read and each login POST (a GET for a read and for 301/302/303 on a POST, a repeated POST with the same form data for 307/308 on a POST; eight requests per path at most, sixteen across both candidate paths). No request is retried outside a followed redirect. The login POSTs use the resolved login URL after any same-origin redirect on the login-page read.
+- **Base requests per attributed path (at most four):** login-page read, control POST, a second login-page read for a fresh CSRF token, NUL POST. Each POST appends `?ext=pdo` and sends `auth[driver]=pgsql`.
+- **Redirect follows:** at most one same-origin follow per login-page read and per login POST — a GET for a read and for 301/302/303 on a POST, a repeated POST with the same form data for 307/308 on a POST.
+- **Ceiling:** eight requests per candidate path, sixteen across both paths. No request is retried outside a followed redirect.
 
 It caps each response body at 64 KiB within one shared 15-second deadline, sends no credential — the synthetic username and password are probe values — uploads no library, runs no code and changes no state.
 
@@ -32,13 +34,15 @@ Focused tests (23 passed, including the loopback protocol mock):
 python -m pytest tests/exploits/ghsa_ppcf_545x_q33p_test.py
 ```
 
-The focused plus registry/definitions run is 37 passed, and `tests/asteroid_agent_test.py` is 188 passed. `ruff check`, `ruff format --check` and changed-file mypy are clean. Independent held-out evaluation is pending.
+The focused run plus the registry and definitions suites is 37 passed, and `tests/asteroid_agent_test.py` is 188 passed. Independent held-out evaluation is pending.
 
 ## Does the fingerprint inventory identify Adminer?
 
 The companion `Ostorlab/agent_whatweb` Adminer plugin identifies the product but does not extract a release on the merged branch, so fingerprint-based inventory carries no version for Adminer. [agent_whatweb #335](https://github.com/Ostorlab/agent_whatweb/pull/335) moves the version regexes into `matches` and adds a behavioral check; validated with WhatWeb 0.6.4 against the real 6.3.3 and 6.3.4 pages. The detector reads the version from the login page itself, so the finding does not depend on the fingerprint.
 
 ## What does the detector miss?
+
+The detector misses deployments without `pdo_pgsql`, hosts that strip the NUL byte or block `?ext=pdo`, login pages rendered without the `token` input or the `pgsql` driver option, and it confirms the DSN truncation rather than code execution.
 
 - A deployment without `pdo_pgsql` does not reach the vulnerable `PdoDb::dsn()` path and is not reported; because the probe appends `?ext=pdo`, a host with both extensions that normally selects the native driver still reaches `PdoDb::dsn()` and is reported.
 - A reverse proxy, WAF or PHP configuration that strips the NUL byte from the posted `db` field produces the control error and is not reported; a proxy or WAF that blocks or rewrites `?ext=pdo` hides the probe.
