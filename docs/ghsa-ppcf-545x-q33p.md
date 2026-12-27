@@ -14,7 +14,7 @@ Attribution requires the Adminer product marker, the `name="token"` input and an
 - **Redirect follows:** at most one same-origin follow per login-page read and per login POST — a GET for a read and for 301/302/303 on a POST, a repeated POST with the same form data for 307/308 on a POST.
 - **Ceiling:** eight requests per candidate path, sixteen across both paths. No request is retried outside a followed redirect.
 
-It caps each response body at 64 KiB within one shared 15-second deadline, sends no credential — the synthetic username and password are probe values — uploads no library, runs no code and changes no state.
+The probe caps each response body at 64 KiB within one shared 15-second deadline, sends no credential — the synthetic username and password are probe values — uploads no library, runs no code and changes no state.
 
 ## How was the detector validated?
 
@@ -47,7 +47,7 @@ The detector misses deployments without `pdo_pgsql`, hosts that strip the NUL by
 - A deployment without `pdo_pgsql` does not reach the vulnerable `PdoDb::dsn()` path and is not reported; because the probe appends `?ext=pdo`, a host with both extensions that normally selects the native driver still reaches `PdoDb::dsn()` and is reported.
 - A reverse proxy, WAF or PHP configuration that strips the NUL byte from the posted `db` field produces the control error and is not reported; a proxy or WAF that blocks or rewrites `?ext=pdo` hides the probe.
 - A login page rendered without the `token` input or the `pgsql` driver option is not attributed.
-- Network errors, timeouts past the shared 15-second deadline, an oversized body and a response with no `<div class='error'>` block are inconclusive and emit nothing.
+- Network errors, timeouts past the shared 15-second deadline, and a response whose `<div class='error'>` block falls past the 64 KiB body cap are inconclusive and emit nothing.
 - The check confirms the DSN truncation, not the code-execution step; a finding means the vulnerable condition is reachable, not that code was run.
 
 ## How do I remediate?
