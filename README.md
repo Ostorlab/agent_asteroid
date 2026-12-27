@@ -202,6 +202,22 @@ Checks that need more than a metadata read stay within these constraints:
   the three bases. One shared 20-second deadline; no redirect or retry; no
   cookie, credential, configuration value, database, session token or
   `/execute` call; no response body is echoed into the finding.
+- **CVE-2026-159658 (EMQX Neuron management-API missing authentication):**
+  sends anonymous GETs only. For a scan target whose URL path ends in `/web` (a
+  trailing slash is ignored), `<base>` is everything before `/web`; for any
+  other URL path, including an origin-root target, `<base>` is the empty prefix
+  at the origin root. It sends `GET <base>/web/` (HTTP 200 HTML) to attribute
+  Neuron from the `Neuron` dashboard title plus the `/web/favicon.ico` reference and a
+  `/web/js/app.<hash>.js` bundle reference in the landing HTML, then one
+  anonymous `GET <base>/api/v2/auth/basic/users` with no `node` parameter,
+  which must answer HTTP 400 with a JSON content type and the exact object
+  `{"error":1003}`, and one `GET <base>/api/v2/auth/basic/enable`, the
+  JWT-protected control route, which must answer HTTP 401 with a JSON content
+  type and the exact object `{"error":1004}`. A deployment with authentication disabled globally does not
+  answer the control route with 401 and is not reported. Three GETs per target (one attribution and
+  two API reads), a 64 KiB dashboard cap and two 16 KiB API caps, all under one
+  shared 10-second deadline; no redirect, retry, node name, username, password,
+  token, cookie or state change, and no user record is read or reported.
 - **CVE-2026-158987 (goshs command mode missing authentication):** sends
   anonymous GETs only: `<base>/` for attribution and `<base>/?goshs-info` for
   the state read, two GETs per base across at most six bases (five progressive
@@ -825,15 +841,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 837 |
+| CVEs checked automatically during an `oxo` scan | 838 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **922** |
+| **Unique CVEs covered** | **923** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
-_Coverage snapshot: 26 December 2026._
+_Coverage snapshot: 27 December 2026._
 
-The yearly lists below contain 922 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 923 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -844,7 +860,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (837 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (838 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1007,7 +1023,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **922 unique CVEs**, including 837 with remote checks and 85
+The table lists **923 unique CVEs**, including 838 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1015,7 +1031,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 539 | 63 | 602 |
+| 2026 | 540 | 63 | 603 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1030,9 +1046,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **837** | **85** | **922** |
+| **Total** | **838** | **85** | **923** |
 
-<details><summary><b>2026 — 602 CVEs</b></summary>
+<details><summary><b>2026 — 603 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -1056,6 +1072,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-158987](agent/exploits/cve_2026_158987.py) | [goshs command mode runs without authentication](docs/cve-2026-158987.md) | Remote |
 | [CVE-2026-159174](agent/exploits/cve_2026_159174.py) | [local-content-share unauthenticated file read through /download](docs/cve-2026-159174.md) | Remote |
 | [CVE-2026-159621](agent/exploits/cve_2026_159621.py) | [MStore API unauthenticated non-public post disclosure](docs/cve-2026-159621.md) | Remote |
+| [CVE-2026-159658](agent/exploits/cve_2026_159658.py) | [EMQX Neuron management-API missing authentication](docs/cve-2026-159658.md) | Remote |
 | [CVE-2026-158827](agent/exploits/cve_2026_158827.py) | [Komodo Core API-key authentication bypass through /auth/manage](docs/cve-2026-158827.md) | Remote |
 | [CVE-2026-158247](agent/exploits/cve_2026_158247.py) | [OpenDeepWiki missing authorization exposes private repositories](docs/cve-2026-158247.md) | Remote |
 | [CVE-2026-157915](agent/exploits/cve_2026_157915.py) | [Ikaros Subsonic API missing authentication](docs/cve-2026-157915.md) | Remote |
