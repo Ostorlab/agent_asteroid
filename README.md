@@ -869,8 +869,8 @@ Checks that need more than a metadata read stay within these constraints:
   with the exact `JetHost Total Care – Security & Enhancements` plugin name on
   the first line (as a `=== ... ===` heading or the bare name) and carry a
   single `Stable tag:` header below 2.5.2 (any second `Stable tag:` line, or a
-  `Version:` header that disagrees with it, rejects the readme), and a random
-  missing file in the plugin directory must answer 404/410. Finally it requires
+  `Version:` header that disagrees with it, rejects the readme). A random
+  missing file in the plugin directory must also answer 404/410. Finally it requires
   `<site>/wp-config.php.bak.ostorlab-<hex>` to answer 404/410 and reads
   `<site>/wp-config.php.bak`; only HTTP 200 with a PHP document carrying at
   least four of `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `table_prefix`, `ABSPATH`
