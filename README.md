@@ -37,16 +37,21 @@ Metasploit coverage.
 Checks that need more than a metadata read stay within these constraints:
 
 - **CVE-2026-160445 (Mouthful OAuth-only password-login bypass):** sends at
-  most six anonymous requests under one shared 12-second deadline, with 16 KiB
-  config/thread-list and 4 KiB login caps. It reads the public
-  `/v1/admin/config` (the exact three-field OAuth-only object) and
-  `/v1/client/config`, requires `/v1/admin/threads` without a cookie to answer
-  `401`, signs in with an empty password (then the documented `somepassword`
-  sample only if needed, so at most two login attempts), and requires the returned `mouthful-session` cookie
-  to read the same thread list with `200`. It never reads a thread title,
-  comment, account or credential, keeps no cookie, and changes no server-side
-  state; the finding confirms an administrator session, not a specific stored
-  value.
+  most six anonymous requests per candidate base — five unauthenticated probes
+  plus one cookie-bearing read of `/v1/admin/threads` — across at most two
+  candidate bases (twelve requests in total) under one shared 12-second
+  deadline, with 16 KiB config/thread-list and 4 KiB per-login response caps.
+  It reads the public `/v1/admin/config` (the exact three-field OAuth-only
+  object) and `/v1/client/config`, requires `/v1/admin/threads` without a
+  cookie to answer `401`, signs in with an empty password (then the documented
+  `somepassword` sample only if needed, so at most two login attempts), and
+  requires the returned `mouthful-session` cookie to read the same thread list
+  with `200`. It discards the thread-list body after the JSON-array prefix
+  check (at most 16 KiB is fetched); no thread title, comment, account or
+  credential is parsed, logged or retained, no cookie is kept after the probe,
+  and no server-side state changes; the issued session cookie remains valid
+  until Mouthful's session expiry. The finding confirms an administrator
+  session, not a specific stored value.
 - **CVE-2026-160403 (m3u editor unauthenticated network playlist):** sends
   anonymous GETs only. Attribution reads `GET /`, follows at most one
   redirect hop regardless of origin (the shipped panel redirects to `/login`),
@@ -871,7 +876,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (838 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (839 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1034,7 +1039,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **923 unique CVEs**, including 838 with remote checks and 85
+The table lists **924 unique CVEs**, including 839 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
