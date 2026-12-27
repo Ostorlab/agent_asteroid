@@ -36,6 +36,27 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-160403 (m3u editor unauthenticated network playlist):** sends
+  anonymous GETs only. Attribution reads `GET /`, follows at most one
+  redirect hop regardless of origin (the shipped panel redirects to `/login`),
+  and requires the final 200 page to be same-origin and carry the
+  `Login - m3u editor` title, the `m3u editor logo` image and the
+  `https://github.com/m3ue/m3u-editor` project link. It first
+  requests `/networks/<id>/playlist.m3u` for user ids 1 through 3, and after a
+  matching playlist sends one control `GET /networks/987654321/playlist.m3u`.
+  A 200 playlist answered for the control id rejects a catch-all playlist
+  server; a 200 response that is not a playlist does not. It reports only an
+  HTTP 200 response whose Content-Type carries
+  `mpegurl` or `m3u` (the shipped `audio/x-mpegurl`), starting with `#EXTM3U`
+  and carrying an `#EXTINF` line with `tvg-id="network-<network-id>"`
+  followed by a `/network/<uuid>/stream.<format>` URL line. It never requests
+  a stream, EPG document or media integration, keeps only the playlist URL,
+  user id, channel count and control status, and changes no
+  state. All requests share one 15-second deadline, with 64 KiB landing,
+  128 KiB playlist and 8 KiB control caps, and nothing is retried; a redirect
+  on the playlist route, or a transport error, timeout or redirect on the
+  control, is inconclusive and emits nothing. Bodies are read only up to the
+  caps, so markers or playlist lines beyond a cap are not seen.
 - **CVE-2026-115737 (Bigship REST API protected-route bypass):** sends
   anonymous GETs and one empty anonymous POST. It reads the same-origin REST
   index, the exact `bigship-rest-api` readme (which must open with the
@@ -804,15 +825,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 836 |
+| CVEs checked automatically during an `oxo` scan | 837 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **921** |
+| **Unique CVEs covered** | **922** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 26 December 2026._
 
-The yearly lists below contain 921 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 922 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -823,7 +844,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (836 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (837 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -986,7 +1007,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **921 unique CVEs**, including 836 with remote checks and 85
+The table lists **922 unique CVEs**, including 837 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -994,7 +1015,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 538 | 63 | 601 |
+| 2026 | 539 | 63 | 602 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1009,12 +1030,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **836** | **85** | **921** |
+| **Total** | **837** | **85** | **922** |
 
-<details><summary><b>2026 — 601 CVEs</b></summary>
+<details><summary><b>2026 — 602 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-160403](agent/exploits/cve_2026_160403.py) | [m3u editor unauthenticated network playlist disclosure](docs/cve-2026-160403.md) | Remote |
 | [CVE-2026-160235](agent/exploits/cve_2026_160235.py) | [Ycode builder API fail-open authentication bypass](docs/cve-2026-160235.md) | Remote |
 | [CVE-2026-160222](agent/exploits/cve_2026_160222.py) | [Kotori HTTP export API unauthenticated Python evaluation](docs/cve-2026-160222.md) | Remote |
 | [CVE-2026-160120](agent/exploits/cve_2026_160120.py) | [Xiu unauthenticated HTTP management API](docs/cve-2026-160120.md) | Remote |
