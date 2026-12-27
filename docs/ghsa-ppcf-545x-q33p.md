@@ -18,7 +18,7 @@ The probe caps each response body at 64 KiB within one shared 15-second deadline
 
 ## How was the detector validated?
 
-Validated against the real Adminer 6.3.3 and 6.3.4 single-file releases served by PHP 8.4.23 with `pdo_pgsql` — the detector reports 6.3.3 and stays silent on 6.3.4 — plus a loopback protocol mock covering three negative cases. Conclusive on the curated cases: TP 1 / TN 4. TP means true positive (the detector raised the finding); TN means true negative (no finding).
+Validated against the real Adminer 6.3.3 and 6.3.4 single-file releases served by PHP 8.4.23 with `pdo_pgsql` — the detector reports 6.3.3 and stays silent on 6.3.4 — plus a loopback protocol mock covering four negative cases. Conclusive on the curated cases: TP 1 / TN 5. TP means true positive (the detector raised the finding); TN means true negative (no finding).
 
 | Case | Control response | NUL login response | Detector |
 |---|---|---|---|
@@ -27,6 +27,7 @@ Validated against the real Adminer 6.3.3 and 6.3.4 single-file releases served b
 | Mock: Adminer page without login markers | — | — | TN (mock) |
 | Mock: control without the PDO error | `Invalid credentials.` | — | TN (mock) |
 | Mock: NUL stripped by the server | `SQLSTATE[08006] [7] could not translate host name ...` | `SQLSTATE[08006] [7] could not translate host name ...` | TN (mock) |
+| Mock: NUL login returns another connection error | `SQLSTATE[08006] [7] could not translate host name ...` | `SQLSTATE[08006] [7] could not receive data from server: Connection reset by peer` | TN (mock) |
 
 Focused tests (26 passed, including the loopback protocol mock):
 
