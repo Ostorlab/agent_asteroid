@@ -34,6 +34,17 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-160403 (m3u editor unauthenticated network playlist):** sends
+  anonymous GETs only. It follows the one same-origin redirect from `/` to
+  the login page, which must carry the `m3u editor` title, the
+  `m3u editor logo` image and the `https://github.com/m3ue/m3u-editor`
+  project link, then requests `/networks/<id>/playlist.m3u` for user ids 1
+  through 3. It reports only an HTTP 200 `audio/x-mpegurl` document starting
+  with `#EXTM3U` that carries a `tvg-id="network-<id>"` `#EXTINF` line and a
+  `/network/<uuid>/stream.<format>` URL, and requires a nonexistent user id
+  not to return a playlist. It never requests a stream, EPG document or media
+  integration, keeps only the user id and the channel count, and changes no
+  state.
 - **CVE-2026-115737 (Bigship REST API protected-route bypass):** sends
   anonymous GETs and one empty anonymous POST. It reads the same-origin REST
   index, the exact `bigship-rest-api` readme (which must open with the
@@ -955,7 +966,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **921 unique CVEs**, including 836 with remote checks and 85
+The table lists **922 unique CVEs**, including 837 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -963,7 +974,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 538 | 63 | 601 |
+| 2026 | 539 | 63 | 602 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -978,9 +989,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **836** | **85** | **921** |
+| **Total** | **837** | **85** | **922** |
 
-<details><summary><b>2026 — 601 CVEs</b></summary>
+<details><summary><b>2026 — 602 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -1402,6 +1413,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-114938](agent/exploits/cve_2026_114938.py) | Java4Shell affected JVM metadata and trusted inventory (potential exposure) | Remote + inventory |
 | [CVE-2026-115547](agent/exploits/cve_2026_115547.py) | Okta Access Gateway CVE-2026-115547 | Remote |
 | [CVE-2026-115560](agent/exploits/cve_2026_115560.py) | PHP Core CVE-2026-115560 Session Upload Progress Serializer RCE | Remote + inventory |
+| [CVE-2026-160403](agent/exploits/cve_2026_160403.py) | [m3u editor unauthenticated network playlist disclosure](docs/cve-2026-160403.md) | Remote |
 | [CVE-2026-115737](agent/exploits/cve_2026_115737.py) | [Bigship REST API unauthenticated protected-route access](docs/cve-2026-115737.md) | Remote |
 | [CVE-2026-115761](agent/exploits/cve_2026_115761.py) | [Terragrunt provider-cache download proxy without authentication](docs/cve-2026-115761.md) | Remote |
 | [CVE-2026-115867](agent/exploits/cve_2026_115867.py) | Contact Form Entries arbitrary file upload (advertised-release exposure) (CVE-2026-115867) | Remote |
