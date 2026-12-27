@@ -56,6 +56,7 @@ The detector misses deployments without `pdo_pgsql`, hosts that strip the NUL by
 Upgrade Adminer to [6.3.4](https://github.com/vrana/adminer/releases/tag/v6.3.4), which rejects a NUL byte in `PdoDb::dsn()`. If an upgrade is not immediate:
 
 - Put HTTP authentication in front of Adminer.
+- Force Adminer onto the native driver: reject any request carrying an `ext` query override (including `ext=pdo`) at the reverse proxy, or unload `pdo_pgsql` — and remove `adminer/include/pdo.inc.php` — where no Adminer driver depends on it.
 - Reject login requests whose query string or POST body carries a decoded NUL byte (`%00` or raw `0x00`).
 - Keep the login page off untrusted networks.
 - Inspect WAF or reverse-proxy request-body logs for a login POST carrying a NUL byte in `auth[db]` and an `sslkey` value in `auth[username]`.

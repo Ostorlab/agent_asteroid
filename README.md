@@ -25,8 +25,8 @@ failed login attempts count toward Webmin's `blockhost_failures` counter
 (CVE-2026-156569); leaving any server-side MCP session that a stateful
 `initialize` response allocates until the server expires it (CVE-2026-155815);
 leaving the anonymous PHP session that each Adminer login-page read allocates
-until PHP's session garbage collection (GHSA-ppcf-545x-q33p); or opening the
-short-lived relay client session that the `/api/version`
+until PHP's session garbage collection expires it (GHSA-ppcf-545x-q33p); or
+opening the short-lived relay client session that the `/api/version`
 response closes (CVE-2026-86036). One check is crash-capable: the Hamlib
 control-daemon check (CVE-2026-157251/157252/157253) kills an affected daemon
 with one oversized parser command, taking it offline until a supervisor or
