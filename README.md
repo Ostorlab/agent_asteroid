@@ -49,9 +49,10 @@ Checks that need more than a metadata read stay within these constraints:
   with `200`. It discards the thread-list body after the JSON-array prefix
   check (at most 16 KiB is fetched); no thread title, comment, account or
   credential is parsed, logged or retained, no cookie is kept after the probe,
-  and no server-side state changes; the issued session cookie remains valid
-  until Mouthful's session expiry. The finding confirms an administrator
-  session, not a specific stored value.
+  and no server-side state is written — `mouthful-session` is a signed
+  stateless cookie keyed from `adminPassword`, so the administrator session
+  the target issued remains valid until Mouthful's session expiry. The finding
+  confirms an administrator session, not a specific stored value.
 - **CVE-2026-160403 (m3u editor unauthenticated network playlist):** sends
   anonymous GETs only. Attribution reads `GET /`, follows at most one
   redirect hop regardless of origin (the shipped panel redirects to `/login`),
