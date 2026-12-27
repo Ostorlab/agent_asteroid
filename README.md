@@ -54,9 +54,9 @@ Checks that need more than a metadata read stay within these constraints:
   the target issued remains valid until Mouthful's session expiry. The finding
   reports the public `disablePasswordLogin` flag, at most eight `oauthProviders`
   names, each truncated to 32 characters with any character outside
-  `[A-Za-z0-9._-]` replaced by `_`, the login HTTP status and the admin
-  thread-list read HTTP status; it confirms an administrator session, not a
-  specific stored value.
+  `[A-Za-z0-9._-]` replaced by `_`, the HTTP status of the login attempt that
+  returned the session, and the admin thread-list read HTTP status; it confirms
+  an administrator session, not a specific stored value.
 - **CVE-2026-160403 (m3u editor unauthenticated network playlist):** sends
   anonymous GETs only. Attribution reads `GET /`, follows at most one
   redirect hop regardless of origin (the shipped panel redirects to `/login`),
