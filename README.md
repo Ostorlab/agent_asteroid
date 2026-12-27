@@ -204,9 +204,10 @@ Checks that need more than a metadata read stay within these constraints:
   `/execute` call; no response body is echoed into the finding.
 - **CVE-2026-159658 (EMQX Neuron management-API missing authentication):**
   sends anonymous GETs only. For a scan target whose URL path ends in `/web` (a
-  trailing slash is ignored), `<base>` is everything before `/web`, empty at
-  the origin root: `GET <base>/web/` (HTTP 200 HTML) to attribute Neuron
-  from the `Neuron` dashboard title plus the `/web/favicon.ico` reference and a
+  trailing slash is ignored), `<base>` is everything before `/web`; for any
+  other URL path, including an origin-root target, `<base>` is the empty prefix
+  at the origin root. It sends `GET <base>/web/` (HTTP 200 HTML) to attribute
+  Neuron from the `Neuron` dashboard title plus the `/web/favicon.ico` reference and a
   `/web/js/app.<hash>.js` bundle reference in the landing HTML, then one
   anonymous `GET <base>/api/v2/auth/basic/users` with no `node` parameter,
   which must answer HTTP 400 with a JSON content type and the exact object
