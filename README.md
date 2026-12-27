@@ -24,7 +24,9 @@ login creates open on the server until Webmin's session timeout, while both
 failed login attempts count toward Webmin's `blockhost_failures` counter
 (CVE-2026-156569); leaving any server-side MCP session that a stateful
 `initialize` response allocates until the server expires it (CVE-2026-155815);
-or opening the short-lived relay client session that the `/api/version`
+leaving the anonymous PHP session that each Adminer login-page read allocates
+until PHP's session garbage collection expires it (GHSA-ppcf-545x-q33p); or
+opening the short-lived relay client session that the `/api/version`
 response closes (CVE-2026-86036). One check is crash-capable: the Hamlib
 control-daemon check (CVE-2026-157251/157252/157253) kills an affected daemon
 with one oversized parser command, taking it offline until a supervisor or
@@ -215,6 +217,33 @@ Checks that need more than a metadata read stay within these constraints:
   confirmation probes, with a 64 KiB body cap, no redirect or retry, no
   cookie, nothing echoed from a response into the finding, and no management
   method that changes state.
+- **GHSA-ppcf-545x-q33p (Adminer PDO PostgreSQL NUL truncation):** sends at most
+  four base requests per candidate path — the login-page read, a synthetic
+  PostgreSQL login with a normal `db` value, a second login-page read for a
+  fresh CSRF token, and the same login with a NUL byte in `db` (the login-page
+  read alone when the page is not attributed) — against the URL asset's
+  `scanned_path` first, then `target.path` only when it differs and
+  `scanned_path` produced no finding (up to eight base requests across both
+  paths). Both logins set the PostgreSQL server field to the reserved
+  non-resolving host `ostorlab-invalid.invalid:65432`, while the HTTP POST goes
+  to the candidate Adminer path — the resolved login URL after any same-origin
+  redirect on the login-page read; each POST appends `?ext=pdo` with
+  `auth[driver]=pgsql`. It follows at most one same-origin redirect for each
+  login-page read and each login POST (a GET for a read and for 301/302/303 on
+  a POST, a repeated POST with the same form data for 307/308 on a POST; up to
+  four follow-ups per candidate path, sixteen requests across both paths at
+  most) and caps each response body at 64 KiB within one shared 15-second
+  deadline. The probe replays only the target-issued anonymous Adminer session
+  cookie between each login-page read and its matching POST so the CSRF token
+  validates, and discards its copy of the cookie when the probe session closes;
+  the anonymous PHP session the login-page read allocates remains on the target
+  until PHP's session garbage collection expires it; the synthetic user name
+  and password are probe values, never credentials. No database is contacted
+  successfully, no shared library is uploaded, no code is executed and no
+  application data or configuration changes. It reports only when the
+  control login returns a libpq connection error and the NUL login returns a
+  libpq connection-info parse error that differs from the control, which is
+  the documented DSN truncation.
 - **Credential-bypass checks (in-product public secrets):** a check that
   confirms a public in-product secret is accepted submits only locally minted
   bearer tokens for a fabricated identity to non-sensitive identity, RBAC or
@@ -779,7 +808,7 @@ Checks that need more than a metadata read stay within these constraints:
 | Additional CVEs assessed from owner-supplied inventory | 85 |
 | **Unique CVEs covered** | **921** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
-| Non-CVE exposure checks | 6 |
+| Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 26 December 2026._
 
@@ -804,7 +833,7 @@ configuration and authenticated-only checks can require local verification.
 - **Ruby GHSA inventory assessments (3).** Native CRuby/Onigmo regexp bugs
   have separate advisory identities while upstream CVE assignment is pending.
   These do not change the CVE totals above.
-- **Non-CVE exposure checks (6).** Unauthenticated ADB, the Docker Registry API
+- **Non-CVE exposure checks (7).** Unauthenticated ADB, the Docker Registry API
   and the Jetpack contact-form data exposure, plus:
   - Cacti 4HTTP2SHELL guest-profile stored SQL injection (GHSA-5x85-g4vc-gq53;
     fixed by Cacti's `8910e2a` maintenance patch, shipping in 1.2.32)
@@ -812,6 +841,8 @@ configuration and authenticated-only checks can require local verification.
     CVE-2026-41901, fixed in CAS 7.3.8.3)
   - MapServer OGC API Features feature-id SQL injection (GHSA-4jrx-3wx7-6pm4;
     fixed in 8.6.7)
+  - Adminer through 6.3.3 PDO PostgreSQL database-name NUL truncation
+    (GHSA-ppcf-545x-q33p; fixed in 6.3.4)
 
 The eleven CVEs covered by both modes are:
 
@@ -2027,6 +2058,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | Cacti 4HTTP2SHELL guest-profile stored SQL injection | [cacti_guest_settings_exploit.py](agent/exploits/cacti_guest_settings_exploit.py) · [notes](docs/cacti-4http2shell.md) |
 | Apereo CAS 7.3.x theme-header SpEL injection (potential exposure) | [cve_2026_41901_cas.py](agent/exploits/cve_2026_41901_cas.py) · [notes](docs/cve-2026-41901-cas.md) |
 | MapServer OGC API Features feature-id SQL injection | [mapserver_ogcapi_sqli.py](agent/exploits/mapserver_ogcapi_sqli.py) · [notes](docs/mapserver-ogcapi-sqli.md) |
+| Adminer through 6.3.3 PDO PostgreSQL database-name NUL truncation | [ghsa_ppcf_545x_q33p.py](agent/exploits/ghsa_ppcf_545x_q33p.py) · [notes](docs/ghsa-ppcf-545x-q33p.md) |
 
 ### Coverage notes
 
