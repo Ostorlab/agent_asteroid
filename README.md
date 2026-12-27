@@ -858,15 +858,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 839 |
+| CVEs checked automatically during an `oxo` scan | 842 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **924** |
+| **Unique CVEs covered** | **927** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 27 December 2026._
 
-The yearly lists below contain 924 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 927 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -877,7 +877,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (839 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (842 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1048,7 +1048,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 541 | 63 | 604 |
+| 2026 | 544 | 63 | 607 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1063,12 +1063,15 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **839** | **85** | **924** |
+| **Total** | **842** | **85** | **927** |
 
-<details><summary><b>2026 — 604 CVEs</b></summary>
+<details><summary><b>2026 — 607 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-139968](agent/exploits/cve_2026_139968.py) | [Movable Type Listing Framework/Data API release exposure (CVE-2026-139968, -154040, -150519)](docs/cve-2026-139968.md) | Remote |
+| [CVE-2026-154040](agent/exploits/cve_2026_139968.py) | [Movable Type content-field Listing Framework SQL injection release exposure](docs/cve-2026-139968.md) | Remote |
+| [CVE-2026-150519](agent/exploits/cve_2026_139968.py) | [Movable Type Data API password-reset email string injection release exposure](docs/cve-2026-139968.md) | Remote |
 | [CVE-2026-160445](agent/exploits/cve_2026_160445.py) | [Mouthful OAuth-only password-login authentication bypass](docs/cve-2026-160445.md) | Remote |
 | [CVE-2026-160403](agent/exploits/cve_2026_160403.py) | [m3u editor unauthenticated network playlist disclosure](docs/cve-2026-160403.md) | Remote |
 | [CVE-2026-160235](agent/exploits/cve_2026_160235.py) | [Ycode builder API fail-open authentication bypass](docs/cve-2026-160235.md) | Remote |
