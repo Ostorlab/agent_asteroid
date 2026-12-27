@@ -203,17 +203,18 @@ Checks that need more than a metadata read stay within these constraints:
   cookie, credential, configuration value, database, session token or
   `/execute` call; no response body is echoed into the finding.
 - **CVE-2026-159658 (EMQX Neuron management-API missing authentication):**
-  sends anonymous GETs only: `GET <base>/web/` to attribute Neuron from the
-  dashboard title plus `/web/favicon.ico` and `/web/js/app.<hash>.js`, then one
+  sends anonymous GETs only: `GET <base>/web/` (HTTP 200) to attribute Neuron
+  from the `Neuron` dashboard title plus the `/web/favicon.ico` reference and a
+  `/web/js/app.<hash>.js` bundle reference in the landing HTML, then one
   anonymous `GET <base>/api/v2/auth/basic/users` with no `node` parameter,
-  which must answer the product's exact parameter error `{"error":1003}`, and
-  one `GET <base>/api/v2/auth/basic/enable`, which must answer the
-  JWT-protected `401 {"error":1004}`. A deployment with authentication disabled
-  globally does not answer the protected sibling with 401 and is not reported.
-  Three GETs per target (one attribution and two API reads), 64 KiB dashboard
-  and 16 KiB API caps inside one shared 10-second deadline; no redirect, retry,
-  node name, username, password, token, cookie or state change, and no user
-  record is read or reported.
+  which must answer HTTP 400 with a JSON body of the exact object
+  `{"error":1003}`, and one `GET <base>/api/v2/auth/basic/enable`, the
+  JWT-protected control route, which must answer `401 {"error":1004}`. A
+  deployment with authentication disabled globally does not answer the control
+  route with 401 and is not reported. Three GETs per target (one attribution and
+  two API reads), a 64 KiB dashboard cap and two 16 KiB API caps, all under one
+  shared 10-second deadline; no redirect, retry, node name, username, password,
+  token, cookie or state change, and no user record is read or reported.
 - **CVE-2026-158987 (goshs command mode missing authentication):** sends
   anonymous GETs only: `<base>/` for attribution and `<base>/?goshs-info` for
   the state read, two GETs per base across at most six bases (five progressive
@@ -1027,7 +1028,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 539 | 63 | 602 |
+| 2026 | 540 | 63 | 603 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1044,7 +1045,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2010 | 2 | 0 | 2 |
 | **Total** | **838** | **85** | **923** |
 
-<details><summary><b>2026 — 602 CVEs</b></summary>
+<details><summary><b>2026 — 603 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
