@@ -209,8 +209,8 @@ Checks that need more than a metadata read stay within these constraints:
   anonymous `GET <base>/api/v2/auth/basic/users` with no `node` parameter,
   which must answer HTTP 400 with a JSON content type and the exact object
   `{"error":1003}`, and one `GET <base>/api/v2/auth/basic/enable`, the
-  JWT-protected control route, which must answer HTTP 401 with the exact object
-  `{"error":1004}`. A deployment with authentication disabled globally does not
+  JWT-protected control route, which must answer HTTP 401 with a JSON content
+  type and the exact object `{"error":1004}`. A deployment with authentication disabled globally does not
   answer the control route with 401 and is not reported. Three GETs per target (one attribution and
   two API reads), a 64 KiB dashboard cap and two 16 KiB API caps, all under one
   shared 10-second deadline; no redirect, retry, node name, username, password,
