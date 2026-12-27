@@ -52,7 +52,10 @@ Checks that need more than a metadata read stay within these constraints:
   and no server-side state is written — `mouthful-session` is a signed
   stateless cookie keyed from `adminPassword`, so the administrator session
   the target issued remains valid until Mouthful's session expiry. The finding
-  confirms an administrator session, not a specific stored value.
+  reports the public `disablePasswordLogin` flag, at most eight sanitized
+  `oauthProviders` names (32 characters each, `[A-Za-z0-9._-]`), the login
+  status and the admin-read status; it confirms an administrator session, not
+  a specific stored value.
 - **CVE-2026-160403 (m3u editor unauthenticated network playlist):** sends
   anonymous GETs only. Attribution reads `GET /`, follows at most one
   redirect hop regardless of origin (the shipped panel redirects to `/login`),
