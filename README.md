@@ -38,13 +38,14 @@ Checks that need more than a metadata read stay within these constraints:
   anonymous GETs only. Attribution reads `GET /`, follows at most one
   same-origin redirect (the shipped panel redirects to `/login`), and requires
   the final 200 page to carry the `m3u editor` title, the `m3u editor logo`
-  image and the `https://github.com/m3ue/m3u-editor` project link. It requests
-  `/networks/<id>/playlist.m3u` for user ids 1 through 3 and the fixed
-  nonexistent user id `987654321` as the control. It reports only an HTTP 200
-  response whose Content-Type carries `mpegurl` or `m3u` (the shipped
-  `audio/x-mpegurl`), starting with `#EXTM3U` and carrying an `#EXTINF` line
-  with `tvg-id="network-<id>"` and a `/network/<uuid>/stream.<format>` URL. It
-  never requests a stream, EPG document or media integration, keeps only the
+  image and the `https://github.com/m3ue/m3u-editor` project link. It first
+  requests `/networks/<id>/playlist.m3u` for user ids 1 through 3, and after a
+  matching playlist sends one control `GET /networks/987654321/playlist.m3u`.
+  It reports only an HTTP 200 response whose Content-Type carries `mpegurl` or
+  `m3u` (the shipped `audio/x-mpegurl`), starting with `#EXTM3U` and carrying
+  an `#EXTINF` line with `tvg-id="network-<network-id>"` followed by a
+  `/network/<uuid>/stream.<format>` URL line. It never requests a stream, EPG
+  document or media integration, keeps only the
   playlist URL, user id, channel count and control status, and changes no
   state. One shared 15-second deadline, 64 KiB landing, 128 KiB playlist and
   8 KiB control caps; no retry on the playlist route; a redirect on the
