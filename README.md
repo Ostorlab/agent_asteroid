@@ -223,15 +223,15 @@ Checks that need more than a metadata read stay within these constraints:
   `scanned_path` first, then `target.path` only when it differs and
   `scanned_path` produced no finding (up to eight base requests across both
   paths). Both logins set the PostgreSQL server field to the reserved
-  non-resolving host `ostorlab-invalid.invalid:65432`, while the HTTP POST still
-  goes to the candidate Adminer path; each POST appends `?ext=pdo` with
-  `auth[driver]=pgsql`. The login POSTs use the resolved login URL after any
-  same-origin redirect on the login-page read. It follows at most one
-  same-origin redirect for each login-page read and each login POST (a GET for
-  a read and for 301/302/303 on a POST, a repeated POST with the same form data
-  for 307/308 on a POST; up to four follow-ups per candidate path, sixteen
-  requests across both paths at most) and caps each response body at 64 KiB
-  within one shared 15-second deadline. The synthetic user name and
+  non-resolving host `ostorlab-invalid.invalid:65432`, while the HTTP POST goes
+  to the candidate Adminer path — the resolved login URL after any same-origin
+  redirect on the login-page read; each POST appends `?ext=pdo` with
+  `auth[driver]=pgsql`. It follows at most one same-origin redirect for each
+  login-page read and each login POST (a GET for a read and for 301/302/303 on
+  a POST, a repeated POST with the same form data for 307/308 on a POST; up to
+  four follow-ups per candidate path, sixteen requests across both paths at
+  most) and caps each response body at 64 KiB within one shared 15-second
+  deadline. The synthetic user name and
   password are probe values, never credentials; no database is contacted
   successfully, no shared library is uploaded, no code is executed and no state
   changes. It reports only when the control login returns a libpq connection
