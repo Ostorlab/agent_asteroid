@@ -43,7 +43,8 @@ Checks that need more than a metadata read stay within these constraints:
   requests `/networks/<id>/playlist.m3u` for user ids 1 through 3, and after a
   matching playlist sends one control `GET /networks/987654321/playlist.m3u`.
   A 200 playlist answered for the control id rejects a catch-all playlist
-  server. It reports only an HTTP 200 response whose Content-Type carries
+  server; a 200 response that is not a playlist does not. It reports only an
+  HTTP 200 response whose Content-Type carries
   `mpegurl` or `m3u` (the shipped `audio/x-mpegurl`), starting with `#EXTM3U`
   and carrying an `#EXTINF` line with `tvg-id="network-<network-id>"`
   followed by a `/network/<uuid>/stream.<format>` URL line. It never requests
