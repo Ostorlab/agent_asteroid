@@ -887,15 +887,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 843 |
+| CVEs checked automatically during an `oxo` scan | 844 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **928** |
+| **Unique CVEs covered** | **929** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 27 December 2026._
 
-The yearly lists below contain 928 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 929 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -906,7 +906,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (843 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (844 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1069,7 +1069,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **928 unique CVEs**, including 843 with remote checks and 85
+The table lists **929 unique CVEs**, including 844 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1077,7 +1077,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 545 | 63 | 608 |
+| 2026 | 546 | 63 | 609 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1092,12 +1092,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **843** | **85** | **928** |
+| **Total** | **844** | **85** | **929** |
 
-<details><summary><b>2026 — 608 CVEs</b></summary>
+<details><summary><b>2026 — 609 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-160558](agent/exploits/cve_2026_160558.py) | [OSHMI proxy.php unauthenticated local file read](docs/cve-2026-160558.md) | Remote |
 | [CVE-2026-139968](agent/exploits/cve_2026_139968.py) | [Movable Type Listing Framework/Data API release exposure (CVE-2026-139968, -154040, -150519)](docs/cve-2026-139968.md) | Remote |
 | [CVE-2026-154040](agent/exploits/cve_2026_139968.py) | [Movable Type content-field Listing Framework SQL injection release exposure](docs/cve-2026-139968.md) | Remote |
 | [CVE-2026-150519](agent/exploits/cve_2026_139968.py) | [Movable Type Data API password-reset email string injection release exposure](docs/cve-2026-139968.md) | Remote |
