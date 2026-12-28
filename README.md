@@ -904,6 +904,19 @@ Checks that need more than a metadata read stay within these constraints:
   credential, configuration value, internal service or third-party host is
   contacted.
 
+- **CVE-2026-160550 (Conquest DICOM Ladle path traversal):** sends anonymous
+  GETs only. It reads the shipped `/app/luiz/index.html` viewer (64 KiB) and
+  requires the exact `Conquest Dicom Sample App` title plus a `Server: Ladle`
+  response. Under that origin it tries the `/app/luiz/*rest` and
+  `/app/ohiftop/third_party/*rest` wildcard routes in order: for each, a
+  random missing static path (8 KiB) must answer the product's own 404
+  document, then the product's non-sensitive `readme.md` (64 KiB) is read
+  from above the web root with the literal dot segments preserved. It reports
+  only HTTP 200 with `Server: Ladle` and at least two shipped readme markers;
+  the fixed 1.5.0h handler answers 403. All requests share one 15-second
+  deadline; no redirect, retry, credential, cookie, request body or state
+  change, and no body content is retained. It never requests `dicom.ini`, a
+  credential, database, token or patient record.
 - **CVE-2026-160567 (OpenCOOP unauthenticated MCP transport):** sends one
   anonymous `POST /mcp` JSON-RPC `initialize` with `Accept:
   text/event-stream` (64 KiB, one 12-second deadline, no redirect or retry) and
@@ -916,15 +929,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 845 |
+| CVEs checked automatically during an `oxo` scan | 846 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **930** |
+| **Unique CVEs covered** | **931** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
-_Coverage snapshot: 27 December 2026._
+_Coverage snapshot: 28 December 2026._
 
-The yearly lists below contain 930 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 931 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -1106,7 +1119,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 547 | 63 | 610 |
+| 2026 | 548 | 63 | 611 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1121,13 +1134,14 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **845** | **85** | **930** |
+| **Total** | **846** | **85** | **931** |
 
-<details><summary><b>2026 — 610 CVEs</b></summary>
+<details><summary><b>2026 — 611 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-160567](agent/exploits/cve_2026_160567.py) | [OpenCOOP unauthenticated MCP transport](docs/cve-2026-160567.md) | Remote |
+| [CVE-2026-160550](agent/exploits/cve_2026_160550.py) | [Conquest DICOM Ladle unauthenticated path traversal](docs/cve-2026-160550.md) | Remote |
 | [CVE-2026-160558](agent/exploits/cve_2026_160558.py) | [OSHMI proxy.php unauthenticated local file read](docs/cve-2026-160558.md) | Remote |
 | [CVE-2026-139968](agent/exploits/cve_2026_139968.py) | [Movable Type Listing Framework/Data API release exposure (CVE-2026-139968, -154040, -150519)](docs/cve-2026-139968.md) | Remote |
 | [CVE-2026-154040](agent/exploits/cve_2026_139968.py) | [Movable Type content-field Listing Framework SQL injection release exposure](docs/cve-2026-139968.md) | Remote |
