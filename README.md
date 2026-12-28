@@ -938,19 +938,33 @@ Checks that need more than a metadata read stay within these constraints:
   stateless initialize branch issues no `Mcp-Session-Id`, so it allocates no
   server-side session, and it changes no other state. Loopback targets are
   skipped because the fixed server trusts loopback.
+- **CVE-2026-160559 (OSHMI tagfind.php SQL injection):** sends anonymous GETs
+  only. Attribution reads `GET <base>/` for up to two bases (the scanned
+  directory or single-segment path, then the origin root; 64 KiB) and accepts
+  only a 200 page carrying both `<title>OSHMI</title>` and the
+  `OSHMI - Open Substation HMI` description. Under the attributed base it tries
+  `htdocs/tagfind.php`, then `tagfind.php`, sending at most three GETs per
+  candidate: the tab-separated true (`1=1`) predicate, the tab-separated false
+  (`1=2`) predicate and a random no-match control (six tagfind GETs total). It
+  reports only when the true predicate returns an autocomplete `<select>` with
+  at least two tag `<option value=...>` entries and the false predicate and
+  control return the empty page (HTTP 200 without a select/option). All
+  requests share one 20-second deadline with 64 KiB caps; no redirect, retry,
+  credential, cookie, request body or state change, and no database value is
+  parsed or retained.
 - **CVE-2026-160697 (LeedRSS Leed unauthenticated plugin installation):** sends anonymous GETs only, at most two per candidate base across at most three bases (the scanned mount, its parent, and the origin root), at most six GETs in total. It reads the shipped landing (64 KiB) and requires the exact `Agrégateur de flux RSS Leed` description metadata together with the `L<i>eed</i>` logo block, then requests `action.php?action=installPlugin` (8 KiB) with `X-Requested-With: XMLHttpRequest` and `Accept: application/json`, and no `zip`/`name` value. The vulnerable handler answers with its `Pas d'url renseignée.` log; 1.16.1+ answers `YOU_MUST_BE_CONNECTED_ACTION`. All requests share one 15-second deadline; no redirect, retry, credential, cookie, request body, archive download, plugin installation or code execution, and no body content is retained.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 847 |
+| CVEs checked automatically during an `oxo` scan | 848 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **932** |
+| **Unique CVEs covered** | **933** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 28 December 2026._
 
-The yearly lists below contain 932 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 933 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -961,7 +975,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (847 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (848 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1124,7 +1138,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **932 unique CVEs**, including 847 with remote checks and 85
+The table lists **933 unique CVEs**, including 848 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1132,7 +1146,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 549 | 63 | 612 |
+| 2026 | 550 | 63 | 613 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1147,9 +1161,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **847** | **85** | **932** |
+| **Total** | **848** | **85** | **933** |
 
-<details><summary><b>2026 — 612 CVEs</b></summary>
+<details><summary><b>2026 — 613 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -1157,6 +1171,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-160567](agent/exploits/cve_2026_160567.py) | [OpenCOOP unauthenticated MCP transport](docs/cve-2026-160567.md) | Remote |
 | [CVE-2026-160651](agent/exploits/cve_2026_160651.py) | [sshpiper plugin-managed credential password authentication bypass](docs/cve-2026-160651.md) | Remote |
 | [CVE-2026-160550](agent/exploits/cve_2026_160550.py) | [Conquest DICOM Ladle unauthenticated path traversal](docs/cve-2026-160550.md) | Remote |
+| [CVE-2026-160559](agent/exploits/cve_2026_160559.py) | [OSHMI tagfind.php unauthenticated boolean SQL injection](docs/cve-2026-160559.md) | Remote |
 | [CVE-2026-160558](agent/exploits/cve_2026_160558.py) | [OSHMI proxy.php unauthenticated local file read](docs/cve-2026-160558.md) | Remote |
 | [CVE-2026-139968](agent/exploits/cve_2026_139968.py) | [Movable Type Listing Framework/Data API release exposure (CVE-2026-139968, -154040, -150519)](docs/cve-2026-139968.md) | Remote |
 | [CVE-2026-154040](agent/exploits/cve_2026_139968.py) | [Movable Type content-field Listing Framework SQL injection release exposure](docs/cve-2026-139968.md) | Remote |
