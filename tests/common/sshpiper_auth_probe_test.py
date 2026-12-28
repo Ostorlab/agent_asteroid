@@ -111,6 +111,7 @@ def _install(monkeypatch: pytest.MonkeyPatch, outcomes: list[Outcome]) -> None:
     monkeypatch.setattr(
         socket, "create_connection", lambda *_a, **_k: _FakeConnection()
     )
+    monkeypatch.setattr(time, "sleep", lambda _seconds: None)
 
 
 def testIsSshpiper_requiresPrefixAndProductMarker() -> None:
