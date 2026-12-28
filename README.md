@@ -939,10 +939,11 @@ Checks that need more than a metadata read stay within these constraints:
   server-side session, and it changes no other state. Loopback targets are
   skipped because the fixed server trusts loopback.
 - **CVE-2026-160559 (OSHMI tagfind.php SQL injection):** sends anonymous GETs
-  only. Attribution reads `GET <base>/` for up to two bases (the scanned
-  directory or single-segment path, then the origin root; 64 KiB) and accepts
-  only a 200 page carrying both `<title>OSHMI</title>` and the
-  `OSHMI - Open Substation HMI` description. Under the attributed base it tries
+  only. Attribution reads `GET <base>/` for up to two bases: the scanned URL's
+  single path segment when it has one (for example
+  `http://10.20.30.40/oshmi/`), then the origin root (`http://10.20.30.40/`);
+  each response is capped at 64 KiB. It accepts only a 200 page carrying both
+  `<title>OSHMI</title>` and the `OSHMI - Open Substation HMI` description. Under the attributed base it tries
   `htdocs/tagfind.php`, then `tagfind.php`, sending at most three GETs per
   candidate: the tab-separated true (`1=1`) predicate, the tab-separated false
   (`1=2`) predicate and a random no-match control (six tagfind GETs total). It
