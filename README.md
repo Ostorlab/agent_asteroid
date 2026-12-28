@@ -905,6 +905,7 @@ Checks that need more than a metadata read stay within these constraints:
   credential, configuration value, internal service or third-party host is
   contacted.
 
+- **CVE-2026-160819 (XWiki Platform CreateWiki reflected HTML injection):** sends anonymous GETs only, where `<base>` is one candidate origin-plus-context URL: up to six discovery reads (one `GET <base>/rest` per candidate context across at most three contexts, then one `GET <base>/bin/view/Main/WebHome` per candidate context when REST attribution does not succeed) plus two CreateWiki reads for the discovered context (eight requests worst case), with 2 MiB page and 512 KiB metadata caps. It attributes XWiki Platform from `GET <base>/rest` (HTTP 200 JSON carrying a parseable XWiki release and a `/rest/wikis` link) or the product HTML markers on `Main/WebHome`; the release is recorded in the finding, not used as a gate. It then requests `GET <base>/bin/view/WikiManager/CreateWiki?step=cleanUp&wikiId=<value>` with the control value `XWIKI160819CONTROL<nonce>` and then with the non-executing `</strong><span data-ostorlab-canary="<nonce>">X</span>` payload. It requires HTTP 200, the shipped `You are about to delete wiki` sentence, the CreateWiki POST form and the control value in the control page, and the literal canary tag in the probe page; the fixed build escapes the value. All requests share one 20-second deadline; no redirects, no CSRF token, no POST, no delete, no wiki creation, no script execution, no state written, and no body content is retained.
 - **CVE-2026-160651 (sshpiper plugin password bypass):** requires the
   `SSH-2.0-SSHPiper` server banner (one cached read shared by `accept` and
   `check`), then sends two different random 24-character passwords over separate
@@ -961,15 +962,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 851 |
+| CVEs checked automatically during an `oxo` scan | 852 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **936** |
+| **Unique CVEs covered** | **937** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 28 December 2026._
 
-The yearly lists below contain 936 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 937 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -980,7 +981,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (851 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (852 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1143,7 +1144,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **936 unique CVEs**, including 851 with remote checks and 85
+The table lists **937 unique CVEs**, including 852 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1151,7 +1152,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 553 | 63 | 616 |
+| 2026 | 554 | 63 | 617 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1166,12 +1167,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **851** | **85** | **936** |
+| **Total** | **852** | **85** | **937** |
 
-<details><summary><b>2026 — 616 CVEs</b></summary>
+<details><summary><b>2026 — 617 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-160819](agent/exploits/cve_2026_160819.py) | [XWiki Platform unauthenticated reflected HTML injection in WikiManager.CreateWiki](docs/cve-2026-160819.md) | Remote |
 | [CVE-2026-160854](agent/exploits/cve_2026_160854.py) | [GoBackup unauthenticated web API directory traversal](docs/cve-2026-160854.md) | Remote |
 | [CVE-2026-55815](agent/exploits/cve_2026_55815.py) | [MinIO unauthenticated site-replication devnull endpoint](docs/cve-2026-55815.md) | Remote |
 | [CVE-2026-160697](agent/exploits/cve_2026_160697.py) | [LeedRSS Leed unauthenticated plugin installation](docs/cve-2026-160697.md) | Remote |
