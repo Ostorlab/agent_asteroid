@@ -203,9 +203,7 @@ def confirm_password_bypass(
             logger.debug("sshpiper probe deadline reached before %s", username)
             break
         first_deadline = min(time.monotonic() + timeout, overall_deadline)
-        first = _auth_once(
-            host, port, username, _random_password(), first_deadline
-        )
+        first = _auth_once(host, port, username, _random_password(), first_deadline)
         if first.opened is False:
             logger.debug("SSH transport to %s:%s could not be opened", host, port)
             break
@@ -215,9 +213,7 @@ def confirm_password_bypass(
         if remaining <= 0:
             break
         second_deadline = min(time.monotonic() + timeout, overall_deadline)
-        second = _auth_once(
-            host, port, username, _random_password(), second_deadline
-        )
+        second = _auth_once(host, port, username, _random_password(), second_deadline)
         if second.opened is False:
             break
         if second.accepted is True:
