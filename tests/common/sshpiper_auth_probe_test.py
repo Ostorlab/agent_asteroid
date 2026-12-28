@@ -92,6 +92,7 @@ class _FakeSocket:
 @pytest.fixture(autouse=True)
 def _reset_instances() -> None:
     _FakeTransport.instances = []
+    sshpiper_auth_probe._read_banner_uncached.cache_clear()
 
 
 def _install(monkeypatch: pytest.MonkeyPatch, outcomes: list[Outcome]) -> None:
@@ -131,6 +132,23 @@ def testReadBanner_whenBannerSplitAcrossReads_shouldReassembleToNewline(
     )
 
     assert sshpiper_auth_probe.read_banner("host", 22) == "SSH-2.0-SSHPiper"
+
+
+def testReadBanner_whenCalledTwice_shouldReuseSuccessfulRead(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A successful banner read is cached for accept() and check()."""
+    calls = {"n": 0}
+
+    def connect(*_a: object, **_k: object) -> _FakeSocket:
+        calls["n"] += 1
+        return _FakeSocket([b"SSH-2.0-SSHPiper\r\n"])
+
+    monkeypatch.setattr(socket, "create_connection", connect)
+
+    assert sshpiper_auth_probe.read_banner("cache.host", 22) == "SSH-2.0-SSHPiper"
+    assert sshpiper_auth_probe.read_banner("cache.host", 22) == "SSH-2.0-SSHPiper"
+    assert calls["n"] == 1
 
 
 def testReadBanner_whenConnectionFails_shouldReturnEmpty(

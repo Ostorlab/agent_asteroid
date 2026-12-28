@@ -25,6 +25,7 @@ data is read after authentication.
 from __future__ import annotations
 
 import dataclasses
+import functools
 import logging
 import secrets
 import socket
@@ -67,31 +68,39 @@ class ProbeResult:
     detail: str | None = None
 
 
+@functools.lru_cache(maxsize=256)
+def _read_banner_uncached(host: str, port: int, timeout: float) -> str:
+    """Read one SSH identification string; failures are raised, not cached."""
+    deadline = time.monotonic() + timeout
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("banner deadline exhausted")
+    with socket.create_connection((host, port), timeout=remaining) as sock:
+        data = b""
+        while len(data) < BANNER_SIZE:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            sock.settimeout(remaining)
+            chunk = sock.recv(min(BANNER_SIZE - len(data), 1024))
+            if not chunk:
+                break
+            data += chunk
+            if b"\n" in data:
+                break
+        return data.decode(errors="ignore").strip()
+
+
 def read_banner(host: str, port: int, timeout: float = BANNER_TIMEOUT_SECONDS) -> str:
     """Return the SSH identification string, or an empty string on failure.
 
     TCP is a byte stream: read until the CR/LF terminator, EOF or the banner
     budget so a banner split across packets is reassembled, not truncated.
+    Successful reads are cached so ``accept`` and ``check`` share one exchange;
+    failures are not cached.
     """
-    deadline = time.monotonic() + timeout
     try:
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            return ""
-        with socket.create_connection((host, port), timeout=remaining) as sock:
-            data = b""
-            while len(data) < BANNER_SIZE:
-                remaining = deadline - time.monotonic()
-                if remaining <= 0:
-                    break
-                sock.settimeout(remaining)
-                chunk = sock.recv(min(BANNER_SIZE - len(data), 1024))
-                if not chunk:
-                    break
-                data += chunk
-                if b"\n" in data:
-                    break
-            return data.decode(errors="ignore").strip()
+        return _read_banner_uncached(host, port, timeout)
     except (OSError, TimeoutError) as error:
         logger.debug("Could not read SSH banner from %s:%s: %s", host, port, error)
         return ""
