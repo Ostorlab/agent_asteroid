@@ -185,6 +185,7 @@ def testProbe_whenTwoDistinctPasswordsSucceed_shouldConfirmAndCloseEveryTranspor
     monkeypatch = pytest.MonkeyPatch()
     try:
         _install(monkeypatch, [True, True])
+        monkeypatch.setattr(time, "monotonic", lambda: 100.0)
         result = sshpiper_auth_probe.confirm_password_bypass(
             "vuln.host", 2222, usernames=("hello",)
         )
@@ -197,13 +198,15 @@ def testProbe_whenTwoDistinctPasswordsSucceed_shouldConfirmAndCloseEveryTranspor
     assert len(_FakeTransport.instances) == 2
     assert all(transport.closed for transport in _FakeTransport.instances)
     for transport in _FakeTransport.instances:
-        for bound in (
+        assert (
             transport.auth_timeout,
             transport.banner_timeout,
             transport.start_client_timeout,
-        ):
-            assert bound is not None
-            assert 0 < bound <= sshpiper_auth_probe.DEFAULT_TIMEOUT_SECONDS
+        ) == (
+            sshpiper_auth_probe.DEFAULT_TIMEOUT_SECONDS,
+            sshpiper_auth_probe.DEFAULT_TIMEOUT_SECONDS,
+            sshpiper_auth_probe.DEFAULT_TIMEOUT_SECONDS,
+        )
     first, second = _FakeTransport.instances
     assert first.received[0][1] != second.received[0][1]
 
@@ -306,9 +309,13 @@ def testProbe_whenDeadlineNears_shouldClampTheAttemptTimeout(
         )
 
     assert result.vulnerable is False
-    auth_timeout = _FakeTransport.instances[0].auth_timeout
-    assert auth_timeout is not None
-    assert 0 < auth_timeout <= 5.0
+    transport = _FakeTransport.instances[0]
+    assert (
+        transport.auth_timeout,
+        transport.banner_timeout,
+        transport.start_client_timeout,
+    ) == (5.0, 5.0, 5.0)
+    assert transport.closed is True
 
 
 def testProbe_withoutUsernames_shouldTryRandomCatchAllThenFixedList(
@@ -318,7 +325,6 @@ def testProbe_withoutUsernames_shouldTryRandomCatchAllThenFixedList(
     _install(
         monkeypatch, [False] * (1 + len(sshpiper_auth_probe.FIXED_CANDIDATE_USERNAMES))
     )
-    monkeypatch.setattr(time, "sleep", lambda _seconds: None)
 
     result = sshpiper_auth_probe.confirm_password_bypass("vuln.host", 2222)
 
