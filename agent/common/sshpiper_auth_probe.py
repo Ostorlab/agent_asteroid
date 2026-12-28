@@ -103,18 +103,21 @@ def _random_password() -> str:
 
 
 def _open_transport(host: str, port: int, timeout: float) -> paramiko.Transport | None:
+    sock: socket.socket | None = None
     transport: paramiko.Transport | None = None
     try:
-        transport = paramiko.Transport((host, port))
+        sock = socket.create_connection((host, port), timeout=timeout)
+        transport = paramiko.Transport(sock)
         transport.banner_timeout = timeout
         transport.auth_timeout = timeout
         transport.start_client(timeout=timeout)
         return transport
     except (paramiko.SSHException, OSError, EOFError) as error:
         logger.debug("SSH connection to %s:%s failed: %s", host, port, error)
-        if transport is not None:
+        closeable = transport if transport is not None else sock
+        if closeable is not None:
             try:
-                transport.close()
+                closeable.close()
             except (paramiko.SSHException, OSError, EOFError):
                 pass
         return None
@@ -177,18 +180,24 @@ def confirm_password_bypass(
         else usernames
     )
     for username in candidates:
-        if time.monotonic() - started >= deadline:
+        remaining = started + deadline - time.monotonic()
+        if remaining <= 0:
             logger.debug("sshpiper probe deadline reached before %s", username)
             break
-        first = _auth_once(host, port, username, _random_password(), timeout)
+        first = _auth_once(
+            host, port, username, _random_password(), min(timeout, remaining)
+        )
         if first.opened is False:
             logger.debug("SSH transport to %s:%s could not be opened", host, port)
             break
         if first.accepted is not True:
             continue
-        if time.monotonic() - started >= deadline:
+        remaining = started + deadline - time.monotonic()
+        if remaining <= 0:
             break
-        second = _auth_once(host, port, username, _random_password(), timeout)
+        second = _auth_once(
+            host, port, username, _random_password(), min(timeout, remaining)
+        )
         if second.opened is False:
             break
         if second.accepted is True:

@@ -20,11 +20,11 @@ class _FakeTransport:
 
     def __init__(
         self,
-        address: tuple[str, int],
+        sock: object,
         outcomes: list[Outcome],
         fail_open: bool = False,
     ) -> None:
-        self.address = address
+        self.sock = sock
         self._outcomes = outcomes
         self._fail_open = fail_open
         self.authenticated = False
@@ -51,6 +51,16 @@ class _FakeTransport:
 
     def is_authenticated(self) -> bool:
         return self.authenticated
+
+    def close(self) -> None:
+        self.closed = True
+
+
+class _FakeConnection:
+    """A stand-in socket returned by create_connection."""
+
+    def __init__(self) -> None:
+        self.closed = False
 
     def close(self) -> None:
         self.closed = True
@@ -86,16 +96,19 @@ def _reset_instances() -> None:
 def _install(monkeypatch: pytest.MonkeyPatch, outcomes: list[Outcome]) -> None:
     queue = list(outcomes)
 
-    def factory(address: tuple[str, int]) -> _FakeTransport:
+    def factory(sock: object) -> _FakeTransport:
         outcome = queue.pop(0) if queue else False
         fail_open = outcome == OPEN_FAIL
         return _FakeTransport(
-            address,
+            sock,
             [] if fail_open else [outcome],
             fail_open=fail_open,
         )
 
     monkeypatch.setattr(paramiko, "Transport", factory)
+    monkeypatch.setattr(
+        socket, "create_connection", lambda *_a, **_k: _FakeConnection()
+    )
 
 
 def testIsSshpiper_requiresPrefixAndProductMarker() -> None:
@@ -255,6 +268,23 @@ def testProbe_stopsAtDeadlineBeforeOpeningAConnection() -> None:
 
     assert result.vulnerable is False
     assert _FakeTransport.instances == []
+
+
+def testProbe_whenDeadlineNears_shouldClampTheAttemptTimeout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Each attempt receives the smaller of the per-connection and remaining budget."""
+    _install(monkeypatch, [False])
+
+    with mock.patch(
+        "agent.common.sshpiper_auth_probe.time.monotonic", side_effect=[0.0, 40.0]
+    ):
+        result = sshpiper_auth_probe.confirm_password_bypass(
+            "vuln.host", 2222, timeout=6.0, deadline=45.0, usernames=("one",)
+        )
+
+    assert result.vulnerable is False
+    assert _FakeTransport.instances[0].auth_timeout == 5.0
 
 
 def testProbe_usesOnlyTheGivenUsernames() -> None:

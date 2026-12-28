@@ -910,9 +910,9 @@ Checks that need more than a metadata read stay within these constraints:
   SSH connections for a bounded set of nine usernames (one random `svc<hex>` plus
   eight common names), at most two connections per username (18 authentication
   connections); reports only when both authenticate. One shared 45-second
-  deadline checked between attempts with a 6-second per-connection timeout
-  (worst case about 51 seconds); no credential, password retention, SSH
-  channel or state change.
+  deadline that also clamps each attempt (6-second per-connection timeout
+  when budget remains); worst case about 45 seconds plus the two banner
+  reads; no credential, password retention, SSH channel or state change.
 - **CVE-2026-160550 (Conquest DICOM Ladle path traversal):** sends anonymous
   GETs only. It reads the shipped `/app/luiz/index.html` viewer (64 KiB) and
   requires the exact `Conquest Dicom Sample App` title, the `conquest-demo`
