@@ -905,9 +905,14 @@ Checks that need more than a metadata read stay within these constraints:
   contacted.
 
 - **CVE-2026-160651 (sshpiper plugin password bypass):** requires the
-  `SSH-2.0-SSHPiper` server banner, then sends two different random
-  passwords over separate SSH connections for a bounded username set;
-  reports only when both authenticate, and opens no channel.
+  `SSH-2.0-SSHPiper` server banner (read in `accept` and again in `check`),
+  then sends two different random 24-byte passwords over separate SSH
+  connections for a bounded set of nine usernames (one random `svc<hex>` plus
+  eight common names), at most two connections per username (18 authentication
+  connections); reports only when both authenticate. One shared 45-second
+  deadline checked between attempts with a 6-second per-connection timeout
+  (worst case about 51 seconds); no credential, password retention, SSH
+  channel or state change.
 - **CVE-2026-160550 (Conquest DICOM Ladle path traversal):** sends anonymous
   GETs only. It reads the shipped `/app/luiz/index.html` viewer (64 KiB) and
   requires the exact `Conquest Dicom Sample App` title, the `conquest-demo`
@@ -952,7 +957,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (846 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (847 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
