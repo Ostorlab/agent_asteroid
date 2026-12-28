@@ -1142,7 +1142,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **935 unique CVEs**, including 850 with remote checks and 85
+The table lists **936 unique CVEs**, including 851 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1150,7 +1150,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 552 | 63 | 615 |
+| 2026 | 553 | 63 | 616 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1165,12 +1165,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **850** | **85** | **935** |
+| **Total** | **851** | **85** | **936** |
 
-<details><summary><b>2026 — 615 CVEs</b></summary>
+<details><summary><b>2026 — 616 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-160819](agent/exploits/cve_2026_160819.py) | [XWiki Platform unauthenticated reflected HTML injection in WikiManager.CreateWiki](docs/cve-2026-160819.md) | Remote |
 | [CVE-2026-55815](agent/exploits/cve_2026_55815.py) | [MinIO unauthenticated site-replication devnull endpoint](docs/cve-2026-55815.md) | Remote |
 | [CVE-2026-160697](agent/exploits/cve_2026_160697.py) | [LeedRSS Leed unauthenticated plugin installation](docs/cve-2026-160697.md) | Remote |
 | [CVE-2026-160657](agent/exploits/cve_2026_160657.py) | [Papercut SMTP pre-8.1.1 unauthenticated rules API exposure](docs/cve-2026-160657.md) | Remote |
