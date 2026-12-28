@@ -955,6 +955,7 @@ Checks that need more than a metadata read stay within these constraints:
   credential, cookie, request body or state change, and no database value is
   parsed or retained.
 - **CVE-2026-160697 (LeedRSS Leed unauthenticated plugin installation):** sends anonymous GETs only, at most two per candidate base across at most three bases (the scanned mount, its parent, and the origin root), at most six GETs in total. It reads the shipped landing (64 KiB) and requires the exact `Agrégateur de flux RSS Leed` description metadata together with the `L<i>eed</i>` logo block, then requests `action.php?action=installPlugin` (8 KiB) with `X-Requested-With: XMLHttpRequest` and `Accept: application/json`, and no `zip`/`name` value. The vulnerable handler answers with its `Pas d'url renseignée.` log; 1.16.1+ answers `YOU_MUST_BE_CONNECTED_ACTION`. All requests share one 15-second deadline; no redirect, retry, credential, cookie, request body, archive download, plugin installation or code execution, and no body content is retained.
+- **CVE-2026-160657 (Papercut SMTP unauthenticated rules API):** sends anonymous GETs only, at most three per candidate base across at most three bases (nine GETs total). It reads `GET <base>/api/settings` (64 KiB) and requires the Papercut settings shape without the 8.1.1 `invokeProcessRuleEnabled` gate field, then requires `GET <base>/api/rules` to answer 200 with a JSON array and the landing to carry `<title>Papercut SMTP</title>` (16 KiB). The affected 8.0.0-8.1.0 rules route accepts an unauthenticated `PUT /api/rules` that stores an Invoke Process rule, but this check sends no `PUT`, stores no rule, sends no mail and starts no process, so it reports potential exposure with exploitability unconfirmed. A 7.x `Papercut` landing, a fixed 8.1.1 settings document, a non-Papercut settings shape, a missing rules route and a proxy control are not reported. All requests share one 20-second deadline; no redirect, retry, credential, cookie, request body or state change, and no rule or settings content beyond the documented shape is retained.
 
 | Coverage | Count |
 | --- | ---: |
@@ -1163,13 +1164,14 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **848** | **85** | **933** |
+| **Total** | **849** | **85** | **934** |
 
-<details><summary><b>2026 — 613 CVEs</b></summary>
+<details><summary><b>2026 — 614 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-160697](agent/exploits/cve_2026_160697.py) | [LeedRSS Leed unauthenticated plugin installation](docs/cve-2026-160697.md) | Remote |
+| [CVE-2026-160657](agent/exploits/cve_2026_160657.py) | [Papercut SMTP pre-8.1.1 unauthenticated rules API exposure](docs/cve-2026-160657.md) | Remote |
 | [CVE-2026-160567](agent/exploits/cve_2026_160567.py) | [OpenCOOP unauthenticated MCP transport](docs/cve-2026-160567.md) | Remote |
 | [CVE-2026-160651](agent/exploits/cve_2026_160651.py) | [sshpiper plugin-managed credential password authentication bypass](docs/cve-2026-160651.md) | Remote |
 | [CVE-2026-160550](agent/exploits/cve_2026_160550.py) | [Conquest DICOM Ladle unauthenticated path traversal](docs/cve-2026-160550.md) | Remote |
