@@ -101,7 +101,7 @@ def read_banner(host: str, port: int, timeout: float = BANNER_TIMEOUT_SECONDS) -
     """
     try:
         return _read_banner_uncached(host, port, timeout)
-    except (OSError, TimeoutError) as error:
+    except (OSError, TimeoutError, UnicodeError) as error:
         logger.debug("Could not read SSH banner from %s:%s: %s", host, port, error)
         return ""
 
@@ -132,7 +132,7 @@ def _open_transport(host: str, port: int, deadline: float) -> paramiko.Transport
         transport.banner_timeout = _remaining(deadline)
         transport.start_client(timeout=_remaining(deadline))
         return transport
-    except (paramiko.SSHException, OSError, EOFError) as error:
+    except (paramiko.SSHException, OSError, EOFError, UnicodeError) as error:
         logger.debug("SSH connection to %s:%s failed: %s", host, port, error)
         closeable = transport if transport is not None else sock
         if closeable is not None:

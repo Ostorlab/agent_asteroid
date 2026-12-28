@@ -165,6 +165,40 @@ def testReadBanner_whenConnectionFails_shouldReturnEmpty(
     assert sshpiper_auth_probe.read_banner("host", 22) == ""
 
 
+def testReadBanner_whenHostIsNotIDNA_shouldReturnEmpty(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A non-IDNA host name is an empty banner, not a UnicodeError."""
+
+    def fail(*_a: object, **_k: object) -> _FakeSocket:
+        raise UnicodeError("encoding with 'idna' codec failed")
+
+    monkeypatch.setattr(socket, "create_connection", fail)
+
+    assert sshpiper_auth_probe.read_banner("bad host", 22) == ""
+
+
+def testReadBanner_whenOneReadFails_shouldNotCacheFailureOrEvictOtherHost(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A failed read is not cached and does not evict another target's banner."""
+    calls: list[tuple[str, int]] = []
+
+    def connect(address: tuple[str, int], timeout: float) -> _FakeSocket:
+        calls.append(address)
+        if address[0] == "fail.host":
+            raise OSError("connection refused")
+        return _FakeSocket([b"SSH-2.0-SSHPiper\r\n"])
+
+    monkeypatch.setattr(socket, "create_connection", connect)
+
+    assert sshpiper_auth_probe.read_banner("good.host", 22) == "SSH-2.0-SSHPiper"
+    assert sshpiper_auth_probe.read_banner("fail.host", 22) == ""
+    assert sshpiper_auth_probe.read_banner("fail.host", 22) == ""
+    assert sshpiper_auth_probe.read_banner("good.host", 22) == "SSH-2.0-SSHPiper"
+    assert calls == [("good.host", 22), ("fail.host", 22), ("fail.host", 22)]
+
+
 def testReadBanner_whenReadTimeout_shouldReturnEmpty(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -241,6 +275,26 @@ def testProbe_whenPasswordRejected_shouldNotConfirmAndCloseTransport() -> None:
     assert result.vulnerable is False
     assert len(_FakeTransport.instances) == 1
     assert _FakeTransport.instances[0].closed is True
+
+
+def testProbe_whenConnectRaisesUnicodeError_shouldStopWithoutFinding() -> None:
+    """A non-IDNA host is a host-level open failure, not an unhandled crash."""
+    monkeypatch = pytest.MonkeyPatch()
+    try:
+        _install(monkeypatch, [])
+
+        def fail(*_a: object, **_k: object) -> _FakeConnection:
+            raise UnicodeError("encoding with 'idna' codec failed")
+
+        monkeypatch.setattr(socket, "create_connection", fail)
+        result = sshpiper_auth_probe.confirm_password_bypass(
+            "bad host", 2222, usernames=("one", "two")
+        )
+    finally:
+        monkeypatch.undo()
+
+    assert result.vulnerable is False
+    assert _FakeTransport.instances == []
 
 
 def testProbe_whenTransportOpenFails_shouldStopAndCloseTheHalfOpenTransport() -> None:
