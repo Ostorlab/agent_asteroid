@@ -37,6 +37,7 @@ logger = logging.getLogger(__name__)
 BANNER_TIMEOUT_SECONDS = 5.0
 DEFAULT_TIMEOUT_SECONDS = 6.0
 DEFAULT_DEADLINE_SECONDS = 45.0
+INTER_USER_DELAY_SECONDS = 1.0
 BANNER_SIZE = 1024
 
 # A catch-all ``from.username: ".*"`` matches any name, so a random service-like
@@ -72,9 +73,12 @@ def read_banner(host: str, port: int, timeout: float = BANNER_TIMEOUT_SECONDS) -
     TCP is a byte stream: read until the CR/LF terminator, EOF or the banner
     budget so a banner split across packets is reassembled, not truncated.
     """
+    deadline = time.monotonic() + timeout
     try:
-        with socket.create_connection((host, port), timeout=timeout) as sock:
-            deadline = time.monotonic() + timeout
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return ""
+        with socket.create_connection((host, port), timeout=remaining) as sock:
             data = b""
             while len(data) < BANNER_SIZE:
                 remaining = deadline - time.monotonic()
@@ -102,15 +106,22 @@ def _random_password() -> str:
     return secrets.token_urlsafe(18)
 
 
-def _open_transport(host: str, port: int, timeout: float) -> paramiko.Transport | None:
+def _remaining(deadline: float) -> float:
+    """Return the positive time left before an absolute monotonic deadline."""
+    return max(0.0, deadline - time.monotonic())
+
+
+def _open_transport(host: str, port: int, deadline: float) -> paramiko.Transport | None:
     sock: socket.socket | None = None
     transport: paramiko.Transport | None = None
     try:
-        sock = socket.create_connection((host, port), timeout=timeout)
+        remaining = _remaining(deadline)
+        if remaining <= 0:
+            return None
+        sock = socket.create_connection((host, port), timeout=remaining)
         transport = paramiko.Transport(sock)
-        transport.banner_timeout = timeout
-        transport.auth_timeout = timeout
-        transport.start_client(timeout=timeout)
+        transport.banner_timeout = _remaining(deadline)
+        transport.start_client(timeout=_remaining(deadline))
         return transport
     except (paramiko.SSHException, OSError, EOFError) as error:
         logger.debug("SSH connection to %s:%s failed: %s", host, port, error)
@@ -137,13 +148,17 @@ class Attempt:
 
 
 def _auth_once(
-    host: str, port: int, username: str, password: str, timeout: float
+    host: str, port: int, username: str, password: str, deadline: float
 ) -> Attempt:
-    """One password attempt on a fresh connection."""
-    transport = _open_transport(host, port, timeout)
+    """One password attempt on a fresh connection within one absolute budget."""
+    transport = _open_transport(host, port, deadline)
     if transport is None:
         return Attempt(opened=False, accepted=None)
     try:
+        remaining = _remaining(deadline)
+        if remaining <= 0:
+            return Attempt(opened=True, accepted=None)
+        transport.auth_timeout = remaining
         transport.auth_password(username, password)
         return Attempt(opened=True, accepted=bool(transport.is_authenticated()))
     except paramiko.AuthenticationException:
@@ -179,24 +194,29 @@ def confirm_password_bypass(
         if usernames is None
         else usernames
     )
-    for username in candidates:
-        remaining = started + deadline - time.monotonic()
+    for index, username in enumerate(candidates):
+        if index > 0:
+            time.sleep(INTER_USER_DELAY_SECONDS)
+        overall_deadline = started + deadline
+        remaining = overall_deadline - time.monotonic()
         if remaining <= 0:
             logger.debug("sshpiper probe deadline reached before %s", username)
             break
+        first_deadline = min(time.monotonic() + timeout, overall_deadline)
         first = _auth_once(
-            host, port, username, _random_password(), min(timeout, remaining)
+            host, port, username, _random_password(), first_deadline
         )
         if first.opened is False:
             logger.debug("SSH transport to %s:%s could not be opened", host, port)
             break
         if first.accepted is not True:
             continue
-        remaining = started + deadline - time.monotonic()
+        remaining = overall_deadline - time.monotonic()
         if remaining <= 0:
             break
+        second_deadline = min(time.monotonic() + timeout, overall_deadline)
         second = _auth_once(
-            host, port, username, _random_password(), min(timeout, remaining)
+            host, port, username, _random_password(), second_deadline
         )
         if second.opened is False:
             break

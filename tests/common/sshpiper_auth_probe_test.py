@@ -1,6 +1,7 @@
 """Unit tests for the CVE-2026-160651 sshpiper password differential."""
 
 import socket
+import time
 import typing
 from unittest import mock
 
@@ -176,13 +177,14 @@ def testProbe_whenTwoDistinctPasswordsSucceed_shouldConfirmAndCloseEveryTranspor
     assert result.first_accepted and result.second_accepted
     assert len(_FakeTransport.instances) == 2
     assert all(transport.closed for transport in _FakeTransport.instances)
-    assert all(
-        transport.auth_timeout == sshpiper_auth_probe.DEFAULT_TIMEOUT_SECONDS
-        and transport.banner_timeout == sshpiper_auth_probe.DEFAULT_TIMEOUT_SECONDS
-        and transport.start_client_timeout
-        == sshpiper_auth_probe.DEFAULT_TIMEOUT_SECONDS
-        for transport in _FakeTransport.instances
-    )
+    for transport in _FakeTransport.instances:
+        for bound in (
+            transport.auth_timeout,
+            transport.banner_timeout,
+            transport.start_client_timeout,
+        ):
+            assert bound is not None
+            assert 0 < bound <= sshpiper_auth_probe.DEFAULT_TIMEOUT_SECONDS
     first, second = _FakeTransport.instances
     assert first.received[0][1] != second.received[0][1]
 
@@ -277,14 +279,35 @@ def testProbe_whenDeadlineNears_shouldClampTheAttemptTimeout(
     _install(monkeypatch, [False])
 
     with mock.patch(
-        "agent.common.sshpiper_auth_probe.time.monotonic", side_effect=[0.0, 40.0]
+        "agent.common.sshpiper_auth_probe.time.monotonic",
+        side_effect=[0.0] + [40.0] * 20,
     ):
         result = sshpiper_auth_probe.confirm_password_bypass(
             "vuln.host", 2222, timeout=6.0, deadline=45.0, usernames=("one",)
         )
 
     assert result.vulnerable is False
-    assert _FakeTransport.instances[0].auth_timeout == 5.0
+    auth_timeout = _FakeTransport.instances[0].auth_timeout
+    assert auth_timeout is not None
+    assert 0 < auth_timeout <= 5.0
+
+
+def testProbe_withoutUsernames_shouldTryRandomCatchAllThenFixedList(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The default candidate set covers a regex catch-all before the fixed names."""
+    _install(
+        monkeypatch, [False] * (1 + len(sshpiper_auth_probe.FIXED_CANDIDATE_USERNAMES))
+    )
+    monkeypatch.setattr(time, "sleep", lambda _seconds: None)
+
+    result = sshpiper_auth_probe.confirm_password_bypass("vuln.host", 2222)
+
+    assert result.vulnerable is False
+    attempted = [t.received[0][0] for t in _FakeTransport.instances]
+    assert len(attempted) == 1 + len(sshpiper_auth_probe.FIXED_CANDIDATE_USERNAMES)
+    assert attempted[0].startswith("svc")
+    assert tuple(attempted[1:]) == sshpiper_auth_probe.FIXED_CANDIDATE_USERNAMES
 
 
 def testProbe_usesOnlyTheGivenUsernames() -> None:
