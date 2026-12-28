@@ -906,17 +906,17 @@ Checks that need more than a metadata read stay within these constraints:
 
 - **CVE-2026-160550 (Conquest DICOM Ladle path traversal):** sends anonymous
   GETs only. It reads the shipped `/app/luiz/index.html` viewer (64 KiB) and
-  requires the exact `Conquest Dicom Sample App` title plus a `Server: Ladle`
-  response. Under that origin it tries the `/app/luiz/*rest` and
-  `/app/ohiftop/third_party/*rest` wildcard routes in order: for each, a
-  random missing static path (8 KiB) must answer the product's own 404
-  document, then the product's non-sensitive `readme.md` (64 KiB) is read
-  from above the web root with the literal dot segments preserved. It reports
-  only HTTP 200 with `Server: Ladle` and at least two shipped readme markers;
-  the fixed 1.5.0h handler answers 403. All requests share one 15-second
-  deadline; no redirect, retry, credential, cookie, request body or state
-  change, and no body content is retained. It never requests `dicom.ini`, a
-  credential, database, token or patient record.
+  requires the exact `Conquest Dicom Sample App` title, the `conquest-demo`
+  marker and a `Server: Ladle` header. Under that origin it requests a random
+  missing sibling under `/app/luiz/` (8 KiB), which must answer the product's
+  own 404 document, then reads the product's non-sensitive `readme.md`
+  (64 KiB) from above the web root through
+  `/app/luiz/../../../../readme.md` with the literal dot segments preserved.
+  It reports only HTTP 200 with `Server: Ladle` and at least two shipped readme
+  markers; the fixed 1.5.0h handler answers 403. All three requests share one
+  15-second deadline; no redirect, retry, credential, cookie, request body or
+  state change, and no body content is retained. It never requests `dicom.ini`,
+  a credential, database, token or patient record.
 - **CVE-2026-160567 (OpenCOOP unauthenticated MCP transport):** sends one
   anonymous `POST /mcp` JSON-RPC `initialize` with `Accept:
   text/event-stream` (64 KiB, one 12-second deadline, no redirect or retry) and
@@ -948,7 +948,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (845 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (846 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1111,7 +1111,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **930 unique CVEs**, including 845 with remote checks and 85
+The table lists **931 unique CVEs**, including 846 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
