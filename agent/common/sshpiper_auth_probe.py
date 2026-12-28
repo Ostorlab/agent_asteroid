@@ -1,0 +1,185 @@
+"""Read-only SSH password-authentication differential for sshpiper (CVE-2026-160651).
+
+sshpiper before 1.6.4 routes a downstream SSH login to an upstream host.  In
+the ``yaml`` and ``kubernetes`` plugins, ``TestPassword()`` returned true
+whenever the ``from`` entry had no ``authorized_keys`` / ``htpasswd`` verifier,
+without distinguishing a legitimate password *passthrough* (no plugin-managed
+upstream credential, so the upstream sshd verifies the client's password) from
+a pipe that authenticates to the upstream with a plugin-managed private key,
+password secret, or ``kubectl exec`` bridge.  In the latter configuration any
+password authenticates the downstream login and the proxy then connects to the
+upstream with the stored credential.
+
+The probe is behavioural and read-only.  It first requires the sshpiper server
+banner (``SSH-2.0-SSHPiper``), then for a bounded list of usernames sends two
+*different* random passwords over two separate SSH connections.  A legitimate
+passthrough forwards each random password to the upstream sshd, which rejects
+both; a fixed 1.6.4 build does not offer password authentication for a
+plugin-managed pipe without a verifier.  Only a server that accepts both random
+passwords is reported: the proxy cannot be forwarding either password, so the
+two successes together demonstrate that it authenticated with a stored
+credential.  No SSH channel is opened, no command is executed, and no session
+data is read after authentication.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import logging
+import secrets
+import socket
+import time
+
+import paramiko
+
+logger = logging.getLogger(__name__)
+
+BANNER_TIMEOUT_SECONDS = 5.0
+DEFAULT_TIMEOUT_SECONDS = 6.0
+DEFAULT_DEADLINE_SECONDS = 45.0
+BANNER_SIZE = 1024
+
+# A catch-all ``from.username: ".*"`` matches any name, so a random service-like
+# name exercises that configuration first.  The remaining names are common
+# bastion accounts; a deployment with a custom specific username is a recorded
+# false negative rather than a reason to probe an unbounded wordlist.
+FIXED_CANDIDATE_USERNAMES = (
+    "root",
+    "admin",
+    "ubuntu",
+    "user",
+    "git",
+    "test",
+    "hello",
+    "alice",
+)
+
+
+@dataclasses.dataclass
+class ProbeResult:
+    """Outcome of the sshpiper password differential against one target."""
+
+    vulnerable: bool
+    username: str | None = None
+    first_accepted: bool = False
+    second_accepted: bool = False
+    detail: str | None = None
+
+
+def read_banner(host: str, port: int, timeout: float = BANNER_TIMEOUT_SECONDS) -> str:
+    """Return the SSH identification string, or an empty string on failure."""
+    try:
+        with socket.create_connection((host, port), timeout=timeout) as sock:
+            sock.settimeout(timeout)
+            return sock.recv(BANNER_SIZE).decode(errors="ignore").strip()
+    except (OSError, TimeoutError) as error:
+        logger.debug("Could not read SSH banner from %s:%s: %s", host, port, error)
+        return ""
+
+
+def is_sshpiper(banner: str) -> bool:
+    """Return True only for the sshpiper SSH server identification string."""
+    return banner.startswith("SSH-2.0-SSHPiper")
+
+
+def _random_password() -> str:
+    return secrets.token_urlsafe(18)
+
+
+def _open_transport(host: str, port: int, timeout: float) -> paramiko.Transport | None:
+    transport: paramiko.Transport | None = None
+    try:
+        transport = paramiko.Transport((host, port))
+        transport.banner_timeout = timeout
+        transport.start_client(timeout=timeout)
+        return transport
+    except (paramiko.SSHException, OSError, EOFError) as error:
+        logger.debug("SSH connection to %s:%s failed: %s", host, port, error)
+        if transport is not None:
+            try:
+                transport.close()
+            except (paramiko.SSHException, OSError, EOFError):
+                pass
+        return None
+
+
+def _auth_once(
+    host: str, port: int, username: str, password: str, timeout: float
+) -> bool | None:
+    """One password attempt on a fresh connection.
+
+    Returns True when the password authenticated, False when the server
+    definitively rejected it, and None when the attempt could not be completed
+    (connection, transport or protocol error), which is inconclusive.
+    """
+    transport = _open_transport(host, port, timeout)
+    if transport is None:
+        return None
+    try:
+        transport.auth_password(username, password)
+        return bool(transport.is_authenticated())
+    except paramiko.AuthenticationException:
+        return False
+    except (paramiko.SSHException, OSError, EOFError) as error:
+        logger.debug(
+            "SSH authentication attempt for %s@%s:%s failed: %s",
+            username,
+            host,
+            port,
+            error,
+        )
+        return None
+    finally:
+        try:
+            transport.close()
+        except (paramiko.SSHException, OSError, EOFError):
+            pass
+
+
+def confirm_password_bypass(
+    host: str,
+    port: int,
+    usernames: tuple[str, ...] | None = None,
+    *,
+    timeout: float = DEFAULT_TIMEOUT_SECONDS,
+    deadline: float = DEFAULT_DEADLINE_SECONDS,
+) -> ProbeResult:
+    """Confirm the sshpiper arbitrary-password bypass with two distinct passwords."""
+    started = time.monotonic()
+    candidates = (
+        ("svc" + secrets.token_hex(4),) + FIXED_CANDIDATE_USERNAMES
+        if usernames is None
+        else usernames
+    )
+    for username in candidates:
+        if time.monotonic() - started >= deadline:
+            logger.debug("sshpiper probe deadline reached before %s", username)
+            break
+        first = _auth_once(host, port, username, _random_password(), timeout)
+        if first is not True:
+            continue
+        if time.monotonic() - started >= deadline:
+            break
+        second = _auth_once(host, port, username, _random_password(), timeout)
+        if second is True:
+            return ProbeResult(
+                vulnerable=True,
+                username=username,
+                first_accepted=True,
+                second_accepted=True,
+                detail=(
+                    f"The sshpiper service accepted two different random passwords "
+                    f"for downstream user '{username}' on two separate SSH "
+                    "connections. Since the proxy cannot be forwarding either "
+                    "password to an upstream server, it authenticated upstream "
+                    "with its stored plugin-managed credential, confirming the "
+                    "pre-1.6.4 YAML/Kubernetes password-test bypass."
+                ),
+            )
+        logger.debug(
+            "First password accepted for %s but the second attempt was %s; "
+            "not reporting.",
+            username,
+            second,
+        )
+    return ProbeResult(vulnerable=False)
