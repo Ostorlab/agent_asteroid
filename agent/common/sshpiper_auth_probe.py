@@ -67,11 +67,27 @@ class ProbeResult:
 
 
 def read_banner(host: str, port: int, timeout: float = BANNER_TIMEOUT_SECONDS) -> str:
-    """Return the SSH identification string, or an empty string on failure."""
+    """Return the SSH identification string, or an empty string on failure.
+
+    TCP is a byte stream: read until the CR/LF terminator, EOF or the banner
+    budget so a banner split across packets is reassembled, not truncated.
+    """
     try:
         with socket.create_connection((host, port), timeout=timeout) as sock:
-            sock.settimeout(timeout)
-            return sock.recv(BANNER_SIZE).decode(errors="ignore").strip()
+            deadline = time.monotonic() + timeout
+            data = b""
+            while len(data) < BANNER_SIZE:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    break
+                sock.settimeout(remaining)
+                chunk = sock.recv(min(BANNER_SIZE - len(data), 1024))
+                if not chunk:
+                    break
+                data += chunk
+                if b"\n" in data:
+                    break
+            return data.decode(errors="ignore").strip()
     except (OSError, TimeoutError) as error:
         logger.debug("Could not read SSH banner from %s:%s: %s", host, port, error)
         return ""
@@ -91,6 +107,7 @@ def _open_transport(host: str, port: int, timeout: float) -> paramiko.Transport 
     try:
         transport = paramiko.Transport((host, port))
         transport.banner_timeout = timeout
+        transport.auth_timeout = timeout
         transport.start_client(timeout=timeout)
         return transport
     except (paramiko.SSHException, OSError, EOFError) as error:
@@ -103,23 +120,31 @@ def _open_transport(host: str, port: int, timeout: float) -> paramiko.Transport 
         return None
 
 
+@dataclasses.dataclass
+class Attempt:
+    """One fresh-connection password attempt.
+
+    ``opened`` distinguishes a host-level connection failure from an
+    authentication-phase error; the probe stops the candidate loop on the
+    former because every remaining username would fail identically.
+    """
+
+    opened: bool
+    accepted: bool | None
+
+
 def _auth_once(
     host: str, port: int, username: str, password: str, timeout: float
-) -> bool | None:
-    """One password attempt on a fresh connection.
-
-    Returns True when the password authenticated, False when the server
-    definitively rejected it, and None when the attempt could not be completed
-    (connection, transport or protocol error), which is inconclusive.
-    """
+) -> Attempt:
+    """One password attempt on a fresh connection."""
     transport = _open_transport(host, port, timeout)
     if transport is None:
-        return None
+        return Attempt(opened=False, accepted=None)
     try:
         transport.auth_password(username, password)
-        return bool(transport.is_authenticated())
+        return Attempt(opened=True, accepted=bool(transport.is_authenticated()))
     except paramiko.AuthenticationException:
-        return False
+        return Attempt(opened=True, accepted=False)
     except (paramiko.SSHException, OSError, EOFError) as error:
         logger.debug(
             "SSH authentication attempt for %s@%s:%s failed: %s",
@@ -128,7 +153,7 @@ def _auth_once(
             port,
             error,
         )
-        return None
+        return Attempt(opened=True, accepted=None)
     finally:
         try:
             transport.close()
@@ -156,12 +181,17 @@ def confirm_password_bypass(
             logger.debug("sshpiper probe deadline reached before %s", username)
             break
         first = _auth_once(host, port, username, _random_password(), timeout)
-        if first is not True:
+        if first.opened is False:
+            logger.debug("SSH transport to %s:%s could not be opened", host, port)
+            break
+        if first.accepted is not True:
             continue
         if time.monotonic() - started >= deadline:
             break
         second = _auth_once(host, port, username, _random_password(), timeout)
-        if second is True:
+        if second.opened is False:
+            break
+        if second.accepted is True:
             return ProbeResult(
                 vulnerable=True,
                 username=username,
@@ -180,6 +210,6 @@ def confirm_password_bypass(
             "First password accepted for %s but the second attempt was %s; "
             "not reporting.",
             username,
-            second,
+            second.accepted,
         )
     return ProbeResult(vulnerable=False)

@@ -1,5 +1,6 @@
 """Unit tests for the CVE-2026-160651 sshpiper password differential."""
 
+import socket
 import typing
 from unittest import mock
 
@@ -8,6 +9,9 @@ import pytest
 
 from agent.common import sshpiper_auth_probe
 
+OPEN_FAIL = "open-fail"
+Outcome = bool | Exception | str
+
 
 class _FakeTransport:
     """A scripted paramiko.Transport that records its lifecycle."""
@@ -15,18 +19,25 @@ class _FakeTransport:
     instances: typing.ClassVar[list["_FakeTransport"]] = []
 
     def __init__(
-        self, address: tuple[str, int], outcomes: list[bool | Exception]
+        self,
+        address: tuple[str, int],
+        outcomes: list[Outcome],
+        fail_open: bool = False,
     ) -> None:
         self.address = address
         self._outcomes = outcomes
+        self._fail_open = fail_open
         self.authenticated = False
         self.closed = False
         self.banner_timeout: float | None = None
+        self.auth_timeout: float | None = None
         self.received: list[tuple[str, str]] = []
         _FakeTransport.instances.append(self)
 
     def start_client(self, timeout: float | None = None) -> None:
         self.banner_timeout = timeout
+        if self._fail_open:
+            raise paramiko.SSHException("transport open failed")
 
     def auth_password(self, username: str, password: str) -> None:
         self.received.append((username, password))
@@ -44,16 +55,44 @@ class _FakeTransport:
         self.closed = True
 
 
+class _FakeSocket:
+    """A scripted socket for read_banner tests."""
+
+    def __init__(self, chunks: list[bytes], error: Exception | None = None) -> None:
+        self._chunks = chunks
+        self._error = error
+
+    def __enter__(self) -> typing.Self:
+        return self
+
+    def __exit__(self, *args: object) -> None:
+        return None
+
+    def settimeout(self, _timeout: float) -> None:
+        return None
+
+    def recv(self, _size: int) -> bytes:
+        if self._error is not None:
+            raise self._error
+        return self._chunks.pop(0) if self._chunks else b""
+
+
 @pytest.fixture(autouse=True)
 def _reset_instances() -> None:
     _FakeTransport.instances = []
 
 
-def _install(monkeypatch: pytest.MonkeyPatch, outcomes: list[bool | Exception]) -> None:
+def _install(monkeypatch: pytest.MonkeyPatch, outcomes: list[Outcome]) -> None:
     queue = list(outcomes)
 
     def factory(address: tuple[str, int]) -> _FakeTransport:
-        return _FakeTransport(address, [queue.pop(0) if queue else False])
+        outcome = queue.pop(0) if queue else False
+        fail_open = outcome == OPEN_FAIL
+        return _FakeTransport(
+            address,
+            [] if fail_open else [outcome],
+            fail_open=fail_open,
+        )
 
     monkeypatch.setattr(paramiko, "Transport", factory)
 
@@ -66,94 +105,164 @@ def testIsSshpiper_requiresPrefixAndProductMarker() -> None:
     assert sshpiper_auth_probe.is_sshpiper("") is False
 
 
-def testProbe_whenTwoDistinctPasswordsSucceed_shouldConfirmAndCloseEveryTransport(
+def testReadBanner_whenBannerSplitAcrossReads_shouldReassembleToNewline(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Two accepted random passwords confirm the bypass; every transport is closed."""
-    _install(monkeypatch, [True, True])
-
-    result = sshpiper_auth_probe.confirm_password_bypass(
-        "vuln.host", 2222, usernames=("hello",)
+    """A banner split across TCP packets is read to its terminator."""
+    monkeypatch.setattr(
+        socket,
+        "create_connection",
+        lambda *_a, **_k: _FakeSocket([b"SSH-2.0-SSH", b"Piper\r\n"]),
     )
+
+    assert sshpiper_auth_probe.read_banner("host", 22) == "SSH-2.0-SSHPiper"
+
+
+def testReadBanner_whenConnectionFails_shouldReturnEmpty(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A connection error is an empty banner, not an exception."""
+
+    def fail(*_a: object, **_k: object) -> _FakeSocket:
+        raise OSError("no route")
+
+    monkeypatch.setattr(socket, "create_connection", fail)
+
+    assert sshpiper_auth_probe.read_banner("host", 22) == ""
+
+
+def testReadBanner_whenReadTimeout_shouldReturnEmpty(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A read timeout is an empty banner, not an exception."""
+    monkeypatch.setattr(
+        socket,
+        "create_connection",
+        lambda *_a, **_k: _FakeSocket([], error=TimeoutError("slow")),
+    )
+
+    assert sshpiper_auth_probe.read_banner("host", 22) == ""
+
+
+def testProbe_whenTwoDistinctPasswordsSucceed_shouldConfirmAndCloseEveryTransport() -> (
+    None
+):
+    """Two accepted passwords confirm the bypass; every transport is closed and bounded."""
+    monkeypatch = pytest.MonkeyPatch()
+    try:
+        _install(monkeypatch, [True, True])
+        result = sshpiper_auth_probe.confirm_password_bypass(
+            "vuln.host", 2222, usernames=("hello",)
+        )
+    finally:
+        monkeypatch.undo()
 
     assert result.vulnerable is True
     assert result.username == "hello"
     assert result.first_accepted and result.second_accepted
     assert len(_FakeTransport.instances) == 2
     assert all(transport.closed for transport in _FakeTransport.instances)
+    assert all(
+        transport.auth_timeout == sshpiper_auth_probe.DEFAULT_TIMEOUT_SECONDS
+        for transport in _FakeTransport.instances
+    )
     first, second = _FakeTransport.instances
     assert first.received[0][1] != second.received[0][1]
 
 
-def testProbe_whenSecondPasswordRejected_shouldNotConfirmAndCloseTransports(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def testProbe_whenSecondPasswordRejected_shouldNotConfirmAndCloseTransports() -> None:
     """A single accepted password is inconclusive; the transport is closed."""
-    _install(monkeypatch, [True, False])
-
-    result = sshpiper_auth_probe.confirm_password_bypass(
-        "vuln.host", 2222, usernames=("hello",)
-    )
+    monkeypatch = pytest.MonkeyPatch()
+    try:
+        _install(monkeypatch, [True, False])
+        result = sshpiper_auth_probe.confirm_password_bypass(
+            "vuln.host", 2222, usernames=("hello",)
+        )
+    finally:
+        monkeypatch.undo()
 
     assert result.vulnerable is False
     assert len(_FakeTransport.instances) == 2
     assert all(transport.closed for transport in _FakeTransport.instances)
 
 
-def testProbe_whenPasswordRejected_shouldNotConfirmAndCloseTransport(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def testProbe_whenPasswordRejected_shouldNotConfirmAndCloseTransport() -> None:
     """A definitive rejection is not a finding and the connection is closed."""
-    _install(monkeypatch, [False])
-
-    result = sshpiper_auth_probe.confirm_password_bypass(
-        "vuln.host", 2222, usernames=("hello",)
-    )
-
-    assert result.vulnerable is False
-    assert len(_FakeTransport.instances) == 1
-    assert _FakeTransport.instances[0].closed is True
-
-
-def testProbe_whenStartClientRaises_shouldBeInconclusiveAndCloseTransport(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """A transport failure exercises the close-on-failure path and is not a finding."""
-    _install(monkeypatch, [paramiko.SSHException("connection failed")])
-
-    result = sshpiper_auth_probe.confirm_password_bypass(
-        "vuln.host", 2222, usernames=("hello",)
-    )
+    monkeypatch = pytest.MonkeyPatch()
+    try:
+        _install(monkeypatch, [False])
+        result = sshpiper_auth_probe.confirm_password_bypass(
+            "vuln.host", 2222, usernames=("hello",)
+        )
+    finally:
+        monkeypatch.undo()
 
     assert result.vulnerable is False
     assert len(_FakeTransport.instances) == 1
     assert _FakeTransport.instances[0].closed is True
 
 
-def testProbe_stopsAtDeadlineBeforeOpeningAConnection(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """The shared deadline stops the probe before a further connection."""
-    _install(monkeypatch, [])
+def testProbe_whenTransportOpenFails_shouldStopAndCloseTheHalfOpenTransport() -> None:
+    """An open failure is host-level: the probe stops after one closed transport."""
+    monkeypatch = pytest.MonkeyPatch()
+    try:
+        _install(monkeypatch, [OPEN_FAIL])
+        result = sshpiper_auth_probe.confirm_password_bypass(
+            "vuln.host", 2222, usernames=("one", "two", "three")
+        )
+    finally:
+        monkeypatch.undo()
 
-    with mock.patch(
-        "agent.common.sshpiper_auth_probe.time.monotonic", side_effect=[0.0, 999.0]
-    ):
+    assert result.vulnerable is False
+    assert len(_FakeTransport.instances) == 1
+    assert _FakeTransport.instances[0].closed is True
+
+
+def testProbe_whenAuthPhaseRaises_shouldBeInconclusiveAndCloseTransport() -> None:
+    """A transport/auth error after open is inconclusive and does not stop the loop."""
+    monkeypatch = pytest.MonkeyPatch()
+    try:
+        _install(monkeypatch, [paramiko.SSHException("auth phase failed"), False])
         result = sshpiper_auth_probe.confirm_password_bypass(
             "vuln.host", 2222, usernames=("one", "two")
         )
+    finally:
+        monkeypatch.undo()
+
+    assert result.vulnerable is False
+    assert len(_FakeTransport.instances) == 2
+    assert all(transport.closed for transport in _FakeTransport.instances)
+
+
+def testProbe_stopsAtDeadlineBeforeOpeningAConnection() -> None:
+    """The shared deadline stops the probe before a further connection."""
+    monkeypatch = pytest.MonkeyPatch()
+    try:
+        _install(monkeypatch, [])
+        with mock.patch(
+            "agent.common.sshpiper_auth_probe.time.monotonic",
+            side_effect=[0.0, 999.0],
+        ):
+            result = sshpiper_auth_probe.confirm_password_bypass(
+                "vuln.host", 2222, usernames=("one", "two")
+            )
+    finally:
+        monkeypatch.undo()
 
     assert result.vulnerable is False
     assert _FakeTransport.instances == []
 
 
-def testProbe_usesOnlyTheGivenUsernames(monkeypatch: pytest.MonkeyPatch) -> None:
+def testProbe_usesOnlyTheGivenUsernames() -> None:
     """The probe attempts exactly the bounded usernames it was given."""
-    _install(monkeypatch, [False, False])
-
-    result = sshpiper_auth_probe.confirm_password_bypass(
-        "vuln.host", 2222, usernames=("alpha", "beta")
-    )
+    monkeypatch = pytest.MonkeyPatch()
+    try:
+        _install(monkeypatch, [False, False])
+        result = sshpiper_auth_probe.confirm_password_bypass(
+            "vuln.host", 2222, usernames=("alpha", "beta")
+        )
+    finally:
+        monkeypatch.undo()
 
     assert result.vulnerable is False
     assert [t.received[0][0] for t in _FakeTransport.instances] == ["alpha", "beta"]
