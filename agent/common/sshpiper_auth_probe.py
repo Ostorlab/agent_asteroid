@@ -189,6 +189,7 @@ def confirm_password_bypass(
 ) -> ProbeResult:
     """Confirm the sshpiper arbitrary-password bypass with two distinct passwords."""
     started = time.monotonic()
+    overall_deadline = started + deadline
     candidates = (
         ("svc" + secrets.token_hex(4),) + FIXED_CANDIDATE_USERNAMES
         if usernames is None
@@ -196,8 +197,12 @@ def confirm_password_bypass(
     )
     for index, username in enumerate(candidates):
         if index > 0:
-            time.sleep(INTER_USER_DELAY_SECONDS)
-        overall_deadline = started + deadline
+            time.sleep(
+                min(
+                    INTER_USER_DELAY_SECONDS,
+                    max(0.0, overall_deadline - time.monotonic()),
+                )
+            )
         remaining = overall_deadline - time.monotonic()
         if remaining <= 0:
             logger.debug("sshpiper probe deadline reached before %s", username)
