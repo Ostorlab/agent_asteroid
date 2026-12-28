@@ -905,14 +905,14 @@ Checks that need more than a metadata read stay within these constraints:
   contacted.
 
 - **CVE-2026-160651 (sshpiper plugin password bypass):** requires the
-  `SSH-2.0-SSHPiper` server banner (read in `accept` and again in `check`),
+  `SSH-2.0-SSHPiper` server banner (one cached read shared by `accept` and `check`),
   then sends two different random 24-character passwords over separate
   SSH connections for a bounded set of nine usernames (one random `svc<hex>` plus
   eight common names), at most two connections per username (18 authentication
   connections); reports only when both authenticate. One shared 45-second
   deadline that also clamps each attempt (6-second per-connection timeout
   when budget remains) and one-second pacing between usernames; worst case
-  about 45 seconds plus the two banner reads. No credential, password
+  about 45 seconds plus one cached 5-second banner read (about 50 seconds). No credential, password
   retention, SSH channel or application state change; on a passthrough pipe
   each rejected password is forwarded upstream and can increment failed-login
   counters.
