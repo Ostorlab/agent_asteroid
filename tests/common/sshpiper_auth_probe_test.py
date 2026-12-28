@@ -31,11 +31,12 @@ class _FakeTransport:
         self.closed = False
         self.banner_timeout: float | None = None
         self.auth_timeout: float | None = None
+        self.start_client_timeout: float | None = None
         self.received: list[tuple[str, str]] = []
         _FakeTransport.instances.append(self)
 
     def start_client(self, timeout: float | None = None) -> None:
-        self.banner_timeout = timeout
+        self.start_client_timeout = timeout
         if self._fail_open:
             raise paramiko.SSHException("transport open failed")
 
@@ -164,6 +165,9 @@ def testProbe_whenTwoDistinctPasswordsSucceed_shouldConfirmAndCloseEveryTranspor
     assert all(transport.closed for transport in _FakeTransport.instances)
     assert all(
         transport.auth_timeout == sshpiper_auth_probe.DEFAULT_TIMEOUT_SECONDS
+        and transport.banner_timeout == sshpiper_auth_probe.DEFAULT_TIMEOUT_SECONDS
+        and transport.start_client_timeout
+        == sshpiper_auth_probe.DEFAULT_TIMEOUT_SECONDS
         for transport in _FakeTransport.instances
     )
     first, second = _FakeTransport.instances
