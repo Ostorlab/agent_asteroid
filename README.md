@@ -905,6 +905,7 @@ Checks that need more than a metadata read stay within these constraints:
   credential, configuration value, internal service or third-party host is
   contacted.
 
+- **CVE-2026-160819 (XWiki Platform CreateWiki reflected HTML injection):** sends anonymous GETs only, up to three metadata/discovery reads and two `CreateWiki` reads per candidate context across at most three contexts, with 2 MiB page and 512 KiB metadata caps. It attributes XWiki Platform from `GET <base>/rest` (HTTP 200 JSON with a bounded version and a `/rest/wikis` link) or the product HTML markers on `Main/WebHome`, then requests `GET <base>/bin/view/WikiManager/CreateWiki?step=cleanUp&wikiId=<value>` with an inert control value and with a non-executing `data-ostorlab-canary` span payload. It requires HTTP 200, the shipped `You are about to delete wiki` sentence, the CreateWiki POST form and the control value in the control page, and the literal canary tag in the probe page; the fixed build escapes the value. All requests share one 20-second deadline; no redirects, no CSRF token, no POST, no delete, no wiki creation, no script execution, no state written, and no body content is retained.
 - **CVE-2026-160651 (sshpiper plugin password bypass):** requires the
   `SSH-2.0-SSHPiper` server banner (one cached read shared by `accept` and
   `check`), then sends two different random 24-character passwords over separate
@@ -960,15 +961,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 850 |
+| CVEs checked automatically during an `oxo` scan | 851 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **935** |
+| **Unique CVEs covered** | **936** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 28 December 2026._
 
-The yearly lists below contain 935 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 936 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -979,7 +980,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (850 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (851 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
