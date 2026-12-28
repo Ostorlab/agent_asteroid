@@ -938,6 +938,7 @@ Checks that need more than a metadata read stay within these constraints:
   stateless initialize branch issues no `Mcp-Session-Id`, so it allocates no
   server-side session, and it changes no other state. Loopback targets are
   skipped because the fixed server trusts loopback.
+- **CVE-2026-160697 (LeedRSS Leed unauthenticated plugin installation):** sends anonymous GETs only, at most two per candidate base across at most three bases (the scanned mount, its parent, and the origin root), at most six GETs in total. It reads the shipped landing (64 KiB) and requires the exact `Agrégateur de flux RSS Leed` description metadata together with the `L<i>eed</i>` logo block, then requests `action.php?action=installPlugin` (8 KiB) with `X-Requested-With: XMLHttpRequest` and no `zip`/`name` value. The vulnerable handler answers with its `Pas d'url renseignée.` log; 1.16.1+ answers `YOU_MUST_BE_CONNECTED_ACTION`. All requests share one 15-second deadline; no redirect, retry, credential, cookie, request body, archive download, plugin installation or code execution, and no body content is retained.
 
 | Coverage | Count |
 | --- | ---: |
@@ -1152,6 +1153,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-160697](agent/exploits/cve_2026_160697.py) | [LeedRSS Leed unauthenticated plugin installation](docs/cve-2026-160697.md) | Remote |
 | [CVE-2026-160567](agent/exploits/cve_2026_160567.py) | [OpenCOOP unauthenticated MCP transport](docs/cve-2026-160567.md) | Remote |
 | [CVE-2026-160651](agent/exploits/cve_2026_160651.py) | [sshpiper plugin-managed credential password authentication bypass](docs/cve-2026-160651.md) | Remote |
 | [CVE-2026-160550](agent/exploits/cve_2026_160550.py) | [Conquest DICOM Ladle unauthenticated path traversal](docs/cve-2026-160550.md) | Remote |
