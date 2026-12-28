@@ -938,7 +938,20 @@ Checks that need more than a metadata read stay within these constraints:
   stateless initialize branch issues no `Mcp-Session-Id`, so it allocates no
   server-side session, and it changes no other state. Loopback targets are
   skipped because the fixed server trusts loopback.
-- **CVE-2026-160559 (OSHMI tagfind.php SQL injection):** sends anonymous GETs only. It reads the shipped OSHMI landing (64 KiB, exact `OSHMI` title and `OSHMI - Open Substation HMI` description), then sends two tab-separated tagfind searches (the true `1=1` and false `1=2` predicates) and a random no-match control, at most six tagfind GETs across the two candidate paths and two candidate bases. It reports only when the true predicate returns an autocomplete `<select>` with at least two options and the false predicate and control return the empty page. All requests share one 20-second deadline with 64 KiB caps; no redirect, retry, credential, cookie, request body or state change, and no table row or database value is read or retained.
+- **CVE-2026-160559 (OSHMI tagfind.php SQL injection):** sends anonymous GETs
+  only. Attribution reads `GET <base>/` for up to two bases (the scanned
+  directory or single-segment path, then the origin root; 64 KiB) and accepts
+  only a 200 page carrying both `<title>OSHMI</title>` and the
+  `OSHMI - Open Substation HMI` description. Under the attributed base it tries
+  `htdocs/tagfind.php`, then `tagfind.php`, sending at most three GETs per
+  candidate: the tab-separated true (`1=1`) predicate, the tab-separated false
+  (`1=2`) predicate and a random no-match control (six tagfind GETs total). It
+  reports only when the true predicate returns an autocomplete `<select>` with
+  at least two tag `<option value=...>` entries and the false predicate and
+  control return the empty page (HTTP 200 without a select/option). All
+  requests share one 20-second deadline with 64 KiB caps; no redirect, retry,
+  credential, cookie, request body or state change, and no database value is
+  parsed or retained.
 - **CVE-2026-160697 (LeedRSS Leed unauthenticated plugin installation):** sends anonymous GETs only, at most two per candidate base across at most three bases (the scanned mount, its parent, and the origin root), at most six GETs in total. It reads the shipped landing (64 KiB) and requires the exact `Agrégateur de flux RSS Leed` description metadata together with the `L<i>eed</i>` logo block, then requests `action.php?action=installPlugin` (8 KiB) with `X-Requested-With: XMLHttpRequest` and `Accept: application/json`, and no `zip`/`name` value. The vulnerable handler answers with its `Pas d'url renseignée.` log; 1.16.1+ answers `YOU_MUST_BE_CONNECTED_ACTION`. All requests share one 15-second deadline; no redirect, retry, credential, cookie, request body, archive download, plugin installation or code execution, and no body content is retained.
 
 | Coverage | Count |
@@ -951,7 +964,7 @@ Checks that need more than a metadata read stay within these constraints:
 
 _Coverage snapshot: 28 December 2026._
 
-The yearly lists below contain 932 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 933 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -962,7 +975,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (847 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (848 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1125,7 +1138,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **932 unique CVEs**, including 847 with remote checks and 85
+The table lists **933 unique CVEs**, including 848 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
