@@ -904,6 +904,18 @@ Checks that need more than a metadata read stay within these constraints:
   credential, configuration value, internal service or third-party host is
   contacted.
 
+- **CVE-2026-160651 (sshpiper plugin password bypass):** requires the
+  `SSH-2.0-SSHPiper` server banner (one cached read shared by `accept` and
+  `check`), then sends two different random 24-character passwords over separate
+  SSH connections for a bounded set of nine usernames (one random `svc<hex>`
+  plus eight common names), at most two connections per username (18
+  authentication connections); reports only when both authenticate. One shared
+  45-second deadline that also clamps each attempt (6-second per-connection
+  timeout when budget remains) and one-second pacing between usernames; worst
+  case about 45 seconds plus one cached 5-second banner read (about 50 seconds).
+  No credential, password retention, SSH channel or application state change;
+  on a passthrough pipe each rejected password is forwarded upstream and can
+  increment failed-login counters.
 - **CVE-2026-160550 (Conquest DICOM Ladle path traversal):** sends anonymous
   GETs only. It reads the shipped `/app/luiz/index.html` viewer (64 KiB) and
   requires the exact `Conquest Dicom Sample App` title, the `conquest-demo`
@@ -1143,6 +1155,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | --- | --- | --- |
 | [CVE-2026-160697](agent/exploits/cve_2026_160697.py) | [LeedRSS Leed unauthenticated plugin installation](docs/cve-2026-160697.md) | Remote |
 | [CVE-2026-160567](agent/exploits/cve_2026_160567.py) | [OpenCOOP unauthenticated MCP transport](docs/cve-2026-160567.md) | Remote |
+| [CVE-2026-160651](agent/exploits/cve_2026_160651.py) | [sshpiper plugin-managed credential password authentication bypass](docs/cve-2026-160651.md) | Remote |
 | [CVE-2026-160550](agent/exploits/cve_2026_160550.py) | [Conquest DICOM Ladle unauthenticated path traversal](docs/cve-2026-160550.md) | Remote |
 | [CVE-2026-160558](agent/exploits/cve_2026_160558.py) | [OSHMI proxy.php unauthenticated local file read](docs/cve-2026-160558.md) | Remote |
 | [CVE-2026-139968](agent/exploits/cve_2026_139968.py) | [Movable Type Listing Framework/Data API release exposure (CVE-2026-139968, -154040, -150519)](docs/cve-2026-139968.md) | Remote |
