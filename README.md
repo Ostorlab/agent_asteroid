@@ -890,10 +890,11 @@ Checks that need more than a metadata read stay within these constraints:
   body, follows no redirect and changes no state.
 
 - **CVE-2026-160558 (OSHMI proxy.php local file read):** sends anonymous GETs
-  only. Attribution reads `GET <base>/` for up to two bases (the scanned path's
-  directory or single-segment path, then the origin root; 64 KiB) and accepts
-  only a 200 page carrying both `<title>OSHMI</title>` and the `OSHMI - Open
-  Substation HMI` description. Under the attributed base it tries
+  only. Attribution reads `GET <base>/` for up to two bases: the scanned URL's
+  single path segment when it has one (for example
+  `http://10.20.30.40/oshmi/`), then the origin root (`http://10.20.30.40/`);
+  each response is capped at 64 KiB. It accepts only a 200 page carrying both
+  `<title>OSHMI</title>` and the `OSHMI - Open Substation HMI` description. Under the attributed base it tries
   `htdocs/proxy.php`, then `proxy.php`, sending at most three GETs per
   candidate: the triple-percent-encoded `file:///etc/os-release` read (8 KiB),
   the single-encoded deny-branch control and a random missing-file control,
