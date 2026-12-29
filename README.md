@@ -969,15 +969,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 857 |
+| CVEs checked automatically during an `oxo` scan | 858 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **942** |
+| **Unique CVEs covered** | **943** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 29 December 2026._
 
-The yearly lists below contain 942 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 943 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -988,7 +988,8 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (857 CVEs).** Version, banner, metadata and behaviour checks
+- **CVE-2020-15175 (GLPI pluginimage.send.php path traversal):** sends anonymous `GET` requests only. For each candidate base (at most three: the scanned path or its directory, its immediate parent and the origin root) it reads `<base>/status.php` with `Accept: application/json` and requires the GLPI status document (`glpi.status` plus a `db` object), or falls back to the `Authentication - GLPI` landing title with the `glpi:csrf_token` meta. Under the attributed base it sends one `GET <base>/front/pluginimage.send.php?plugin=..&name=.htaccess` and reports only when the 200 body carries the access-control rules shipped in GLPI's `files/.htaccess`. The `..` value is its own basename, so the pre-9.5.2 script reads one directory above `files/_plugins`; the same path with `clean` is passed to `unlink()`. The check never sends `clean`, a credential or cookie, follows no redirect, retains no body and changes no state; it confirms the traversal that enables the deletion, not that the deployment was exploited. At most seven requests under one 20-second deadline with a 32 KiB body cap.
+- **Remote checks (858 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -2127,7 +2128,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 </details>
 
-<details><summary><b>2020 — 5 CVEs</b></summary>
+<details><summary><b>2020 — 6 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -2136,6 +2137,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2020-2555](agent/exploits/cve_2020_2555.py) | Oracle WebLogic Server - T3 Deserialization Remote Code Execution (CVE-2020-2555) | Remote |
 | [CVE-2020-14644](agent/exploits/cve_2020_14644.py) | WebLogic Remote Command Execution Vulnerability | Remote |
 | [CVE-2020-15415](agent/exploits/cve_2020_15415.py) | Remote Command Execution in DrayTek Vigor Routers | Remote |
+| [CVE-2020-15175](agent/exploits/cve_2020_15175.py) | [GLPI unauthenticated path traversal in pluginimage.send.php](docs/cve-2020-15175.md) | Remote |
 
 </details>
 
