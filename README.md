@@ -966,18 +966,19 @@ Checks that need more than a metadata read stay within these constraints:
 - **CVE-2026-161211 (Nu Html Checker request-supplied Schematron):** sends anonymous `GET` requests only: one landing read per candidate base (at most three bases: the scanned path, its immediate parent directory and the origin root), requiring HTTP 200 with a `<title>` containing `Nu Html Checker` and an element carrying `id="title"`; then, under the attributed base, one inert and one probing `GET <base>/?out=json&doc=<doc-data-uri>&schema=<schema-data-uri>&laxtype=yes&parser=xml`, where `doc` is a `data:` URI holding the tiny XML document the rule context matches (such as `<root><a>1</a></root>`) and `schema` is a `data:` URI holding the ASCC Schematron schema — at most five requests under one 20-second deadline with 64 KiB response caps, no redirects, retries, credentials, cookies, request bodies or state changes. Both `schema` values wrap the condition in `if (unparsed-text-available('file:///etc/passwd')) then ... else false()`, with a marker absent from `/etc/passwd` as the control and `root:` as the probe. It reports only when neither request carries a non-document schema error, the control produces no report, and the probe produces its random report canary; a fixed 26.12.22 checker answers `Only built-in schemas are supported.` and a reflecting/catch-all control is rejected. The probe makes the checker's schema engine evaluate `/etc/passwd` and the response carries only a random canary — no file content is transferred; it confirms local file read, not command execution.
 - **CVE-2026-161356 (DRYTRIX TimeTracker SAML empty-password administrator login):** sends at most six anonymous requests under one 20-second budget (up to three `GET <base>/api/v1/info` probes, one `GET <base>/login`, two form POSTs; the connect phase is capped at 5 s, so the worst case is about 25 s). It reads `GET <base>/api/v1/info` (512 KiB) and `GET <base>/login` (1 MiB), caps each form POST response at 32 KiB, and requires TimeTracker's API document (`api_version` `v1`, `documentation_url` `/api/docs`, and either at least three of `time_entry_approvals`, `saved_filters`, `time_entry_templates`, `budget_alerts`, `per_diems` under `endpoints` or at least two of `time_approvals`, `project_templates`, `saved_filters`, `weekly_goals`, `time_entry_templates` under `enabled_modules`); a display-safe `app_version` is recorded but its value is never a gate. A 200 login page with the `timetracker-logo-*` asset, the `Sign in with SSO (SAML)` link and no `name="password"` field is the SAML-only page; a 301/302/303/307/308 redirect to `<base>/auth/saml/login` is the fixed redirect. On the SAML-only page it extracts the CSRF token and session cookie and sends a random-username control POST first and the default `admin` empty-password POST second. It reports only when `admin` answers a redirect whose path is outside `/login/` and does not end in `/login`, `/auth/saml/login` or `/setup` with a non-empty `remember_token` session cookie and the control does not, which rejects catch-all logins, local-password deployments, the fixed redirect, a `/setup` bootstrap redirect and a login response that only clears `remember_token` (`Set-Cookie: remember_token=`). It changes no data beyond the session that proves the bypass, leaves that administrator session open on the target until TimeTracker expires it, and reads no application data; a 2FA-protected admin redirects to `/login/2fa`, which the check rejects whatever cookie it sets.
 - **CVE-2026-161347 (Unmark user_token SQL injection):** sends anonymous `GET` requests only: one landing read per candidate base (at most three bases: the scanned path, or its directory when the path names a document, then its immediate parent directory, then the origin root) that requires HTTP 200 with `<title>Unmark - The to do app for bookmarks.</title>`; then, under the attributed base, one `GET <base>/marks?user_token=%27%20OR%20%271%27%3D%271` (the quote-balanced `' OR '1'='1` payload) and one `GET <base>/marks?user_token=ostorlab-unmark-<nonce>` control — at most five requests under one 20-second deadline with 32 KiB caps and no redirects. It requires the payload to answer 200 with Unmark's authenticated marks JSON (`"marks"` and `"lookup_type"`) and the random control to be rejected with the product's `/json/auth/error` redirect (or 401/403). Only the response shape is examined; no bookmark content, credential, cookie or request body is sent or retained, and no state changes. It confirms the unauthenticated SQL injection and anonymous data read, not account takeover through a reset token. The landing's `/assets/css/unmark.css?v=` asset query records the advertised release when present, but the verdict is behavioural, so a fixed 2026.2 build is a clean negative.
+- **CVE-2020-15175 (GLPI pluginimage.send.php path traversal):** sends anonymous `GET` requests only. For each candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root; a document suffix is dropped to its directory, and a path with more than two segments and no document suffix or trailing slash drops its last segment) it reads `<base>/status.php` with `Accept: application/json` and requires the GLPI status document (`glpi.status` plus a `db` object), or reads `GET <base>/front/login.php` and requires the `Authentication - GLPI` landing title with the `glpi:csrf_token` meta. Under the attributed base it sends one `GET <base>/front/pluginimage.send.php?plugin=..&name=.htaccess` and reports only when the 200 body carries the access-control rules shipped in GLPI's `files/.htaccess`. The `..` value is its own basename, so the pre-9.5.2 script reads one directory above `files/_plugins`; the same path with `clean` is passed to `unlink()`. The check never sends `clean`, a credential or cookie, follows no redirect, retains no body and changes no state; it confirms the traversal that enables the deletion, not that the deployment was exploited. At most nine requests under one 20-second deadline with a 32 KiB body cap.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 857 |
+| CVEs checked automatically during an `oxo` scan | 858 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **942** |
+| **Unique CVEs covered** | **943** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 29 December 2026._
 
-The yearly lists below contain 942 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 943 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -988,7 +989,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (857 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (858 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1151,7 +1152,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **942 unique CVEs**, including 857 with remote checks and 85
+The table lists **943 unique CVEs**, including 858 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1165,7 +1166,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2023 | 32 | 2 | 34 |
 | 2022 | 12 | 2 | 14 |
 | 2021 | 13 | 1 | 14 |
-| 2020 | 4 | 1 | 5 |
+| 2020 | 5 | 1 | 6 |
 | 2019 | 9 | 1 | 10 |
 | 2018 | 11 | 0 | 11 |
 | 2017 | 6 | 0 | 6 |
@@ -1174,7 +1175,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **857** | **85** | **942** |
+| **Total** | **858** | **85** | **943** |
 
 <details><summary><b>2026 — 622 CVEs</b></summary>
 
@@ -2127,7 +2128,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 </details>
 
-<details><summary><b>2020 — 5 CVEs</b></summary>
+<details><summary><b>2020 — 6 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -2136,6 +2137,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2020-2555](agent/exploits/cve_2020_2555.py) | Oracle WebLogic Server - T3 Deserialization Remote Code Execution (CVE-2020-2555) | Remote |
 | [CVE-2020-14644](agent/exploits/cve_2020_14644.py) | WebLogic Remote Command Execution Vulnerability | Remote |
 | [CVE-2020-15415](agent/exploits/cve_2020_15415.py) | Remote Command Execution in DrayTek Vigor Routers | Remote |
+| [CVE-2020-15175](agent/exploits/cve_2020_15175.py) | [GLPI unauthenticated path traversal in pluginimage.send.php](docs/cve-2020-15175.md) | Remote |
 
 </details>
 
