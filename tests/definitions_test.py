@@ -15,7 +15,10 @@ from unittest import mock
 import pytest
 import requests
 from cryptography import x509
-from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives import (
+    hashes,
+    serialization,
+)
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 from ostorlab.agent.mixins import agent_report_vulnerability_mixin

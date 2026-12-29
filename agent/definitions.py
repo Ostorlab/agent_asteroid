@@ -4,7 +4,12 @@ import abc
 import collections.abc
 import dataclasses
 import ssl
-from typing import Any, Protocol, cast, override
+from typing import (
+    Any,
+    Protocol,
+    cast,
+    override,
+)
 
 import cloudscraper
 import requests
@@ -167,6 +172,7 @@ class _CloseConnectionAdapter(requests.adapters.HTTPAdapter):
         request.headers["Connection"] = "close"
         super().add_headers(request, **kwargs)
 
+    @override
     def init_poolmanager(
         self, connections: int, maxsize: int, block: bool = False, **pool_kwargs: Any
     ) -> None:
@@ -176,6 +182,7 @@ class _CloseConnectionAdapter(requests.adapters.HTTPAdapter):
             "https": _CloseSSLConnectionPool,
         }
 
+    @override
     def proxy_manager_for(self, proxy: str, **proxy_kwargs: Any) -> Any:
         manager = super().proxy_manager_for(proxy, **proxy_kwargs)
         if proxy.lower().startswith("socks"):
