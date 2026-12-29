@@ -22,7 +22,9 @@ vulnerable dcm4che SCP's storage directory without deleting it
 (CVE-2026-156125); leaving the forged `sid` session that a confirmed Webmin PAM
 login creates open on the server until Webmin's session timeout, while both
 failed login attempts count toward Webmin's `blockhost_failures` counter
-(CVE-2026-156569); leaving any server-side MCP session that a stateful
+(CVE-2026-156569); leaving the administrator session that a confirmed
+empty-password TimeTracker SAML login creates open on the server until
+TimeTracker expires it (CVE-2026-161356); leaving any server-side MCP session that a stateful
 `initialize` response allocates until the server expires it (CVE-2026-155815);
 leaving the anonymous PHP session that each Adminer login-page read allocates
 until PHP's session garbage collection expires it (GHSA-ppcf-545x-q33p); or
@@ -962,18 +964,19 @@ Checks that need more than a metadata read stay within these constraints:
 - **CVE-2026-160959 (TranslateBooksWithLLMs unauthenticated model-probe SSRF with response reflection):** sends anonymous `GET` reads for attribution — one `GET <base>/api/health` per candidate base (at most three bases: the scanned mount and its ancestors, ending at the origin root), then the public landing `GET <base>/` for the first base whose health attributes the product — then one `POST <base>/api/models` per self-endpoint (at most three: `http://127.0.0.1:<scanned-port>`, `http://localhost:<scanned-port>` and `http://127.0.0.1:5000`) carrying the same-origin `window.__API_TOKEN__` read from the landing and a synthetic API key. It stops at the first base whose health attributes the product, so the ceiling is at most seven requests. It requires HTTP 200 with the product's exact health document (`status` `ok`, `message` `Translation API is running`, `translate_module` `loaded`, `txt`/`epub`/`srt` formats) and a release below 1.8.3, then HTTP 200 on `GET <base>/` with the exact `Translate Books with LLMs` title and the `TBL-Logo-alpha.png` asset, and an `openai_error` whose `error` starts with `HTTP 401 from <inner-url>` and carries the product's own inner `missing_or_invalid_token`/`Unauthorized` body. The inner request is the target's own loopback `/api/` route; the reflected body is its own auth-gate document, so no third-party service, file, stored credential or record is read and no state changes. It confirms the SSRF and response reflection in the body-echo branch present through 1.8.1; the 1.8.2 residual relay paths are a recorded gap. All requests share one 20-second deadline with 8-64 KiB caps and no redirects or retries.
 - **CVE-2026-160790 (MikoPBX unauthenticated CDR playback path traversal):** sends anonymous `GET` requests only: one `GET <base>/pbxcore/api/system/ping` per candidate base (at most three bases: the scanned path, its immediate parent directory, then the origin root), one crafted `GET <base>/pbxcore/api/cdr/v2/playback?view=...` that resolves to `/etc/os-release` after the shipped `string.gsub` removes the document root, and one random non-existent traversal-target control `GET` — at most five requests under one 20-second deadline with 2 KiB ping and 8 KiB playback caps and no redirects or retries. It requires the exact `PONG` health document and at least two line-anchored OS release markers (`PRETTY_NAME=`, `ID=`, `VERSION_ID=`), while the random control does not return them. A control that redirects, times out or fails transport is inconclusive and emits nothing; a connection close on the crafted view against the fixed release (nginx `444`) or a 4xx refusal such as `403` is a clean negative. Every other timeout, reset, redirect or truncated body on the crafted view is inconclusive. It never requests `mikopbx.db`, `/etc/passwd`, a credential or a recording, does not retain the file body, and changes no state; it confirms the unauthenticated file read, not disclosure of any specific secret.
 - **CVE-2026-161211 (Nu Html Checker request-supplied Schematron):** sends anonymous `GET` requests only: one landing read per candidate base (at most three bases: the scanned path, its immediate parent directory and the origin root), requiring HTTP 200 with a `<title>` containing `Nu Html Checker` and an element carrying `id="title"`; then, under the attributed base, one inert and one probing `GET <base>/?out=json&doc=<doc-data-uri>&schema=<schema-data-uri>&laxtype=yes&parser=xml`, where `doc` is a `data:` URI holding the tiny XML document the rule context matches (such as `<root><a>1</a></root>`) and `schema` is a `data:` URI holding the ASCC Schematron schema — at most five requests under one 20-second deadline with 64 KiB response caps, no redirects, retries, credentials, cookies, request bodies or state changes. Both `schema` values wrap the condition in `if (unparsed-text-available('file:///etc/passwd')) then ... else false()`, with a marker absent from `/etc/passwd` as the control and `root:` as the probe. It reports only when neither request carries a non-document schema error, the control produces no report, and the probe produces its random report canary; a fixed 26.12.22 checker answers `Only built-in schemas are supported.` and a reflecting/catch-all control is rejected. The probe makes the checker's schema engine evaluate `/etc/passwd` and the response carries only a random canary — no file content is transferred; it confirms local file read, not command execution.
+- **CVE-2026-161356 (DRYTRIX TimeTracker SAML empty-password administrator login):** sends at most six anonymous requests under one 20-second budget (up to three `GET <base>/api/v1/info` probes, one `GET <base>/login`, two form POSTs; the connect phase is capped at 5 s, so the worst case is about 25 s). It reads `GET <base>/api/v1/info` (512 KiB) and `GET <base>/login` (1 MiB), caps each form POST response at 32 KiB, and requires TimeTracker's API document (`api_version` `v1`, `documentation_url` `/api/docs`, and either at least three of `time_entry_approvals`, `saved_filters`, `time_entry_templates`, `budget_alerts`, `per_diems` under `endpoints` or at least two of `time_approvals`, `project_templates`, `saved_filters`, `weekly_goals`, `time_entry_templates` under `enabled_modules`); a display-safe `app_version` is recorded but its value is never a gate. A 200 login page with the `timetracker-logo-*` asset, the `Sign in with SSO (SAML)` link and no `name="password"` field is the SAML-only page; a 301/302/303/307/308 redirect to `<base>/auth/saml/login` is the fixed redirect. On the SAML-only page it extracts the CSRF token and session cookie and sends a random-username control POST first and the default `admin` empty-password POST second. It reports only when `admin` answers a redirect whose path is outside `/login/` and does not end in `/login`, `/auth/saml/login` or `/setup` with a non-empty `remember_token` session cookie and the control does not, which rejects catch-all logins, local-password deployments, the fixed redirect, a `/setup` bootstrap redirect and a login response that only clears `remember_token` (`Set-Cookie: remember_token=`). It changes no data beyond the session that proves the bypass, leaves that administrator session open on the target until TimeTracker expires it, and reads no application data; a 2FA-protected admin redirects to `/login/2fa`, which the check rejects whatever cookie it sets.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 855 |
+| CVEs checked automatically during an `oxo` scan | 856 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **940** |
+| **Unique CVEs covered** | **941** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 29 December 2026._
 
-The yearly lists below contain 940 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 941 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -984,7 +987,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (855 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (856 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1147,7 +1150,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **940 unique CVEs**, including 855 with remote checks and 85
+The table lists **941 unique CVEs**, including 856 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1155,7 +1158,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 557 | 63 | 620 |
+| 2026 | 558 | 63 | 621 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1170,13 +1173,14 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **855** | **85** | **940** |
+| **Total** | **856** | **85** | **941** |
 
-<details><summary><b>2026 — 620 CVEs</b></summary>
+<details><summary><b>2026 — 621 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-161211](agent/exploits/cve_2026_161211.py) | [Nu Html Checker request-supplied Schematron schema local file read](docs/cve-2026-161211.md) | Remote |
+| [CVE-2026-161356](agent/exploits/cve_2026_161356.py) | [DRYTRIX TimeTracker SAML empty-password administrator login](docs/cve-2026-161356.md) | Remote |
 | [CVE-2026-160819](agent/exploits/cve_2026_160819.py) | [XWiki Platform unauthenticated reflected HTML injection in WikiManager.CreateWiki](docs/cve-2026-160819.md) | Remote |
 | [CVE-2026-160854](agent/exploits/cve_2026_160854.py) | [GoBackup unauthenticated web API directory traversal](docs/cve-2026-160854.md) | Remote |
 | [CVE-2026-160959](agent/exploits/cve_2026_160959.py) | [TranslateBooksWithLLMs unauthenticated model-probe SSRF with response reflection (partial: 1.8.1 body reflection; 1.8.2 residual paths are a gap)](docs/cve-2026-160959.md) | Remote |
