@@ -46,13 +46,30 @@ class _KeepAliveHandler(socketserver.BaseRequestHandler):
             pass
 
 
-class _KeepAliveServer:
-    """A thread that serves HTTP/1.1 keep-alive responses on an ephemeral port."""
+class _SilentCloseHandler(socketserver.BaseRequestHandler):
+    """HTTP/1.1 handler that closes after the response without a Connection header."""
 
-    def __init__(self) -> None:
-        self._server = socketserver.ThreadingTCPServer(
-            ("127.0.0.1", 0), _KeepAliveHandler
-        )
+    def handle(self) -> None:
+        request = b""
+        while b"\r\n\r\n" not in request:
+            chunk = self.request.recv(4096)
+            if chunk == b"":
+                return
+            request += chunk
+        try:
+            self.request.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok")
+        except OSError:
+            pass
+
+
+class _KeepAliveServer:
+    """A thread that serves HTTP/1.1 responses on an ephemeral port."""
+
+    def __init__(
+        self,
+        handler: type[socketserver.BaseRequestHandler] = _KeepAliveHandler,
+    ) -> None:
+        self._server = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
         self._server.daemon_threads = True
         self.port = self._server.server_address[1]
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
@@ -177,6 +194,43 @@ def testHttpSession_whenRequestBypassesHeaderMerge_doesNotLeakFileDescriptors(
     finally:
         for session in sessions:
             session.close()
+
+    assert held < session_count
+
+
+def testHttpSession_whenServerOmitsCloseHeader_doesNotLeakFileDescriptors() -> None:
+    """A server that closes without echoing Connection: close must not pin client descriptors.
+
+    Regression for the residual os-43286 leak that kept recording after PR #754: the
+    request carries Connection: close, so a compliant peer closes its socket, but
+    when the response omits the Connection: close header urllib3 treats the connection
+    as keep-alive and returns the still-open client socket to the never-closed exploit
+    session's pool. Servers closing without echoing the header left sockets pinned in
+    each exploit session, exhausting the 1024 file descriptors on the next
+    HttpSession() constructor. The adapter's pools now close the connection on
+    release, so the held socket count must stay flat.
+    """
+    if os.path.exists("/proc/self/fd") is False:
+        pytest.skip("open-fd counting needs /proc/self/fd")
+
+    servers = [_KeepAliveServer(_SilentCloseHandler) for _ in range(3)]
+    for server in servers:
+        server.__enter__()
+    session_count = 40
+    baseline = _open_socket_fd_count()
+    sessions: list[definitions.HttpSession] = []
+    try:
+        for _ in range(session_count):
+            session = definitions.HttpSession()
+            sessions.append(session)
+            for server in servers:
+                session.get(f"http://127.0.0.1:{server.port}/", timeout=5)
+        held = _open_socket_fd_count() - baseline
+    finally:
+        for session in sessions:
+            session.close()
+        for server in servers:
+            server.__exit__(None, None, None)
 
     assert held < session_count
 
