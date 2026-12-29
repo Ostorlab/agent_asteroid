@@ -161,6 +161,7 @@ from agent.exploits import cve_2025_22457
         ("CVE-2026-160657", "CVE2026160657Exploit"),
         ("CVE-2026-55815", "CVE202655815Exploit"),
         ("CVE-2026-160854", "CVE2026160854Exploit"),
+        ("CVE-2026-161211", "CVE2026161211Exploit"),
         ("CVE-2026-161356", "CVE2026161356Exploit"),
     ],
 )
@@ -318,7 +319,6 @@ def testAgent_whenWordPressCveSelected_loadsExactlyOneProfile() -> None:
         "CVE-2026-156125",
         "CVE-2026-86036",
         "CVE-2026-15748",
-        "CVE-2026-161356",
     )
     with (pathlib.Path(__file__).parent.parent / "ostorlab.yaml").open() as yaml_o:
         definition = agent_definitions.AgentDefinition.from_yaml(yaml_o)
