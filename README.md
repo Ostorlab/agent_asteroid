@@ -960,18 +960,19 @@ Checks that need more than a metadata read stay within these constraints:
 - **CVE-2026-55815 (MinIO unauthenticated site-replication devnull endpoint):** sends at most two anonymous `GET <base>/minio/health/live` reads (8 KiB each; the first segment of the scanned path, then the origin root), requiring HTTP 200, a `Server` value naming MinIO and MinIO's request-id headers. Under the attributed base it sends one empty `POST /minio/admin/v3/site-replication/devnull` (8 KiB) and, only when that answers 204 with MinIO request-id headers, one empty `POST` to a random sibling administrative path under the same prefix that must answer a 4xx error — at most four requests in total. It never calls `netperf`, contacts no replication peer, sends no body larger than zero bytes and no credential or cookie, reads no object or configuration value and changes no state; it confirms the unauthenticated administrative endpoint exposure, not resource exhaustion. All requests share one 15-second deadline with an 8 KiB response cap and no redirects or retries.
 - **CVE-2026-160854 (GoBackup unauthenticated web API directory traversal):** sends anonymous `GET` requests only: one `GET <base>/status` per candidate base (at most two bases: the first segment of the scanned path, then the origin root), one `GET <base>/api/config`, one base `GET <base>/api/list` per model (at most three models) plus up to eight `../`-depth `GET <base>/api/list` reads per model (at most 24), and one random-sibling control `GET` — at most 31 requests under one 20-second deadline with 4-16 KiB caps and no redirects or retries. It requires GoBackup's exact status document, an anonymously served model list, and an `/api/list` response carrying the host's `/etc` file names, with at least one name the base listing does not already carry, while the random control parent does not. It reads file names rather than file contents or credentials and changes no state; it confirms the unauthenticated directory traversal, not the S3 presigned-URL object read.
 - **CVE-2026-160790 (MikoPBX unauthenticated CDR playback path traversal):** sends anonymous `GET` requests only: one `GET <base>/pbxcore/api/system/ping` per candidate base (at most three bases: the scanned path, its immediate parent directory, then the origin root), one crafted `GET <base>/pbxcore/api/cdr/v2/playback?view=...` that resolves to `/etc/os-release` after the shipped `string.gsub` removes the document root, and one random non-existent traversal-target control `GET` — at most five requests under one 20-second deadline with 2 KiB ping and 8 KiB playback caps and no redirects or retries. It requires the exact `PONG` health document and at least two line-anchored OS release markers (`PRETTY_NAME=`, `ID=`, `VERSION_ID=`), while the random control does not return them. A control that redirects, times out or fails transport is inconclusive and emits nothing; a connection close on the crafted view against the fixed release (nginx `444`) or a 4xx refusal such as `403` is a clean negative. Every other timeout, reset, redirect or truncated body on the crafted view is inconclusive. It never requests `mikopbx.db`, `/etc/passwd`, a credential or a recording, does not retain the file body, and changes no state; it confirms the unauthenticated file read, not disclosure of any specific secret.
+- **CVE-2026-161211 (Nu Html Checker request-supplied Schematron):** sends anonymous `GET` requests only: one landing read per candidate base (at most three bases: the scanned path, its immediate parent directory and the origin root), requiring HTTP 200 with a `<title>` containing `Nu Html Checker` and an element carrying `id="title"`; then, under the attributed base, one inert and one probing `GET <base>/?out=json&doc=<doc-data-uri>&schema=<schema-data-uri>&laxtype=yes&parser=xml`, where `doc` is a `data:` URI holding the tiny XML document the rule context matches (such as `<root><a>1</a></root>`) and `schema` is a `data:` URI holding the ASCC Schematron schema — at most five requests under one 20-second deadline with 64 KiB response caps, no redirects, retries, credentials, cookies, request bodies or state changes. Both `schema` values wrap the condition in `if (unparsed-text-available('file:///etc/passwd')) then ... else false()`, with a marker absent from `/etc/passwd` as the control and `root:` as the probe. It reports only when neither request carries a non-document schema error, the control produces no report, and the probe produces its random report canary; a fixed 26.12.22 checker answers `Only built-in schemas are supported.` and a reflecting/catch-all control is rejected. The probe makes the checker's schema engine evaluate `/etc/passwd` and the response carries only a random canary — no file content is transferred; it confirms local file read, not command execution.
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 853 |
+| CVEs checked automatically during an `oxo` scan | 854 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **938** |
+| **Unique CVEs covered** | **939** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 29 December 2026._
 
-The yearly lists below contain 938 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 939 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -982,7 +983,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (853 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (854 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1145,7 +1146,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **938 unique CVEs**, including 853 with remote checks and 85
+The table lists **939 unique CVEs**, including 854 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1153,7 +1154,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 555 | 63 | 618 |
+| 2026 | 556 | 63 | 619 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1168,12 +1169,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **853** | **85** | **938** |
+| **Total** | **854** | **85** | **939** |
 
-<details><summary><b>2026 — 618 CVEs</b></summary>
+<details><summary><b>2026 — 619 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-161211](agent/exploits/cve_2026_161211.py) | [Nu Html Checker request-supplied Schematron schema local file read](docs/cve-2026-161211.md) | Remote |
 | [CVE-2026-160819](agent/exploits/cve_2026_160819.py) | [XWiki Platform unauthenticated reflected HTML injection in WikiManager.CreateWiki](docs/cve-2026-160819.md) | Remote |
 | [CVE-2026-160854](agent/exploits/cve_2026_160854.py) | [GoBackup unauthenticated web API directory traversal](docs/cve-2026-160854.md) | Remote |
 | [CVE-2026-160790](agent/exploits/cve_2026_160790.py) | [MikoPBX unauthenticated CDR playback path traversal](docs/cve-2026-160790.md) | Remote |
