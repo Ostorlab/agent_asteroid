@@ -22,7 +22,9 @@ vulnerable dcm4che SCP's storage directory without deleting it
 (CVE-2026-156125); leaving the forged `sid` session that a confirmed Webmin PAM
 login creates open on the server until Webmin's session timeout, while both
 failed login attempts count toward Webmin's `blockhost_failures` counter
-(CVE-2026-156569); leaving any server-side MCP session that a stateful
+(CVE-2026-156569); leaving the administrator session that a confirmed
+empty-password TimeTracker SAML login creates open on the server until
+TimeTracker expires it (CVE-2026-161356); leaving any server-side MCP session that a stateful
 `initialize` response allocates until the server expires it (CVE-2026-155815);
 leaving the anonymous PHP session that each Adminer login-page read allocates
 until PHP's session garbage collection expires it (GHSA-ppcf-545x-q33p); or
