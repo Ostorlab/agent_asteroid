@@ -1,9 +1,10 @@
 """Agent Asteroid definitions"""
 
 import abc
+import collections.abc
 import dataclasses
 import ssl
-from typing import Any, Protocol
+from typing import Any, Protocol, cast, override
 
 import cloudscraper
 import requests
@@ -103,17 +104,43 @@ class _ClosableConnection(Protocol):
 class _CloseConnectionPool(urllib3.connectionpool.HTTPConnectionPool):
     """HTTP connection pool that closes each connection instead of keeping it."""
 
+    @override
     def _put_conn(self, conn: _ClosableConnection | None) -> None:
         if conn is not None:
             conn.close()
 
 
-class _CloseSSLConnectionPool(urllib3.connectionpool.HTTPSConnectionPool):
+class _CloseSSLConnectionPool(
+    _CloseConnectionPool, urllib3.connectionpool.HTTPSConnectionPool
+):
     """HTTPS connection pool that closes each connection instead of keeping it."""
 
+
+class _CloseOnReleaseMixin:
+    """Close connections released by a pool instead of queueing them."""
+
     def _put_conn(self, conn: _ClosableConnection | None) -> None:
         if conn is not None:
             conn.close()
+
+
+def _closing_pool_classes(
+    pool_classes: collections.abc.Mapping[
+        str, type[urllib3.connectionpool.HTTPConnectionPool]
+    ],
+) -> dict[str, type[urllib3.connectionpool.HTTPConnectionPool]]:
+    """Return subclasses of the given pools that close released connections."""
+    return {
+        scheme: cast(
+            type[urllib3.connectionpool.HTTPConnectionPool],
+            type(
+                f"_Closing{pool_class.__name__}",
+                (_CloseOnReleaseMixin, pool_class),
+                {},
+            ),
+        )
+        for scheme, pool_class in pool_classes.items()
+    }
 
 
 class _CloseConnectionAdapter(requests.adapters.HTTPAdapter):
@@ -152,8 +179,11 @@ class _CloseConnectionAdapter(requests.adapters.HTTPAdapter):
     def proxy_manager_for(self, proxy: str, **proxy_kwargs: Any) -> Any:
         manager = super().proxy_manager_for(proxy, **proxy_kwargs)
         if proxy.lower().startswith("socks"):
-            # SOCKSProxyManager maps schemes to SOCKS-aware pools; replacing them
-            # with direct pools would bypass the proxy tunnel.
+            # Keep SOCKSProxyManager's tunnel-aware pools, wrapped so they still
+            # close each connection on release.
+            manager.pool_classes_by_scheme = _closing_pool_classes(
+                manager.pool_classes_by_scheme
+            )
             return manager
         manager.pool_classes_by_scheme = {
             "http": _CloseConnectionPool,
