@@ -983,7 +983,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (853 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (855 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1146,7 +1146,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **938 unique CVEs**, including 853 with remote checks and 85
+The table lists **940 unique CVEs**, including 855 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1154,7 +1154,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 555 | 63 | 618 |
+| 2026 | 557 | 63 | 620 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1169,9 +1169,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **853** | **85** | **938** |
+| **Total** | **855** | **85** | **940** |
 
-<details><summary><b>2026 — 618 CVEs</b></summary>
+<details><summary><b>2026 — 620 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
