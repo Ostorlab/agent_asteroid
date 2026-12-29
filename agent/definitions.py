@@ -3,11 +3,10 @@
 import abc
 import dataclasses
 import ssl
-from typing import Any
+from typing import Any, Protocol
 
 import cloudscraper
 import requests
-import urllib3._base_connection
 import urllib3.connectionpool
 from ostorlab.agent.kb import kb
 from ostorlab.agent.mixins import agent_report_vulnerability_mixin as vuln_mixin
@@ -95,12 +94,16 @@ class VulnerabilityMetadata:
         return refs
 
 
+class _ClosableConnection(Protocol):
+    """Connection object that can be closed when released by a pool."""
+
+    def close(self) -> None: ...
+
+
 class _CloseConnectionPool(urllib3.connectionpool.HTTPConnectionPool):
     """HTTP connection pool that closes each connection instead of keeping it."""
 
-    def _put_conn(
-        self, conn: urllib3._base_connection.BaseHTTPConnection | None
-    ) -> None:
+    def _put_conn(self, conn: _ClosableConnection | None) -> None:
         if conn is not None:
             conn.close()
 
@@ -108,9 +111,7 @@ class _CloseConnectionPool(urllib3.connectionpool.HTTPConnectionPool):
 class _CloseSSLConnectionPool(urllib3.connectionpool.HTTPSConnectionPool):
     """HTTPS connection pool that closes each connection instead of keeping it."""
 
-    def _put_conn(
-        self, conn: urllib3._base_connection.BaseHTTPConnection | None
-    ) -> None:
+    def _put_conn(self, conn: _ClosableConnection | None) -> None:
         if conn is not None:
             conn.close()
 
@@ -150,6 +151,10 @@ class _CloseConnectionAdapter(requests.adapters.HTTPAdapter):
 
     def proxy_manager_for(self, proxy: str, **proxy_kwargs: Any) -> Any:
         manager = super().proxy_manager_for(proxy, **proxy_kwargs)
+        if proxy.lower().startswith("socks"):
+            # SOCKSProxyManager maps schemes to SOCKS-aware pools; replacing them
+            # with direct pools would bypass the proxy tunnel.
+            return manager
         manager.pool_classes_by_scheme = {
             "http": _CloseConnectionPool,
             "https": _CloseSSLConnectionPool,
