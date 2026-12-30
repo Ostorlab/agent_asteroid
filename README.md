@@ -968,17 +968,19 @@ Checks that need more than a metadata read stay within these constraints:
 - **CVE-2026-161347 (Unmark user_token SQL injection):** sends anonymous `GET` requests only: one landing read per candidate base (at most three bases: the scanned path, or its directory when the path names a document, then its immediate parent directory, then the origin root) that requires HTTP 200 with `<title>Unmark - The to do app for bookmarks.</title>`; then, under the attributed base, one `GET <base>/marks?user_token=%27%20OR%20%271%27%3D%271` (the quote-balanced `' OR '1'='1` payload) and one `GET <base>/marks?user_token=ostorlab-unmark-<nonce>` control — at most five requests under one 20-second deadline with 32 KiB caps and no redirects. It requires the payload to answer 200 with Unmark's authenticated marks JSON (`"marks"` and `"lookup_type"`) and the random control to be rejected with the product's `/json/auth/error` redirect (or 401/403). Only the response shape is examined; no bookmark content, credential, cookie or request body is sent or retained, and no state changes. It confirms the unauthenticated SQL injection and anonymous data read, not account takeover through a reset token. The landing's `/assets/css/unmark.css?v=` asset query records the advertised release when present, but the verdict is behavioural, so a fixed 2026.2 build is a clean negative.
 - **CVE-2020-15175 (GLPI pluginimage.send.php path traversal):** sends anonymous `GET` requests only. For each candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root; a document suffix is dropped to its directory, and a path with more than two segments and no document suffix or trailing slash drops its last segment) it reads `<base>/status.php` with `Accept: application/json` and requires the GLPI status document (`glpi.status` plus a `db` object), or reads `GET <base>/index.php` (GLPI's login page) and requires the `GLPI - Authentication` title with the `glpi:csrf_token` meta tag or the 9.5 login form action ending `/front/login.php` with the GLPI logo or lost-password link. Under the attributed base it sends one `GET <base>/front/pluginimage.send.php?plugin=..&name=.htaccess` and reports only when the 200 body carries the access-control rules shipped in GLPI's `files/.htaccess`. The `..` value is its own basename, so the pre-9.5.2 script reads one directory above `files/_plugins`; the same path with `clean` is passed to `unlink()`. The check never sends `clean`, a credential or cookie, follows no redirect, retains no body and changes no state; it confirms the traversal that enables the deletion, not that the deployment was exploited. At most nine requests under one 20-second deadline with a 32 KiB body cap.
 
+- **CVE-2026-65691 (Microweber unauthenticated /api class-method dispatcher):** sends anonymous `GET` requests only. For each candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root; a document suffix is dropped to its directory, and a path with more than two segments and no document suffix or trailing slash drops its last segment) it reads `<base>/` (64 KiB) and requires a Microweber landing: the `generator` meta tag with content `Microweber`, or the shipped `Powered by ... Microweber ... Make Web` footer, or the core `userfiles/modules/microweber/` asset together with an `apijs_combined?mwv=` or versioned `livewire/` reference. Under the attributed base it sends one `GET <base>/api/MicroweberPackages/Option/OptionManager/get_groups` with `Accept: application/json` and one missing-method control on the same class, and reports only when the first answers HTTP 200 `application/json` with a 1-64 element array of option-group names including `website` and the control is not served the same document. `OptionManager` is loaded during the request bootstrap and `get_groups()` is not registered with `api_expose()`, so the 2.0.21 `isClassApiCallExposed()` check answers 403 with `The api function is not defined in the allowed functions list`; before it, the `/api/{all}` dispatcher called methods of any already-loaded class anonymously. The landing's `mwv=` or versioned livewire path records the advertised release but is never a gate. All requests share one 20-second deadline; no redirect, retry, credential, cookie, request body or state change, and no setting value, user or database row is read or retained.
+
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 858 |
+| CVEs checked automatically during an `oxo` scan | 859 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **943** |
+| **Unique CVEs covered** | **944** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
-_Coverage snapshot: 29 December 2026._
+_Coverage snapshot: 30 December 2026._
 
-The yearly lists below contain 943 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 944 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -989,7 +991,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (858 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (859 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1152,7 +1154,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **943 unique CVEs**, including 858 with remote checks and 85
+The table lists **944 unique CVEs**, including 859 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1160,7 +1162,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 559 | 63 | 622 |
+| 2026 | 560 | 63 | 623 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1175,12 +1177,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **858** | **85** | **943** |
+| **Total** | **859** | **85** | **944** |
 
-<details><summary><b>2026 — 622 CVEs</b></summary>
+<details><summary><b>2026 — 623 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-65691](agent/exploits/cve_2026_65691.py) | [Microweber unauthenticated arbitrary class method invocation through the /api dispatcher](docs/cve-2026-65691.md) | Remote |
 | [CVE-2026-161211](agent/exploits/cve_2026_161211.py) | [Nu Html Checker request-supplied Schematron schema local file read](docs/cve-2026-161211.md) | Remote |
 | [CVE-2026-161356](agent/exploits/cve_2026_161356.py) | [DRYTRIX TimeTracker SAML empty-password administrator login](docs/cve-2026-161356.md) | Remote |
 | [CVE-2026-161347](agent/exploits/cve_2026_161347.py) | [Unmark unauthenticated SQL injection in the user_token lookup](docs/cve-2026-161347.md) | Remote |
