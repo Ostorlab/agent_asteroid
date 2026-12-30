@@ -1,12 +1,19 @@
 """Agent Asteroid definitions"""
 
 import abc
+import collections.abc
 import dataclasses
 import ssl
-from typing import Any
+from typing import (
+    Any,
+    Protocol,
+    cast,
+    override,
+)
 
 import cloudscraper
 import requests
+import urllib3.connectionpool
 from ostorlab.agent.kb import kb
 from ostorlab.agent.mixins import agent_report_vulnerability_mixin as vuln_mixin
 from packaging import version
@@ -93,6 +100,54 @@ class VulnerabilityMetadata:
         return refs
 
 
+class _ClosableConnection(Protocol):
+    """Connection object that can be closed when released by a pool."""
+
+    def close(self) -> None: ...
+
+
+class _CloseConnectionPool(urllib3.connectionpool.HTTPConnectionPool):
+    """HTTP connection pool that closes each connection instead of keeping it."""
+
+    @override
+    def _put_conn(self, conn: _ClosableConnection | None) -> None:
+        if conn is not None:
+            conn.close()
+
+
+class _CloseSSLConnectionPool(
+    _CloseConnectionPool, urllib3.connectionpool.HTTPSConnectionPool
+):
+    """HTTPS connection pool that closes each connection instead of keeping it."""
+
+
+class _CloseOnReleaseMixin:
+    """Close connections released by a pool instead of queueing them."""
+
+    def _put_conn(self, conn: _ClosableConnection | None) -> None:
+        if conn is not None:
+            conn.close()
+
+
+def _closing_pool_classes(
+    pool_classes: collections.abc.Mapping[
+        str, type[urllib3.connectionpool.HTTPConnectionPool]
+    ],
+) -> dict[str, type[urllib3.connectionpool.HTTPConnectionPool]]:
+    """Return subclasses of the given pools that close released connections."""
+    return {
+        scheme: cast(
+            type[urllib3.connectionpool.HTTPConnectionPool],
+            type(
+                f"_Closing{pool_class.__name__}",
+                (_CloseOnReleaseMixin, pool_class),
+                {},
+            ),
+        )
+        for scheme, pool_class in pool_classes.items()
+    }
+
+
 class _CloseConnectionAdapter(requests.adapters.HTTPAdapter):
     """Adapter that asks every connection to close after its response.
 
@@ -104,12 +159,44 @@ class _CloseConnectionAdapter(requests.adapters.HTTPAdapter):
     requests and every distinct host keeps one idle keep-alive socket in the
     never-closed session's adapter pool forever. The adapter is the one point
     every request the session sends must pass through, so forcing the header
-    here closes each response's socket whatever path prepared the request.
+    here asks the server to close each response's socket whatever path prepared
+    the request. A server can close the socket without echoing the
+    ``Connection: close`` response header (or ignore the request header), and
+    urllib3 then returns the still-open socket to the pool; its connection
+    pools are replaced with ones that close the connection on release instead
+    of keeping it, so the client releases the descriptor whatever the server
+    answers.
     """
 
     def add_headers(self, request: requests.PreparedRequest, **kwargs: Any) -> None:
         request.headers["Connection"] = "close"
         super().add_headers(request, **kwargs)
+
+    @override
+    def init_poolmanager(
+        self, connections: int, maxsize: int, block: bool = False, **pool_kwargs: Any
+    ) -> None:
+        super().init_poolmanager(connections, maxsize, block, **pool_kwargs)
+        self.poolmanager.pool_classes_by_scheme = {
+            "http": _CloseConnectionPool,
+            "https": _CloseSSLConnectionPool,
+        }
+
+    @override
+    def proxy_manager_for(self, proxy: str, **proxy_kwargs: Any) -> Any:
+        manager = super().proxy_manager_for(proxy, **proxy_kwargs)
+        if proxy.lower().startswith("socks"):
+            # Keep SOCKSProxyManager's tunnel-aware pools, wrapped so they still
+            # close each connection on release.
+            manager.pool_classes_by_scheme = _closing_pool_classes(
+                manager.pool_classes_by_scheme
+            )
+            return manager
+        manager.pool_classes_by_scheme = {
+            "http": _CloseConnectionPool,
+            "https": _CloseSSLConnectionPool,
+        }
+        return manager
 
     def send(
         self,

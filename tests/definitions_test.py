@@ -1,7 +1,12 @@
 """Unit tests for definitions module."""
 
+import contextlib
+import datetime
+import ipaddress
 import os
+import pathlib
 import socketserver
+import ssl
 import threading
 from collections.abc import Generator
 from typing import Self
@@ -9,6 +14,13 @@ from unittest import mock
 
 import pytest
 import requests
+from cryptography import x509
+from cryptography.hazmat.primitives import (
+    hashes,
+    serialization,
+)
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.x509.oid import NameOID
 from ostorlab.agent.mixins import agent_report_vulnerability_mixin
 from pytest_mock import plugin
 from urllib3 import connectionpool
@@ -46,14 +58,36 @@ class _KeepAliveHandler(socketserver.BaseRequestHandler):
             pass
 
 
-class _KeepAliveServer:
-    """A thread that serves HTTP/1.1 keep-alive responses on an ephemeral port."""
+class _SilentCloseHandler(socketserver.BaseRequestHandler):
+    """HTTP/1.1 handler that closes after the response without a Connection header."""
 
-    def __init__(self) -> None:
-        self._server = socketserver.ThreadingTCPServer(
-            ("127.0.0.1", 0), _KeepAliveHandler
-        )
+    def handle(self) -> None:
+        request = b""
+        while b"\r\n\r\n" not in request:
+            chunk = self.request.recv(4096)
+            if chunk == b"":
+                return
+            request += chunk
+        try:
+            self.request.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok")
+        except OSError:
+            pass
+
+
+class _HttpTestServer:
+    """A thread that serves HTTP/1.1 responses on an ephemeral port."""
+
+    def __init__(
+        self,
+        handler: type[socketserver.BaseRequestHandler] = _KeepAliveHandler,
+        ssl_context: ssl.SSLContext | None = None,
+    ) -> None:
+        self._server = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
         self._server.daemon_threads = True
+        if ssl_context is not None:
+            self._server.socket = ssl_context.wrap_socket(
+                self._server.socket, server_side=True
+            )
         self.port = self._server.server_address[1]
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
 
@@ -79,21 +113,76 @@ def _open_socket_fd_count() -> int:
     return count
 
 
+def _tls_context(tmp_path: pathlib.Path) -> ssl.SSLContext:
+    """Build a server TLS context with a throwaway certificate for 127.0.0.1."""
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "127.0.0.1")])
+    now = datetime.datetime.now(datetime.UTC)
+    certificate = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - datetime.timedelta(days=1))
+        .not_valid_after(now + datetime.timedelta(days=1))
+        .add_extension(
+            x509.SubjectAlternativeName(
+                [x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]
+            ),
+            critical=False,
+        )
+        .sign(key, hashes.SHA256())
+    )
+    cert_path = tmp_path / "cert.pem"
+    key_path = tmp_path / "key.pem"
+    cert_path.write_bytes(certificate.public_bytes(serialization.Encoding.PEM))
+    key_path.write_bytes(
+        key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.TraditionalOpenSSL,
+            serialization.NoEncryption(),
+        )
+    )
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(str(cert_path), str(key_path))
+    return context
+
+
 @pytest.fixture()
-def keep_alive_servers() -> Generator[list[_KeepAliveServer], None, None]:
+def keep_alive_servers() -> Generator[list[_HttpTestServer], None, None]:
     """Three live keep-alive servers, so a session can hold a socket to several hosts."""
-    servers = [_KeepAliveServer() for _ in range(3)]
-    for server in servers:
-        server.__enter__()
-    try:
+    with contextlib.ExitStack() as stack:
+        servers = [stack.enter_context(_HttpTestServer()) for _ in range(3)]
         yield servers
-    finally:
-        for server in servers:
-            server.__exit__(None, None, None)
+
+
+@pytest.fixture()
+def silent_close_servers() -> Generator[list[_HttpTestServer], None, None]:
+    """Three servers that close after responding without a Connection header."""
+    with contextlib.ExitStack() as stack:
+        servers = [
+            stack.enter_context(_HttpTestServer(_SilentCloseHandler)) for _ in range(3)
+        ]
+        yield servers
+
+
+@pytest.fixture()
+def silent_close_tls_servers(
+    tmp_path: pathlib.Path,
+) -> Generator[list[_HttpTestServer], None, None]:
+    """Three TLS servers that close after responding without a Connection header."""
+    context = _tls_context(tmp_path)
+    with contextlib.ExitStack() as stack:
+        servers = [
+            stack.enter_context(_HttpTestServer(_SilentCloseHandler, context))
+            for _ in range(3)
+        ]
+        yield servers
 
 
 def testHttpSession_whenContactingManyHosts_doesNotLeakFileDescriptors(
-    keep_alive_servers: list[_KeepAliveServer],
+    keep_alive_servers: list[_HttpTestServer],
 ) -> None:
     """Sessions that live for the process must not pile up keep-alive sockets.
 
@@ -129,7 +218,7 @@ def testHttpSession_whenContactingManyHosts_doesNotLeakFileDescriptors(
 
 
 def testHttpSession_whenRequestBypassesHeaderMerge_doesNotLeakFileDescriptors(
-    keep_alive_servers: list[_KeepAliveServer],
+    keep_alive_servers: list[_HttpTestServer],
 ) -> None:
     """Requests sent outside the session header merge must still release sockets.
 
@@ -173,6 +262,64 @@ def testHttpSession_whenRequestBypassesHeaderMerge_doesNotLeakFileDescriptors(
                 response.close()
         # The exploit sessions are never closed in the agent, so count while they
         # are still alive: that is where the keep-alive sockets would be retained.
+        held = _open_socket_fd_count() - baseline
+    finally:
+        for session in sessions:
+            session.close()
+
+    assert held < session_count
+
+
+def testHttpSession_whenServerOmitsCloseHeader_doesNotLeakFileDescriptors(
+    silent_close_servers: list[_HttpTestServer],
+) -> None:
+    """A server that closes without echoing Connection: close must not pin client descriptors.
+
+    Regression for the residual os-43286 leak that kept recording after PR #754: the
+    request carries Connection: close, so a compliant peer closes its socket, but
+    when the response omits the Connection: close header urllib3 treats the connection
+    as keep-alive and returns the still-open client socket to the never-closed exploit
+    session's pool. Servers closing without echoing the header left sockets pinned in
+    each exploit session, exhausting the 1024 file descriptors on the next
+    HttpSession() constructor. The adapter's pools now close the connection on
+    release, so the held socket count must stay flat.
+    """
+    if os.path.exists("/proc/self/fd") is False:
+        pytest.skip("open-fd counting needs /proc/self/fd")
+
+    session_count = 40
+    baseline = _open_socket_fd_count()
+    sessions: list[definitions.HttpSession] = []
+    try:
+        for _ in range(session_count):
+            session = definitions.HttpSession()
+            sessions.append(session)
+            for server in silent_close_servers:
+                session.get(f"http://127.0.0.1:{server.port}/", timeout=5)
+        held = _open_socket_fd_count() - baseline
+    finally:
+        for session in sessions:
+            session.close()
+
+    assert held < session_count
+
+
+def testHttpSession_whenHttpsServerOmitsCloseHeader_doesNotLeakFileDescriptors(
+    silent_close_tls_servers: list[_HttpTestServer],
+) -> None:
+    """The HTTPS adapter's closing pool releases descriptors when the header is omitted."""
+    if os.path.exists("/proc/self/fd") is False:
+        pytest.skip("open-fd counting needs /proc/self/fd")
+
+    session_count = 40
+    baseline = _open_socket_fd_count()
+    sessions: list[definitions.HttpSession] = []
+    try:
+        for _ in range(session_count):
+            session = definitions.HttpSession()
+            sessions.append(session)
+            for server in silent_close_tls_servers:
+                session.get(f"https://127.0.0.1:{server.port}/", timeout=5)
         held = _open_socket_fd_count() - baseline
     finally:
         for session in sessions:
@@ -343,7 +490,7 @@ def _spy_transport_timeout(mocker: plugin.MockerFixture) -> mock.MagicMock:
 
 
 def testHttpSession_whenNoTimeoutGiven_appliesDefaultTimeout(
-    keep_alive_servers: list[_KeepAliveServer],
+    keep_alive_servers: list[_HttpTestServer],
     mocker: plugin.MockerFixture,
 ) -> None:
     """Every way of sending a request must be bounded when no timeout is given."""
@@ -366,7 +513,7 @@ def testHttpSession_whenNoTimeoutGiven_appliesDefaultTimeout(
 
 
 def testHttpSession_whenTimeoutGiven_preservesCallerTimeout(
-    keep_alive_servers: list[_KeepAliveServer],
+    keep_alive_servers: list[_HttpTestServer],
     mocker: plugin.MockerFixture,
 ) -> None:
     """A caller timeout is kept, whether passed by keyword or by position."""
