@@ -1186,8 +1186,8 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
-| [CVE-2026-160795](agent/exploits/cve_2026_160795.py) | [SOGo / SOPE WebServerResources unauthenticated path traversal](docs/cve-2026-160795.md) | Remote |
 | [CVE-2026-162301](agent/exploits/cve_2026_162301.py) | [TubeHaus public-mode handler authorization bypass](docs/cve-2026-162301.md) | Remote |
+| [CVE-2026-160795](agent/exploits/cve_2026_160795.py) | [SOGo / SOPE WebServerResources unauthenticated path traversal](docs/cve-2026-160795.md) | Remote |
 | [CVE-2026-162150](agent/exploits/cve_2026_162150.py) | [Vigil unauthenticated path traversal in the assets routes](docs/cve-2026-162150.md) | Remote |
 | [CVE-2026-65691](agent/exploits/cve_2026_65691.py) | [Microweber unauthenticated arbitrary class method invocation through the /api dispatcher](docs/cve-2026-65691.md) | Remote |
 | [CVE-2026-161211](agent/exploits/cve_2026_161211.py) | [Nu Html Checker request-supplied Schematron schema local file read](docs/cve-2026-161211.md) | Remote |
