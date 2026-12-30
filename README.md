@@ -38,6 +38,7 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-162435 (Pangolin semicolon path-rule bypass):** sends anonymous GETs only — one attribution control GET, then for each of 12 common Bypass Auth prefixes one direct-child GET and, only when that child reaches the backend, one `/<prefix>/..;/<control leaf>` GET (at most 25 GETs). Each request has a 15-second timeout and a 64 KiB body cap; no shared deadline is enforced, so the worst case is about 375 seconds. No redirect, retry, credential, cookie, request body or state change. The control leaf is random and matches no real protected document: its response is fetched only through the traversal, compared with the direct-child response, and discarded. The finding confirms the path-rule bypass, not disclosure of a specific document; see [docs/cve-2026-162435.md](docs/cve-2026-162435.md).
 - **CVE-2026-160445 (Mouthful OAuth-only password-login bypass):** sends at
   most six anonymous requests per candidate base — five unauthenticated probes
   plus one cookie-bearing read of `/v1/admin/threads` — across at most two
@@ -974,15 +975,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 861 |
+| CVEs checked automatically during an `oxo` scan | 862 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **946** |
+| **Unique CVEs covered** | **947** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 30 December 2026._
 
-The yearly lists below contain 946 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 947 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -993,7 +994,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (861 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (862 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1156,7 +1157,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **946 unique CVEs**, including 861 with remote checks and 85
+The table lists **947 unique CVEs**, including 862 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1164,7 +1165,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 562 | 63 | 625 |
+| 2026 | 563 | 63 | 626 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1179,12 +1180,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **861** | **85** | **946** |
+| **Total** | **862** | **85** | **947** |
 
-<details><summary><b>2026 — 625 CVEs</b></summary>
+<details><summary><b>2026 — 626 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-162435](agent/exploits/cve_2026_162435.py) | [Pangolin path-based access-rule bypass through semicolon path parameters](docs/cve-2026-162435.md) | Remote |
 | [CVE-2026-160795](agent/exploits/cve_2026_160795.py) | [SOGo / SOPE WebServerResources unauthenticated path traversal](docs/cve-2026-160795.md) | Remote |
 | [CVE-2026-162150](agent/exploits/cve_2026_162150.py) | [Vigil unauthenticated path traversal in the assets routes](docs/cve-2026-162150.md) | Remote |
 | [CVE-2026-65691](agent/exploits/cve_2026_65691.py) | [Microweber unauthenticated arbitrary class method invocation through the /api dispatcher](docs/cve-2026-65691.md) | Remote |
