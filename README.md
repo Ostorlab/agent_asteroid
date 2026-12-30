@@ -39,6 +39,7 @@ Metasploit coverage.
 Checks that need more than a metadata read stay within these constraints:
 
 - **CVE-2026-162586 (Pika agent install-script command injection):** sends anonymous `GET` requests only. For each candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root) it reads `GET <base>/api/config` (64 KiB) and requires Pika's runtime document (`apiVersion`, a `system` object whose `version` equals `legacySystemConfig.Version` and whose `logo` is `/api/logo`, `nameEn`/`nameZh`, a `theme` object and a `features` object). Under the attributed base it requires `GET <base>/api/agent/install.sh` (4 KiB) to answer HTTP 400 with the exact `token不能为空` refusal, then requests `GET <base>/api/agent/install.sh?token=<encoded synthetic token>` (256 KiB), where the token closes the quoted `download_url` value and adds `echo PIKA_<12 hex>`. It reports only when the response is a `text/plain` bash script carrying the shipped `pika-agent` and `/api/agent/downloads/agent-` markers and its `download_url` line runs that canary. At most five anonymous GETs under one 20-second deadline; no redirect, retry, credential, cookie, request body or state change, and the returned script is never executed. The release in `/api/config` is recorded but is not a gate, so a fixed backport that keeps a 0.3.0 banner is a clean negative; an unconfigured install URL, a fixed 0.3.1 build and a safely quoted script are not reported.
+- **CVE-2026-162577 (Youtube-dl-REST subtitle locale command injection):** sends anonymous requests only — one landing GET per candidate base (at most three) and, on each attributed base, up to three `POST /y2b/subtitle` JSON requests (a normal-locale baseline, one payload whose `locale` closes the single-quoted `--sub-lang` argument and runs `sleep 4`, and a trailing normal-locale control), at most twelve requests in total. All requests share one 30-second deadline with a 24 KiB landing cap and 8 KiB body caps; no redirect, retry, credential, cookie or state change. The only injected command is `sleep`: it reads no file, contacts no host and changes no state. The finding rests on the injected request taking at least three seconds and at least three seconds longer than the baseline control, with the trailing control answering in under three seconds again — with all three responses carrying the product's own `{"success":false}` refusal and no vulnerability-specific body marker used; see [docs/cve-2026-162577.md](docs/cve-2026-162577.md).
 - **CVE-2026-162435 (Pangolin semicolon path-rule bypass):** sends anonymous GETs only — one attribution control GET, then for each of 12 common Bypass Auth prefixes one direct-child GET and, only when that child reaches the backend, one `/<prefix>/..;/<control leaf>` GET (at most 25 GETs). Each request has a 15-second timeout and a 64 KiB body cap; no shared deadline is enforced, so the worst case is about 375 seconds. No redirect, retry, credential, cookie, request body or state change. The control leaf is random and matches no real protected document: its response is fetched only through the traversal, compared with the direct-child response, and discarded. The finding confirms the path-rule bypass, not disclosure of a specific document; see [docs/cve-2026-162435.md](docs/cve-2026-162435.md).
 - **CVE-2026-160445 (Mouthful OAuth-only password-login bypass):** sends at
   most six anonymous requests per candidate base — five unauthenticated probes
@@ -977,15 +978,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 864 |
+| CVEs checked automatically during an `oxo` scan | 865 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **949** |
+| **Unique CVEs covered** | **950** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 30 December 2026._
 
-The yearly lists below contain 949 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 950 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -996,7 +997,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (864 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (865 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1159,7 +1160,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **949 unique CVEs**, including 864 with remote checks and 85
+The table lists **950 unique CVEs**, including 865 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1167,7 +1168,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 565 | 63 | 628 |
+| 2026 | 566 | 63 | 629 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1182,13 +1183,14 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **864** | **85** | **949** |
+| **Total** | **865** | **85** | **950** |
 
-<details><summary><b>2026 — 628 CVEs</b></summary>
+<details><summary><b>2026 — 629 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-162586](agent/exploits/cve_2026_162586.py) | [Pika agent install-script command injection](docs/cve-2026-162586.md) | Remote |
+| [CVE-2026-162577](agent/exploits/cve_2026_162577.py) | [Youtube-dl-REST unauthenticated OS command injection in the subtitle locale](docs/cve-2026-162577.md) | Remote |
 | [CVE-2026-162301](agent/exploits/cve_2026_162301.py) | [TubeHaus public-mode handler authorization bypass](docs/cve-2026-162301.md) | Remote |
 | [CVE-2026-162435](agent/exploits/cve_2026_162435.py) | [Pangolin path-based access-rule bypass through semicolon path parameters](docs/cve-2026-162435.md) | Remote |
 | [CVE-2026-160795](agent/exploits/cve_2026_160795.py) | [SOGo / SOPE WebServerResources unauthenticated path traversal](docs/cve-2026-160795.md) | Remote |
