@@ -38,6 +38,7 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-162577 (Youtube-dl-REST subtitle locale command injection):** sends anonymous requests only — one landing GET per candidate base (at most three) and, under an attributed base, three `POST /y2b/subtitle` JSON requests (a normal-locale baseline, one payload whose `locale` closes the single-quoted `--sub-lang` argument and runs `sleep 4`, and a final normal-locale control). All requests share one 30-second deadline with a 24 KiB landing cap and 8 KiB body caps; no redirect, retry, credential, cookie or state change. The only injected command is `sleep`: it reads no file, contacts no host and changes no state. The finding rests on the injected request being at least three seconds slower than both fast controls, not on a body marker; see [docs/cve-2026-162577.md](docs/cve-2026-162577.md).
 - **CVE-2026-162435 (Pangolin semicolon path-rule bypass):** sends anonymous GETs only — one attribution control GET, then for each of 12 common Bypass Auth prefixes one direct-child GET and, only when that child reaches the backend, one `/<prefix>/..;/<control leaf>` GET (at most 25 GETs). Each request has a 15-second timeout and a 64 KiB body cap; no shared deadline is enforced, so the worst case is about 375 seconds. No redirect, retry, credential, cookie, request body or state change. The control leaf is random and matches no real protected document: its response is fetched only through the traversal, compared with the direct-child response, and discarded. The finding confirms the path-rule bypass, not disclosure of a specific document; see [docs/cve-2026-162435.md](docs/cve-2026-162435.md).
 - **CVE-2026-160445 (Mouthful OAuth-only password-login bypass):** sends at
   most six anonymous requests per candidate base — five unauthenticated probes
@@ -1157,7 +1158,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **947 unique CVEs**, including 862 with remote checks and 85
+The table lists **948 unique CVEs**, including 863 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1165,7 +1166,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 563 | 63 | 626 |
+| 2026 | 564 | 63 | 627 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1180,12 +1181,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **862** | **85** | **947** |
+| **Total** | **863** | **85** | **948** |
 
 <details><summary><b>2026 — 626 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-162577](agent/exploits/cve_2026_162577.py) | [Youtube-dl-REST unauthenticated OS command injection in the subtitle locale](docs/cve-2026-162577.md) | Remote |
 | [CVE-2026-162435](agent/exploits/cve_2026_162435.py) | [Pangolin path-based access-rule bypass through semicolon path parameters](docs/cve-2026-162435.md) | Remote |
 | [CVE-2026-160795](agent/exploits/cve_2026_160795.py) | [SOGo / SOPE WebServerResources unauthenticated path traversal](docs/cve-2026-160795.md) | Remote |
 | [CVE-2026-162150](agent/exploits/cve_2026_162150.py) | [Vigil unauthenticated path traversal in the assets routes](docs/cve-2026-162150.md) | Remote |
