@@ -969,17 +969,19 @@ Checks that need more than a metadata read stay within these constraints:
 - **CVE-2026-162150 (Vigil assets path traversal):** sends anonymous `GET` requests only. For each candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root) it reads `GET <base>/` (64 KiB) and requires the shipped status-page footer — the `powered by` text, the `https://github.com/valeriansaliou/vigil` link and a `/assets/stylesheets/` reference (the title is operator-configurable and is not used); the release in the asset query (`?v=1.29.1`) is recorded but is not a gate. It then requires a random plain asset `GET <base>/assets/stylesheets/ostorlab-<nonce>.css` to answer 404/403/410, and reads `GET <base>/assets/stylesheets/..%2f…%2fetc%2fos-release` with the encoded separators preserved on the wire: HTTP 200 with at least two line-anchored OS release markers (`PRETTY_NAME=`, `ID=`, `VERSION_ID=`). The `assets/javascripts` route is a fallback; a fixed 1.29.2 build answers 404. A random non-existent traversal target must not return the markers, and a redirect, timeout or transport error on that control withholds the finding. At most fifteen requests across three bases under one 20-second deadline with a 64 KiB landing cap and 8 KiB file caps; no redirect, retry, credential, cookie, request body or state change, and it never requests the Vigil configuration, a session file or any other product data and retains no body.
 - **CVE-2020-15175 (GLPI pluginimage.send.php path traversal):** sends anonymous `GET` requests only. For each candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root; a document suffix is dropped to its directory, and a path with more than two segments and no document suffix or trailing slash drops its last segment) it reads `<base>/status.php` with `Accept: application/json` and requires the GLPI status document (`glpi.status` plus a `db` object), or reads `GET <base>/index.php` (GLPI's login page) and requires the `GLPI - Authentication` title with the `glpi:csrf_token` meta tag or the 9.5 login form action ending `/front/login.php` with the GLPI logo or lost-password link. Under the attributed base it sends one `GET <base>/front/pluginimage.send.php?plugin=..&name=.htaccess` and reports only when the 200 body carries the access-control rules shipped in GLPI's `files/.htaccess`. The `..` value is its own basename, so the pre-9.5.2 script reads one directory above `files/_plugins`; the same path with `clean` is passed to `unlink()`. The check never sends `clean`, a credential or cookie, follows no redirect, retains no body and changes no state; it confirms the traversal that enables the deletion, not that the deployment was exploited. At most nine requests under one 20-second deadline with a 32 KiB body cap.
 
+- **CVE-2026-65691 (Microweber unauthenticated /api class-method dispatcher):** sends anonymous `GET` requests only. For each candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root; a document suffix is dropped to its directory, and a path with more than two segments and no document suffix or trailing slash drops its last segment) it reads `<base>/` (64 KiB) and requires an HTTP 200 Microweber landing: the `generator` meta tag with content `Microweber` (either attribute order); the shipped powered-by footer carrying a `microweber.com` link and the product name outside that link; or any core asset marker (`userfiles/modules/microweber/`, `apijs_combined?mwv=`, or a versioned `userfiles/cache/livewire/<release>/livewire.js` / `userfiles/cache/livewire/<release>/livewire/livewire.js`) on a page that names `microweber`. Under each attributed base it sends one `GET <base>/api/MicroweberPackages/Option/OptionManager/get_groups` with `Accept: application/json` and one missing-method control on the same class — at most nine anonymous GETs in total (three landing reads plus one probe and one control per attributed base) — and reports only when the first answers HTTP 200 `application/json` with a 1-64 element array of option-group names each fully matching `[A-Za-z0-9._-]{1,64}` and a case-insensitive `website` entry, and the control is not served the same document. `OptionManager` is loaded during the request bootstrap and `get_groups()` is not registered with `api_expose()`, so the 2.0.21 `isClassApiCallExposed()` check answers 403 with `The api function is not defined in the allowed functions list`; before it, the `/api/{all}` dispatcher called methods of any already-loaded class anonymously. The landing's `mwv=` or versioned livewire path records the advertised release but is never a gate. All requests share one 20-second deadline with 64 KiB body caps; no redirect, retry, credential, cookie, request body or state change, and no setting value or user record is read or retained; the only database-backed content examined is the option-group name list the gate matches.
+
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 859 |
+| CVEs checked automatically during an `oxo` scan | 860 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **944** |
+| **Unique CVEs covered** | **945** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 30 December 2026._
 
-The yearly lists below contain 944 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 945 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -990,7 +992,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (859 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (860 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1153,7 +1155,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **944 unique CVEs**, including 859 with remote checks and 85
+The table lists **945 unique CVEs**, including 860 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1161,7 +1163,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 560 | 63 | 623 |
+| 2026 | 561 | 63 | 624 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1176,13 +1178,14 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **859** | **85** | **944** |
+| **Total** | **860** | **85** | **945** |
 
-<details><summary><b>2026 — 623 CVEs</b></summary>
+<details><summary><b>2026 — 624 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-162150](agent/exploits/cve_2026_162150.py) | [Vigil unauthenticated path traversal in the assets routes](docs/cve-2026-162150.md) | Remote |
+| [CVE-2026-65691](agent/exploits/cve_2026_65691.py) | [Microweber unauthenticated arbitrary class method invocation through the /api dispatcher](docs/cve-2026-65691.md) | Remote |
 | [CVE-2026-161211](agent/exploits/cve_2026_161211.py) | [Nu Html Checker request-supplied Schematron schema local file read](docs/cve-2026-161211.md) | Remote |
 | [CVE-2026-161356](agent/exploits/cve_2026_161356.py) | [DRYTRIX TimeTracker SAML empty-password administrator login](docs/cve-2026-161356.md) | Remote |
 | [CVE-2026-161347](agent/exploits/cve_2026_161347.py) | [Unmark unauthenticated SQL injection in the user_token lookup](docs/cve-2026-161347.md) | Remote |
