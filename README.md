@@ -979,7 +979,7 @@ Checks that need more than a metadata read stay within these constraints:
 
 _Coverage snapshot: 30 December 2026._
 
-The yearly lists below contain 943 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 944 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -990,7 +990,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (858 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (859 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1153,7 +1153,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **943 unique CVEs**, including 858 with remote checks and 85
+The table lists **944 unique CVEs**, including 859 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1176,12 +1176,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **858** | **85** | **943** |
+| **Total** | **859** | **85** | **944** |
 
-<details><summary><b>2026 — 622 CVEs</b></summary>
+<details><summary><b>2026 — 623 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-162150](agent/exploits/cve_2026_162150.py) | [Vigil unauthenticated path traversal in the assets routes](docs/cve-2026-162150.md) | Remote |
 | [CVE-2026-161211](agent/exploits/cve_2026_161211.py) | [Nu Html Checker request-supplied Schematron schema local file read](docs/cve-2026-161211.md) | Remote |
 | [CVE-2026-161356](agent/exploits/cve_2026_161356.py) | [DRYTRIX TimeTracker SAML empty-password administrator login](docs/cve-2026-161356.md) | Remote |
 | [CVE-2026-161347](agent/exploits/cve_2026_161347.py) | [Unmark unauthenticated SQL injection in the user_token lookup](docs/cve-2026-161347.md) | Remote |
