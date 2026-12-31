@@ -40,6 +40,7 @@ Checks that need more than a metadata read stay within these constraints:
 
 - **CVE-2026-162563 (XWiki Platform ActionFilter WEB-INF path traversal):** sends anonymous `GET` requests only. It attributes XWiki Platform from its public REST root (`version` plus a `/rest/wikis` link, `Accept: application/json`) or, when REST is disabled, from its `data-xwiki-*` page attributes or its licence footer, trying at most three context candidates. It then requires a direct `GET <context>/WEB-INF/web.xml` not to return the deployment descriptor, and sends `GET <context>/bin/view/Main/WebHome?action_..%2FWEB-INF%2Fweb.xml%3F` with the encoded parameter name preserved on the wire; it reports only when that answers HTTP 200 with an XML content type, an XML declaration, and both `<web-app` and `<display-name>XWiki</display-name>`. A random non-existent `WEB-INF/ostorlab-<nonce>.xml` through the same parameter shape must not return the descriptor; a redirect, timeout, transport error or unresolved control withholds the finding. At most nine anonymous GETs under one 20-second deadline with 128 KiB response caps and no redirects or retries; no credential, cookie, request body or state change. It never requests `xwiki.cfg`, `hibernate.cfg.xml` or any other product data and discards the fetched body after the marker check. The REST release is recorded but is not a gate, so a fixed backport that keeps an old banner is a clean negative. See [docs/cve-2026-162563.md](docs/cve-2026-162563.md).
 - **CVE-2026-162879 (Magic OpenAI download unauthenticated file read):** sends anonymous `GET` requests only. For each of at most three candidate bases (the scanned path's up to two ancestor prefixes, deepest first, then the origin root) it reads `<base>/magic/system/ping` (8 KiB) and requires HTTP 200 with a JSON content type and Magic's `{"result":"success"}` document, then reads `<base>/magic/system/openai/download-txt?file=README.md` (16 KiB) and requires HTTP 200, a `text/plain` content type, an attachment content disposition and both shipped README markers (`# Folder for PDF documents`, `OpenAI Machine Learning model`). Under the attributed base it reads `<base>/magic/system/openai/download-txt?file=../../../../system/openai/download-txt.get.hl` (64 KiB) and reports only when that answers as the same text/plain attachment with the handler's own source markers (`Returns the specified OpenAI training TXT file to the client.`, `/etc/system/openai/pdf/` and `io.stream.open-file`), so four `../` segments reached the `files/` root. The random missing plain filename `ostorlab-<16 hex>.txt` (64 KiB), requested through the same `download-txt?file=` route, must answer HTTP 500 with a JSON content type and the product's own `Guru meditation` error; a redirect, timeout, transport error or unresolved control withholds the finding. It never requests `files/config/appsettings.json`, `files/data/magic.db` or any credential or setting, retains no body content and changes no state; it confirms the unauthenticated file read, not the JWT-forgery and code-execution chain. At most twelve anonymous GETs under one 20-second deadline; no redirect, retry, credential, cookie or request body. See [docs/cve-2026-162879.md](docs/cve-2026-162879.md).
+- **CVE-2026-162432 (Project Nessie anonymous-path dot-segment authentication bypass):** sends anonymous `GET` requests only. For each candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root) it reads `GET <base>/nessie-openapi/openapi.yaml` (256 KiB) and requires an OpenAPI document whose `title` is `Nessie API`, whose contact names `Project Nessie` with `projectnessie.org`, and which carries `openapi:`; the `version` field is recorded but is not a gate. It then requires the direct `GET <base>/api/v2/config` to answer HTTP 401, so authentication is enabled and the endpoint is protected. A random missing `GET <base>/nessie-openapi/../api/v2/ostorlab-<nonce>` through the same raw shape must answer 400/404, so a catch-all is rejected. It then requests `GET <base>/nessie-openapi/../api/v2/config` with the raw path preserved on the wire (repeating the matching encoded control and traversal with `%2e%2e` if the literal form is refused) and reports only when that answers HTTP 200 `application/json` with Nessie's own v2 configuration document (`defaultBranch`, `minSupportedApiVersion`, `maxSupportedApiVersion` and `specVersion`). At most fifteen anonymous GETs under one 20-second deadline with a 256 KiB OpenAPI cap, a 32 KiB traversal-config cap and 8 KiB direct/control caps; no redirect, retry, credential, cookie, request body or state change, and the configuration body is discarded after the decision markers. A fixed 0.110.2 build (or a fixed backport with an old banner) answers 401 on the traversal, or 400 when the HTTP layer rejects the ambiguous path, and is a clean negative; a deployment with authentication disabled answers 200 on the direct request and is not reported. See [docs/cve-2026-162432.md](docs/cve-2026-162432.md).
 - **CVE-2026-15978 / CVE-2026-15977 (SGLang pre-1.0 unauthenticated control plane):** sends anonymous requests only. It reads `GET <base>/server_info` (then `/get_server_info`, 256 KiB) for up to three candidate bases (the scanned path's up to two ancestor prefixes, deepest first, then the origin root) and attributes SGLang from a `model_path` string, an `internal_states` list, an integer `tp_size`, a `dtype` string and one of `tokenizer_path`, `served_model_name` or `launch_command` (recording a bounded PEP 440 `version` when present); when `/server_info` is not attributed it falls back to the public `/model_info` or `/get_model_info` document (64 KiB), requiring a `model_path` string, a `served_model_name` string or list, boolean `is_generation`, and one of `tokenizer_path`, `architectures` or `model_type`. From `/server_info` it records, but never reproduces, the names of the `api_key`, `admin_api_key` and `ssl_keyfile_password` fields whose string value is not `<redacted>` (nor `""`, `none`, `null` or `********`), and the `--api-key`, `--admin-api-key` or `--ssl-keyfile-password` flags in `launch_command` whose value is not one of those redaction tokens and does not start with `--`. For each attributed base it then sends one anonymous `POST <base>/get_weights_by_name` with the JSON body `{"name":"__ostorlab_sglang_weight_probe__"}` (8 KiB response cap); a JSON 200/400/500 object body is the handler answer and a JSON 422 object body is the request-validation answer (the key gate did not refuse either), while 401/403 is the key-gated answer, a 404 means the route is absent, a 405 means POST is refused on it, and an empty body, a non-JSON content type or a redirect is not evidence either. At most 12 anonymous GETs and 3 anonymous POSTs under one 20-second deadline, with no redirect, retry, credential, cookie or state change; the synthetic name cannot match a served weight and the response body is discarded. The verdict is behavioural, so a 0.5.x build with the redaction and route gating backported is a clean negative. It never requests the four weight-update and transfer routes the advisory names (`/init_weights_update_group`, `/update_weights_from_distributed`, `/init_weights_send_group_for_remote_instance`, `/send_weights_to_remote_instance`), so a server that drops `/get_weights_by_name` while leaving them open goes unreported. See [docs/cve-2026-15977-15978.md](docs/cve-2026-15977-15978.md).
 - **CVE-2026-162586 (Pika agent install-script command injection):** sends anonymous `GET` requests only. It tries at most three candidate bases — the scanned path's up to two ancestor prefixes, deepest first, then the origin root — reading `GET <base>/api/config` (64 KiB) at each, and requires Pika's runtime document: an `apiVersion` string, a `system` object whose `version` equals `legacySystemConfig.Version` and whose `logo` is `/api/logo`, `system.nameEn`/`system.nameZh` strings with at least one non-empty, `theme.id`/`theme.version` strings, and a `features` object. Under the attributed base, `GET <base>/api/agent/install.sh` (4 KiB) must answer HTTP 400 with the exact `token不能为空` refusal. It then requests `GET <base>/api/agent/install.sh?token=<encoded>` (256 KiB) with a token that closes the quoted `download_url` value and appends `echo PIKA_<12 hex>`, and reports only when the returned `text/plain` bash script carries the shipped `pika-agent` and `/api/agent/downloads/agent-` markers and its `download_url` line runs that canary. At most five anonymous GETs under one 20-second deadline; no redirect, retry, credential, cookie, request body or state change, and the returned script is never executed. The `/api/config` release is recorded but is not a gate, so a fixed backport that keeps a 0.3.0 banner is a clean negative; an unconfigured install URL, a fixed 0.3.1 build and a safely quoted script are not reported. See [docs/cve-2026-162586.md](docs/cve-2026-162586.md).
 - **CVE-2026-162577 (Youtube-dl-REST subtitle locale command injection):** sends anonymous requests only — one landing GET per candidate base (at most three) and, on each attributed base, up to three `POST /y2b/subtitle` JSON requests (a normal-locale baseline, one payload whose `locale` closes the single-quoted `--sub-lang` argument and runs `sleep 4`, and a trailing normal-locale control), at most twelve requests in total. All requests share one 30-second deadline with a 24 KiB landing cap and 8 KiB body caps; no redirect, retry, credential, cookie or state change. The only injected command is `sleep`: it reads no file, contacts no host and changes no state. The finding rests on the injected request taking at least three seconds and at least three seconds longer than the baseline control, with the trailing control answering in under three seconds again — with all three responses carrying the product's own `{"success":false}` refusal and no vulnerability-specific body marker used; see [docs/cve-2026-162577.md](docs/cve-2026-162577.md).
@@ -981,15 +982,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 869 |
+| CVEs checked automatically during an `oxo` scan | 870 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **954** |
+| **Unique CVEs covered** | **955** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 31 December 2026._
 
-The yearly lists below contain 954 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 955 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -1000,7 +1001,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (869 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (870 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1163,7 +1164,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **954 unique CVEs**, including 869 with remote checks and 85
+The table lists **955 unique CVEs**, including 870 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1171,7 +1172,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 570 | 63 | 633 |
+| 2026 | 571 | 63 | 634 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1186,9 +1187,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **869** | **85** | **954** |
+| **Total** | **870** | **85** | **955** |
 
-<details><summary><b>2026 — 633 CVEs</b></summary>
+<details><summary><b>2026 — 634 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
@@ -1196,6 +1197,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | [CVE-2026-15978](agent/exploits/cve_2026_15977_15978.py) | [SGLang unauthenticated weight-management endpoints](docs/cve-2026-15977-15978.md) | Remote |
 | [CVE-2026-15977](agent/exploits/cve_2026_15977_15978.py) | [SGLang /server_info credential disclosure](docs/cve-2026-15977-15978.md) | Remote |
 | [CVE-2026-162879](agent/exploits/cve_2026_162879.py) | [Magic unauthenticated OpenAI download file read](docs/cve-2026-162879.md) | Remote |
+| [CVE-2026-162432](agent/exploits/cve_2026_162432.py) | [Project Nessie anonymous-path dot-segment authentication bypass](docs/cve-2026-162432.md) | Remote |
 | [CVE-2026-162586](agent/exploits/cve_2026_162586.py) | [Pika agent install-script command injection](docs/cve-2026-162586.md) | Remote |
 | [CVE-2026-162577](agent/exploits/cve_2026_162577.py) | [Youtube-dl-REST unauthenticated OS command injection in the subtitle locale](docs/cve-2026-162577.md) | Remote |
 | [CVE-2026-162301](agent/exploits/cve_2026_162301.py) | [TubeHaus public-mode handler authorization bypass](docs/cve-2026-162301.md) | Remote |
