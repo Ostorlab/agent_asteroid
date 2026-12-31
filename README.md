@@ -38,6 +38,7 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-162563 (XWiki Platform ActionFilter WEB-INF path traversal):** sends anonymous `GET` requests only. It attributes XWiki Platform from its public REST root (`version` plus a `/rest/wikis` link, `Accept: application/json`) or, when REST is disabled, from its `data-xwiki-*` page attributes and licence footer, trying at most three context candidates. It then requires a direct `GET <context>/WEB-INF/web.xml` not to return the deployment descriptor, and sends `GET <context>/bin/view/Main/WebHome?action_..%2FWEB-INF%2Fweb.xml%3F` with the encoded parameter name preserved on the wire; it reports only when that answers HTTP 200 with an XML content type and both `<web-app` and `<display-name>XWiki</display-name>`. A random non-existent `WEB-INF/ostorlab-<nonce>.xml` through the same parameter shape must not return the descriptor; a redirect, timeout, transport error or unresolved control withholds the finding. At most nine anonymous GETs under one 20-second deadline with 128 KiB caps and no redirects or retries; no credential, cookie, request body or state change, and it never requests `xwiki.cfg`, `hibernate.cfg.xml` or any other product data and discards the body. The REST release is recorded but is not a gate, so a fixed backport that keeps an old banner is a clean negative. See [docs/cve-2026-162563.md](docs/cve-2026-162563.md).
 - **CVE-2026-162586 (Pika agent install-script command injection):** sends anonymous `GET` requests only. It tries at most three candidate bases — the scanned path's up to two ancestor prefixes, deepest first, then the origin root — reading `GET <base>/api/config` (64 KiB) at each, and requires Pika's runtime document: an `apiVersion` string, a `system` object whose `version` equals `legacySystemConfig.Version` and whose `logo` is `/api/logo`, `system.nameEn`/`system.nameZh` strings with at least one non-empty, `theme.id`/`theme.version` strings, and a `features` object. Under the attributed base, `GET <base>/api/agent/install.sh` (4 KiB) must answer HTTP 400 with the exact `token不能为空` refusal. It then requests `GET <base>/api/agent/install.sh?token=<encoded>` (256 KiB) with a token that closes the quoted `download_url` value and appends `echo PIKA_<12 hex>`, and reports only when the returned `text/plain` bash script carries the shipped `pika-agent` and `/api/agent/downloads/agent-` markers and its `download_url` line runs that canary. At most five anonymous GETs under one 20-second deadline; no redirect, retry, credential, cookie, request body or state change, and the returned script is never executed. The `/api/config` release is recorded but is not a gate, so a fixed backport that keeps a 0.3.0 banner is a clean negative; an unconfigured install URL, a fixed 0.3.1 build and a safely quoted script are not reported. See [docs/cve-2026-162586.md](docs/cve-2026-162586.md).
 - **CVE-2026-162577 (Youtube-dl-REST subtitle locale command injection):** sends anonymous requests only — one landing GET per candidate base (at most three) and, on each attributed base, up to three `POST /y2b/subtitle` JSON requests (a normal-locale baseline, one payload whose `locale` closes the single-quoted `--sub-lang` argument and runs `sleep 4`, and a trailing normal-locale control), at most twelve requests in total. All requests share one 30-second deadline with a 24 KiB landing cap and 8 KiB body caps; no redirect, retry, credential, cookie or state change. The only injected command is `sleep`: it reads no file, contacts no host and changes no state. The finding rests on the injected request taking at least three seconds and at least three seconds longer than the baseline control, with the trailing control answering in under three seconds again — with all three responses carrying the product's own `{"success":false}` refusal and no vulnerability-specific body marker used; see [docs/cve-2026-162577.md](docs/cve-2026-162577.md).
 - **CVE-2026-162435 (Pangolin semicolon path-rule bypass):** sends anonymous GETs only — one attribution control GET, then for each of 12 common Bypass Auth prefixes one direct-child GET and, only when that child reaches the backend, one `/<prefix>/..;/<control leaf>` GET (at most 25 GETs). Each request has a 15-second timeout and a 64 KiB body cap; no shared deadline is enforced, so the worst case is about 375 seconds. No redirect, retry, credential, cookie, request body or state change. The control leaf is random and matches no real protected document: its response is fetched only through the traversal, compared with the direct-child response, and discarded. The finding confirms the path-rule bypass, not disclosure of a specific document; see [docs/cve-2026-162435.md](docs/cve-2026-162435.md).
@@ -978,15 +979,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 865 |
+| CVEs checked automatically during an `oxo` scan | 866 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **950** |
+| **Unique CVEs covered** | **951** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
-_Coverage snapshot: 30 December 2026._
+_Coverage snapshot: 31 December 2026._
 
-The yearly lists below contain 950 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 951 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -997,7 +998,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (865 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (866 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1160,7 +1161,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **950 unique CVEs**, including 865 with remote checks and 85
+The table lists **951 unique CVEs**, including 866 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1168,7 +1169,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 566 | 63 | 629 |
+| 2026 | 567 | 63 | 630 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1183,12 +1184,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **865** | **85** | **950** |
+| **Total** | **866** | **85** | **951** |
 
-<details><summary><b>2026 — 629 CVEs</b></summary>
+<details><summary><b>2026 — 630 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-162563](agent/exploits/cve_2026_162563.py) | [XWiki Platform ActionFilter unauthenticated WEB-INF path traversal](docs/cve-2026-162563.md) | Remote |
 | [CVE-2026-162586](agent/exploits/cve_2026_162586.py) | [Pika agent install-script command injection](docs/cve-2026-162586.md) | Remote |
 | [CVE-2026-162577](agent/exploits/cve_2026_162577.py) | [Youtube-dl-REST unauthenticated OS command injection in the subtitle locale](docs/cve-2026-162577.md) | Remote |
 | [CVE-2026-162301](agent/exploits/cve_2026_162301.py) | [TubeHaus public-mode handler authorization bypass](docs/cve-2026-162301.md) | Remote |
