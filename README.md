@@ -38,6 +38,7 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-19490 (Citrix NetScaler ADC/Gateway SAML nFactor authentication bypass):** sends at most four anonymous requests under one 20-second deadline. It attributes NetScaler from the login-page `GET /logon/LogonPoint/tmindex.html` Content-Security-Policy tokens (`citrixng://`, `com.citrix.nsgclient://`, `nsgcepa://`, `/nscsp_violation/report_uri`) or, when absent, from the product's landing markers (a `Citrix NetScaler`/`NetScaler` Server header, `ELS-NETSCALER` cookie, or `NetScaler`/`NETSCALER-<release>` body marker), trying at most one landing fallback. It then sends two anonymous `POST /cgi/samlauth` form requests whose `RelayState` base64-decodes to the only validated-safe 20-byte length (`ctx=` plus 16 bytes): the probe filler is 16 NUL bytes and the same-length control is 16 `A` bytes. It reports only when the probe answers HTTP 500 carrying internal error `43524` and the control answers HTTP 200 `Malformed Assertion`; a patched build answers `Malformed Assertion` to both, while a flat 500/`43524`, a generic 43549 error, a 404, a redirect, a timeout or an unresolved control withholds the finding. It never sweeps `RelayState` lengths, never sends a session-producing or crash-capable length, sends no credential or cookie, follows no redirect, changes no state and discards the body; 64 KiB response caps apply. The appliance is proprietary, so the development fixture is a protocol-faithful mock with an independent oracle and real-device validation pending. See [docs/cve-2026-19490.md](docs/cve-2026-19490.md).
 - **CVE-2026-162563 (XWiki Platform ActionFilter WEB-INF path traversal):** sends anonymous `GET` requests only. It attributes XWiki Platform from its public REST root (`version` plus a `/rest/wikis` link, `Accept: application/json`) or, when REST is disabled, from its `data-xwiki-*` page attributes or its licence footer, trying at most three context candidates. It then requires a direct `GET <context>/WEB-INF/web.xml` not to return the deployment descriptor, and sends `GET <context>/bin/view/Main/WebHome?action_..%2FWEB-INF%2Fweb.xml%3F` with the encoded parameter name preserved on the wire; it reports only when that answers HTTP 200 with an XML content type, an XML declaration, and both `<web-app` and `<display-name>XWiki</display-name>`. A random non-existent `WEB-INF/ostorlab-<nonce>.xml` through the same parameter shape must not return the descriptor; a redirect, timeout, transport error or unresolved control withholds the finding. At most nine anonymous GETs under one 20-second deadline with 128 KiB response caps and no redirects or retries; no credential, cookie, request body or state change. It never requests `xwiki.cfg`, `hibernate.cfg.xml` or any other product data and discards the fetched body after the marker check. The REST release is recorded but is not a gate, so a fixed backport that keeps an old banner is a clean negative. See [docs/cve-2026-162563.md](docs/cve-2026-162563.md).
 - **CVE-2026-162879 (Magic OpenAI download unauthenticated file read):** sends anonymous `GET` requests only. For each of at most three candidate bases (the scanned path's up to two ancestor prefixes, deepest first, then the origin root) it reads `<base>/magic/system/ping` (8 KiB) and requires HTTP 200 with a JSON content type and Magic's `{"result":"success"}` document, then reads `<base>/magic/system/openai/download-txt?file=README.md` (16 KiB) and requires HTTP 200, a `text/plain` content type, an attachment content disposition and both shipped README markers (`# Folder for PDF documents`, `OpenAI Machine Learning model`). Under the attributed base it reads `<base>/magic/system/openai/download-txt?file=../../../../system/openai/download-txt.get.hl` (64 KiB) and reports only when that answers as the same text/plain attachment with the handler's own source markers (`Returns the specified OpenAI training TXT file to the client.`, `/etc/system/openai/pdf/` and `io.stream.open-file`), so four `../` segments reached the `files/` root. The random missing plain filename `ostorlab-<16 hex>.txt` (64 KiB), requested through the same `download-txt?file=` route, must answer HTTP 500 with a JSON content type and the product's own `Guru meditation` error; a redirect, timeout, transport error or unresolved control withholds the finding. It never requests `files/config/appsettings.json`, `files/data/magic.db` or any credential or setting, retains no body content and changes no state; it confirms the unauthenticated file read, not the JWT-forgery and code-execution chain. At most twelve anonymous GETs under one 20-second deadline; no redirect, retry, credential, cookie or request body. See [docs/cve-2026-162879.md](docs/cve-2026-162879.md).
 - **CVE-2026-162000 (upload-server-1 unauthenticated management APIs):** sends anonymous `GET` requests only. For each of at most three candidate bases (the scanned path's up to two ancestor prefixes, deepest first, then the origin root) it reads `<base>/api/config` (8 KiB) and requires HTTP 200 with a JSON content type, a boolean `isInAdminMode` and a non-empty string `logFile`; it then requires `<base>/api/log-watcher/log` (256 KiB) to return a JSON array of strings and `<base>/api/command-executor/command` (256 KiB) to return a JSON array, both HTTP 200, so the management APIs answer without a credential. It reads `<base>/api/log-watcher/log/size?absolutePath=<logFile>` (4 KiB) and requires HTTP 200 with an integer `sizeInBytes`, which shows the log API serves the server's own configured log file. It never reads log content, registers or executes a command, opens a WebSocket, sends a credential or changes state; the finding confirms the missing authentication and, when `isInAdminMode` is true, names the command-registration path the advisory rates as remote code execution without exercising it; the configured `logFile` path is used only for the size query and is not recorded in the finding. A redirect, timeout, transport error, non-JSON body or a non-200 status on any of the four reads (including 401/403 and 404) withholds the finding. At most twelve anonymous GETs under one 15-second deadline. See [docs/cve-2026-162000.md](docs/cve-2026-162000.md).
@@ -983,15 +984,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 871 |
+| CVEs checked automatically during an `oxo` scan | 872 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **956** |
+| **Unique CVEs covered** | **957** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 31 December 2026._
 
-The yearly lists below contain 956 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 957 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -1002,7 +1003,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (871 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (872 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1165,7 +1166,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **956 unique CVEs**, including 871 with remote checks and 85
+The table lists **957 unique CVEs**, including 872 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1173,7 +1174,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 572 | 63 | 635 |
+| 2026 | 573 | 63 | 636 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1188,12 +1189,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **871** | **85** | **956** |
+| **Total** | **872** | **85** | **957** |
 
-<details><summary><b>2026 — 635 CVEs</b></summary>
+<details><summary><b>2026 — 636 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-19490](agent/exploits/cve_2026_19490.py) | [Citrix NetScaler ADC/Gateway SAML nFactor authentication bypass](docs/cve-2026-19490.md) | Remote |
 | [CVE-2026-162000](agent/exploits/cve_2026_162000.py) | [upload-server-1 unauthenticated log-watcher and command-executor APIs](docs/cve-2026-162000.md) | Remote |
 | [CVE-2026-162563](agent/exploits/cve_2026_162563.py) | [XWiki Platform ActionFilter unauthenticated WEB-INF path traversal](docs/cve-2026-162563.md) | Remote |
 | [CVE-2026-15978](agent/exploits/cve_2026_15977_15978.py) | [SGLang unauthenticated weight-management endpoints](docs/cve-2026-15977-15978.md) | Remote |
