@@ -9,7 +9,11 @@ whose `staticFn()` resolves the caller-controlled path with
 `path.normalize(DIR_ROOT + req.url)` and passes the result to
 `res.sendFile()` without checking that it stays inside the package directory.
 A raw request carrying `..` segments under the editor prefix therefore reads
-any file the server process can read, without authentication.
+any file the server process can read, without authentication. A request such as
+`GET /edward/../../../../etc/hostname` climbs past the install path, and
+`path.normalize()` collapses the result to `/etc/hostname` once the up-segments
+reach `/` — extra `..` segments are harmless there, which is why the detector
+sends twelve.
 
 | Package | CVE | Affected | Fixed | Fix commit | Score |
 | --- | --- | --- | --- | --- | --- |
@@ -60,12 +64,15 @@ v16.0.6 lines 180–183, deepword v11.0.3 lines 187–190, qword v1.1.25 lines
 
 1. It walks at most three deployment-prefix bases from the scanned URL,
    deepest first and always ending at the origin root, reading `GET <base>/`
-   (128 KiB cap, stopped early once a product landing matches).
-2. It attributes one package from the shipped standalone landing: the exact
-   `<title>` and editor script marker (`<title>Edward</title>` plus
-   `/edward/edward.js`, `<title>Dword</title>` plus `/dword/dword.js`,
-   `<title>Deepword</title>` plus `/deepword/deepword.js`, or
-   `<title>Dword</title>` plus `/qword/qword.js`). A landing matching zero or
+   (128 KiB cap, read to completion so a landing carrying a second package's
+   markers is rejected rather than truncated).
+2. It attributes one package from the shipped standalone landing, which must
+   answer HTTP 200 `text/html` and contain both the exact `<title>` and the
+   literal script tag (`<title>Edward</title>` plus
+   `<script src="/edward/edward.js"></script>`, `<title>Dword</title>` plus
+   `<script src="/dword/dword.js"></script>`, `<title>Deepword</title>` plus
+   `<script src="/deepword/deepword.js"></script>`, or `<title>Dword</title>`
+   plus `<script src="/qword/qword.js"></script>`). A landing matching zero or
    more than one package is not attributed.
 3. Under the attributed base it requests a random missing file through the
    same raw traversal shape,
@@ -73,8 +80,9 @@ v16.0.6 lines 180–183, deepword v11.0.3 lines 187–190, qword v1.1.25 lines
    literal `..` segments on the wire; it requires HTTP 404 or 410 so a
    catch-all that serves a file for every traversal path is rejected.
 4. It then requests `GET <base>/<prefix>/<12×../>etc/hostname` and reports only
-   for HTTP 200 with a hostname-shaped body (at most 253 characters, optional
-   trailing newline). The body is discarded.
+   for HTTP 200 with a hostname-shaped body — at most 253 characters,
+   alphanumeric at both ends, ASCII letters, digits, dots and hyphens only,
+   plus an optional trailing LF, CR or CRLF. The body is discarded.
 
 The check sends anonymous `GET` requests only, at most nine under one
 20-second deadline, with 8 KiB file caps. It sends no credential, cookie or
@@ -114,10 +122,12 @@ the evidence contract emit no finding.
 - **Prefix must match the route default:** the check uses each package's
   default prefix (`/edward`, `/dword`, `/deepword`, `/qword`). A deployment
   that passes a different `prefix` option is not detected.
-- **Non-hostname HTTP 200 body (misreport path):** a handler that returns a
-  hostname-shaped body for the traversal path without serving `/etc/hostname`
-  can be reported; the missing-file control and landing markers bound this,
-  but the body is not compared with the target's real hostname.
+- **Hostname-shaped 200 body from a non-`/etc/hostname` handler (misreport
+  path):** a handler that answers the traversal path with an HTTP 200 body
+  matching the hostname shape (which rejects a hostname containing an
+  underscore) without serving `/etc/hostname` is reported; the missing-file
+  control and the landing markers bound this, but the body is never compared
+  with the target's real hostname.
 - **No version gate:** a fixed build, or a backport carrying the containment
   guard with an old landing, is a clean negative; an older package with the
   guard patched in is also negative.
@@ -187,7 +197,9 @@ printf 'GET /edward/../../../../../../../../../../../../etc/hostname HTTP/1.1\r\
 ```
 
 A vulnerable package answers HTTP 200 with the host's hostname; a fixed
-release answers HTTP 404.
+release answers HTTP 404. Swap `/edward` for `/dword`, `/deepword` or `/qword`
+for the other three packages; the twelve `..` segments are the same depth the
+detector sends.
 
 ## What is the companion fingerprint?
 
@@ -206,8 +218,9 @@ and rejected title-only, script-only, unrelated and backend-only lookalikes.
    `qword` to **1.1.26** or later, or apply each package's containment-guard
    commit listed above.
 2. If updating is not possible immediately, do not expose the standalone
-   editor server to untrusted networks, and reject request targets containing
-   `..` segments under the editor prefix at the reverse proxy or WAF.
+   editor server, or any host application that mounts the editor router under
+   its prefix, to untrusted networks; reject request targets carrying `..`
+   segments under the editor prefix at the reverse proxy or WAF.
 3. Review the editor server's access logs for traversal requests under the
    editor prefix and assess disclosure of files the server process could read
    (for example configuration or source files).
