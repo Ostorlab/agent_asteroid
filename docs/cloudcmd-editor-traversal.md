@@ -4,7 +4,8 @@ Four sibling web-editor packages maintained under the CloudCmd organisation
 share the same static-file handler: **edward** (CVE-2026-163931), **dword**
 (CVE-2026-163932), **deepword** (CVE-2026-163933) and **qword**
 (CVE-2026-163934). In affected releases each package mounts a router at a
-fixed prefix whose `staticFn()` resolves the caller-controlled path with
+package-specific prefix (default `/edward`, `/dword`, `/deepword` or `/qword`)
+whose `staticFn()` resolves the caller-controlled path with
 `path.normalize(DIR_ROOT + req.url)` and passes the result to
 `res.sendFile()` without checking that it stays inside the package directory.
 A raw request carrying `..` segments under the editor prefix therefore reads
@@ -24,9 +25,9 @@ landing still carries the title `Dword` although its editor script is
 
 ## What causes the traversal, and what fixed it?
 
-Each package's `server/index.js` registers `router.route(\`${prefix}/*path\`)`
-with a middleware that strips the editor prefix from `req.url` and after its
-other handlers calls `staticFn()`:
+Each package's `server/index.js` registers `router.route()` for the
+`${prefix}/*path` pattern with a middleware that strips the editor prefix
+from `req.url` and after its other handlers calls `staticFn()`:
 
 ```js
 function staticFn(req, res) {
@@ -87,19 +88,19 @@ with the containment guard applied is also a clean negative.
 
 A positive finding confirms that the attributed CloudCmd editor package
 resolved a raw request carrying `..` segments outside its package directory
-and served the host's `/etc/hostname` file without authentication — the
-behaviour fixed by the containment guard in the releases above. It does not
+and served a hostname-shaped body (at most 253 characters, optional trailing
+newline) from `/etc/hostname` without authentication — the traversal and
+response shape fixed by the containment guard in the releases above. It does not
 claim that `/etc/passwd`, a credential or any other file was read, and it does
 not claim code execution.
 
 ## What does the detector miss or misreport?
 
 The detector misses deployments whose landing is not the package's standalone
-editor page (for example when the router is mounted inside another
-application whose own landing is served at `/`), hosts without a readable
-`/etc/hostname`, and deployments behind a reverse proxy that normalises dot
-segments before forwarding; timeouts, redirects, transport errors and
-responses outside the evidence contract emit no finding.
+editor page, hosts without a readable `/etc/hostname`, deployments behind a
+reverse proxy that normalises dot segments, and deployments that override the
+package prefix; timeouts, redirects, transport errors and responses outside
+the evidence contract emit no finding.
 
 - **Attribution requires the package landing:** the marker pair is the shipped
   standalone `index.html`. A host application that serves its own landing at
@@ -113,6 +114,10 @@ responses outside the evidence contract emit no finding.
 - **Prefix must match the route default:** the check uses each package's
   default prefix (`/edward`, `/dword`, `/deepword`, `/qword`). A deployment
   that passes a different `prefix` option is not detected.
+- **Non-hostname HTTP 200 body (misreport path):** a handler that returns a
+  hostname-shaped body for the traversal path without serving `/etc/hostname`
+  can be reported; the missing-file control and landing markers bound this,
+  but the body is not compared with the target's real hostname.
 - **No version gate:** a fixed build, or a backport carrying the containment
   guard with an old landing, is a clean negative; an older package with the
   guard patched in is also negative.
@@ -178,7 +183,7 @@ Or reproduce the traversal by hand on a non-production instance (the request
 returns only the host file and changes nothing):
 
 ```sh
-printf 'GET /edward/../../../../../../etc/hostname HTTP/1.1\r\nHost: editor.example:1337\r\nConnection: close\r\n\r\n' | nc editor.example 1337
+printf 'GET /edward/../../../../../../../../../../../../etc/hostname HTTP/1.1\r\nHost: editor.example:1337\r\nConnection: close\r\n\r\n' | nc editor.example 1337
 ```
 
 A vulnerable package answers HTTP 200 with the host's hostname; a fixed
@@ -187,9 +192,9 @@ release answers HTTP 404.
 ## What is the companion fingerprint?
 
 The web product family is owned by `Ostorlab/agent_whatweb`. The companion
-fingerprint was delivered alongside this rule in the companion pull request,
-which adds `plugins/edward.rb`, `plugins/dword.rb`, `plugins/deepword.rb` and
-`plugins/qword.rb`. Each plugin matches the package's shipped standalone
+fingerprint ships in [Ostorlab/agent_whatweb#367](https://github.com/Ostorlab/agent_whatweb/pull/367)
+(agent_whatweb 2.0.136), which adds `plugins/edward.rb`, `plugins/dword.rb`,
+`plugins/deepword.rb` and `plugins/qword.rb`. Each plugin matches the package's shipped standalone
 landing (`<title>` plus its editor script path) and reads no release; version
 extraction is a recorded gap because the landing carries no release. WhatWeb
 0.6.4 identified the real vulnerable and fixed landings of all four packages
