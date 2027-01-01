@@ -38,6 +38,7 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-163740 (Dolibarr ERP CRM LDAP empty-password authentication bypass):** sends anonymous `GET` requests only, at most fifteen under one 20-second deadline with 64 KiB landing and 16 KiB WebDAV caps. For each candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root) it reads `GET <base>/` (then `/index.php` only when `/` is not a Dolibarr login page) and requires the Dolibarr login page: a `<title>` carrying `@ <release>`, the `Dolibarr.setContextVars` runtime block with a `DOL_VERSION` value, the `actionlogin` input with value `login`, and a Dolibarr product marker (`dolibarr.org`, `dolibarr_logo` or `theme/dolibarr`). Under the attributed base it requests `GET <base>/dav/fileserver.php` without a credential and requires HTTP 401 with a `WWW-Authenticate` Basic realm naming `Dolibarr` and `WebDAV` plus a SabreDAV body; it then requests the same endpoint with Basic credentials for the default login `admin` and an empty password and requires HTTP 200 or 207 with a SabreDAV response (`X-Sabre-Version` header or SabreDAV body). Finally it requests the same endpoint with Basic credentials for `admin` and a fixed synthetic wrong password and requires HTTP 401 with the same Dolibarr challenge, so an endpoint that accepts any password and a string-bearing catch-all are rejected. It reports only when the empty password is accepted while the wrong password is refused; a build containing the fix (`5d83bee`, PR #44939) returns 401 for the empty password, and when the DAV module is disabled the route renders the login page without the challenge. The landing release is recorded but is not a gate, so a fixed backport that keeps an old banner is a clean negative. It never establishes a browser session, reads no file or record, sends no cookie or request body, follows no redirect and changes no state; it confirms the empty-password WebDAV authentication bypass, not the use of a resulting session or the SOAP, API-login or OpenID-enabled web-login paths. See [docs/cve-2026-163740.md](docs/cve-2026-163740.md).
 - **CVE-2026-19490 (Citrix NetScaler ADC/Gateway SAML nFactor authentication bypass):** sends at most four anonymous requests under one 20-second deadline. It attributes NetScaler from the login-page `GET /logon/LogonPoint/tmindex.html` Content-Security-Policy tokens (`citrixng://`, `com.citrix.nsgclient://`, `nsgcepa://`, `/nscsp_violation/report_uri`) or landing markers on that logon response (a `Citrix NetScaler`/`NetScaler` Server header, `ELS-NETSCALER` cookie, or case-insensitive `NetScaler`/`NETSCALER-<release>` body marker), with one fallback `GET /` applying the same CSP-token and landing-marker checks only when the logon response carries none. It then sends one anonymous `POST /cgi/samlauth` form request with a `RelayState` base64-decoding to a validated-safe 20-byte value (`ctx=` plus 16 NUL bytes) and, only when that answers HTTP 500 / `43524`, a same-length control (`ctx=` plus 16 `A` bytes). It reports only when the probe answers HTTP 500 carrying internal error `43524` and the control answers HTTP 200 `Malformed Assertion`; a patched build answers the probe with `Malformed Assertion` and is never sent the control, while the finding is withheld on a flat 500/`43524`, a generic 43549 error, a 404, a redirect, a timeout or an unresolved control. It never sweeps `RelayState` lengths, never sends a session-producing or crash-capable length, sends no credential or cookie, follows no redirect, changes no state and discards each response body; 64 KiB response caps apply. The appliance is proprietary, so the development fixture is a protocol-faithful mock with an independent oracle and real-device validation pending. See [docs/cve-2026-19490.md](docs/cve-2026-19490.md).
 - **CVE-2026-163463 (Librarr unauthenticated OPDS library listing and book download):** sends anonymous `GET` requests only. For each candidate base — the scanned path's up to two ancestor prefixes, deepest first, then the origin root — it reads `GET <base>/api/health` (16 KiB) and `GET <base>/` (16 KiB) and requires `<title>Librarr</title>` and the `/static/react/librarr.js` asset plus a JSON health document with `status` `ok`, a release in 0.9.0 through 1.4.0 inclusive, integer `library_items` and `sources_enabled`, a `go_version` starting `go` and integer `uptime_seconds`. It requires `GET <base>/api/library` (8 KiB) to answer HTTP 401 JSON `Authentication required` so an open-by-design instance is rejected, then requires `GET <base>/opds/books` (64 KiB) to answer HTTP 200 `application/atom+xml` with the `urn:librarr:library` acquisition feed, `My Library`, an acquisition link relation whose `type` is `application/atom+xml;profile=opds-catalog;kind=acquisition`, `opensearch:totalResults` of at least one and an item `/opds/download/<id>` link. It requests only that advertised id's download with `Range: bytes=0-15` (16 bytes read and discarded) and reports only for HTTP 200/206 with one of the allowed book/audiobook media types (`application/epub+zip`, `application/pdf`, `application/x-mobipocket-ebook`, `application/x-mobi8-ebook`, `audio/mpeg`, `audio/mp4`, `application/x-cbz`, `application/x-cbr`, `application/octet-stream`) and an `attachment` content disposition (bare or with a `filename=`/`filename*=` parameter). At most fifteen anonymous GETs under one 20-second deadline; no credential, cookie, request body, redirect or state change, and no book title, author, filename or content is retained. A fixed auth-configured build (1.4.1 or a backport retaining the old banner) answers 401 on `/opds`; an open instance answers 200 on `/api/library`, and an empty library or out-of-range release is not reported. See [docs/cve-2026-163463.md](docs/cve-2026-163463.md).
 - **CVE-2026-162407 (Xnote unauthenticated code-preview file read):** sends anonymous `GET` requests only. For each candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root) it reads `GET <base>/note/public` (64 KiB) and requires HTTP 200 with Xnote's public landing markers (`<title>Xnote</title>`, `/_static/js/app.build.js` and `xnote.config.serverHome`); Xnote's `web.py` handlers emit no `Content-Type`, so an empty content type is accepted while an explicit non-HTML type is not. It then requires `GET <base>/code/preview?path=./README.md` (64 KiB) to answer HTTP 200 with the `Xnote | README.md` preview page, the `markdown-input` textarea and the shipped `# Xnote` heading, and reads `GET <base>/code/preview?path=./config/version.txt` (64 KiB), reporting only when that answers HTTP 200 with the `Xnote | version.txt` preview title and a `master-YYYY.MM.DD` or `develop-YYYY.MM.DD` value in the textarea. A random missing file `GET <base>/code/preview?path=./config/ostorlab-<16 hex>.txt` (64 KiB) must answer HTTP 200 with the handler's own `Xnote | ostorlab-<nonce>.txt` title, `markdown-input` textarea and literal `does not exists` message without the version marker, so a catch-all is rejected. The fixed commit answers 303 to `/login` for `/code/preview?path=./config/version.txt` and the missing-file control and is a clean negative; the check is behavioural, so a fixed build retaining an old version banner is not reported. At most twelve anonymous GETs under one 20-second deadline with 64 KiB caps; no redirect, retry, credential, cookie, request body or state change, and no database, note, session or other user data is requested or retained. See [docs/cve-2026-162407.md](docs/cve-2026-162407.md).
@@ -987,15 +988,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 873 |
+| CVEs checked automatically during an `oxo` scan | 874 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **958** |
+| **Unique CVEs covered** | **959** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
-_Coverage snapshot: 31 December 2026._
+_Coverage snapshot: 1 January 2027._
 
-The yearly lists below contain 958 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 959 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -1006,7 +1007,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (873 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (874 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1169,7 +1170,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **958 unique CVEs**, including 873 with remote checks and 85
+The table lists **959 unique CVEs**, including 874 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1177,7 +1178,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 574 | 63 | 637 |
+| 2026 | 575 | 63 | 638 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1192,12 +1193,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **873** | **85** | **958** |
+| **Total** | **874** | **85** | **959** |
 
-<details><summary><b>2026 — 637 CVEs</b></summary>
+<details><summary><b>2026 — 638 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-163740](agent/exploits/cve_2026_163740.py) | [Dolibarr ERP CRM LDAP empty-password authentication bypass](docs/cve-2026-163740.md) | Remote |
 | [CVE-2026-19490](agent/exploits/cve_2026_19490.py) | [Citrix NetScaler ADC/Gateway SAML nFactor authentication bypass](docs/cve-2026-19490.md) | Remote |
 | [CVE-2026-163463](agent/exploits/cve_2026_163463.py) | [Librarr unauthenticated OPDS library listing and book download](docs/cve-2026-163463.md) | Remote |
 | [CVE-2026-162407](agent/exploits/cve_2026_162407.py) | [Xnote unauthenticated code-preview arbitrary file read](docs/cve-2026-162407.md) | Remote |
