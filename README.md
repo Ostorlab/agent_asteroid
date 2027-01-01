@@ -2310,19 +2310,22 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
   [docs/cve-2026-32855.md](docs/cve-2026-32855.md).
 - Credential-bypass checks that mint a token from a public in-product secret
   confirm it is accepted using non-sensitive identity, RBAC or version-metadata
-  endpoints, except for the explicit read-only exception enumerated under
-  "Checks that need more than a metadata read" (CVE-2026-155113). These
-  checks do not read user records, API tokens or per-user data and do not
-  change state. Except for the enumerated CVE-2026-155113 exception — the
-  anonymous `/api/config` layout envelope and the three backup-scheduling keys
-  (`lastBackupTime`, `nextBackupTime`, `backupExists`), checked for presence
-  only — the inspected bodies are limited to the forged token's own echoed
-  claims, non-sensitive release metadata (such as `GetVersion`), the
-  non-sensitive RBAC role listing (checked only for shape and never reported),
-  and, for an elevated-role proof, a missing-resource
-  response envelope that cannot contain application data. Default-credential
-  checks read the affected account's own metadata and are documented in their
-  modules.
+  endpoints, except for the explicit read-only exceptions enumerated under
+  "Checks that need more than a metadata read" (CVE-2026-155113 and
+  CVE-2026-163630). These checks do not read user records, API tokens or
+  per-user data and do not change state. Except for the enumerated
+  CVE-2026-155113 exception — the anonymous `/api/config` layout envelope and
+  the three backup-scheduling keys (`lastBackupTime`, `nextBackupTime`,
+  `backupExists`), checked for presence only — and the enumerated
+  CVE-2026-163630 exception — `GET <base>/api/projects/` fetched only to verify
+  the opening `{"projects": [` envelope, with the rest of the body discarded
+  without parsing, retaining or reporting project, user or account records —
+  the inspected bodies are limited to the forged token's own echoed claims,
+  non-sensitive release metadata (such as `GetVersion`), the non-sensitive RBAC
+  role listing (checked only for shape and never reported), and, for an
+  elevated-role proof, a missing-resource response envelope that cannot contain
+  application data. Default-credential checks read the affected account's own
+  metadata and are documented in their modules.
 - Java Shell library checks read the documented public Actuator application
   SBOM when available and also accept owner-supplied offline inventory. Findings
   report potential package exposure with runtime prerequisites unconfirmed. See
