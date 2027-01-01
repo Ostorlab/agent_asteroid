@@ -174,6 +174,7 @@ from agent.exploits import cve_2025_22457
         ("CVE-2026-162879", "CVE2026162879Exploit"),
         ("CVE-2026-162000", "CVE2026162000Exploit"),
         ("CVE-2026-163463", "CVE2026163463Exploit"),
+        ("CVE-2026-163630", "CVE2026163630Exploit"),
         ("CVE-2026-162432", "CVE2026162432Exploit"),
         ("CVE-2026-163740", "CVE2026163740Exploit"),
         ("CVE-2026-81735", "CVE202681735Exploit"),
