@@ -41,6 +41,7 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-163931 / CVE-2026-163932 / CVE-2026-163933 / CVE-2026-163934 (CloudCmd editor static path traversal in edward, dword, deepword and qword):** sends anonymous `GET` requests only — at most nine under one 20-second deadline, three per candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root), with a 128 KiB landing cap stopped early once a product landing matches and 8 KiB file/control caps. For each base it reads `GET <base>/` and attributes one package from the shipped standalone landing markers: `<title>Edward</title>` plus `/edward/edward.js`, `<title>Dword</title>` plus `/dword/dword.js`, `<title>Deepword</title>` plus `/deepword/deepword.js`, or `<title>Dword</title>` plus `/qword/qword.js` (an absent or multi-package landing is not attributed). Under that base it requests a random missing file through the package's route prefix with literal `..` segments (`GET <base>/<prefix>/<12×../>etc/ostorlab-<16 hex>.missing`) and requires HTTP 404 or 410; it then requests `GET <base>/<prefix>/<12×../>etc/hostname` and reports only for HTTP 200 with a hostname-shaped body (optional trailing newline). Each package's `staticFn()` normalized `DIR_ROOT + req.url` without checking containment, so `..` escaped the package directory; the fixed releases (edward 16.0.7, dword 16.0.7, deepword 11.0.4, qword 1.1.26) normalized `DIR_ROOT` and return 404 outside it. The check is behavioural and never version-gated. It requests no `/etc/passwd`, configuration, credential or other product file, sends no credential, cookie or request body, follows no redirect, discards the body and changes no state; it confirms the unauthenticated file read, not disclosure of any specific secret. See [docs/cloudcmd-editor-traversal.md](docs/cloudcmd-editor-traversal.md).
 - **CVE-2026-163495 (ComfyUI-Login static-file-suffix authentication bypass):** sends anonymous `GET` requests only — at most nine under one 20-second deadline, three per candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root) — with a 16 KiB login-page cap and 2 KiB userdata caps. For each base it reads `GET <base>/login` and requires HTTP 200 HTML with a `ComfyUI Login` title (case-insensitive), the `comfy-modal` class, the `form_login` form and the `ComfyUI-Login` marker string, then requires an anonymous request for a random missing userdata name ending `.json` (`GET <base>/api/userdata/<random>.json`) to answer HTTP 401 JSON with the plugin's `Authentication required.` error, confirming the login gate is active. It reports only when the same random missing name ending `.js` (`GET <base>/api/userdata/<random>.js`) answers HTTP 404 instead of the 401 refusal (a proxy-level 404 is indistinguishable from the handler's missing-file response), matching the pre-1.0.1 static-suffix exemption fixed by commit `27a6d03` (1.0.1), which restricts the exemption to `aiohttp` static resources. The random name does not exist, so the check requests no existing user file and reads no workflow, setting or other user data; it sends no credential, cookie or request body, follows no redirect and changes no state, and it confirms the authentication exemption on the userdata route, not a specific file disclosure. A plugin-less ComfyUI instance answers `/login` 404 and fails attribution, an attributed login page whose `.json` control returns 404 instead of the plugin's 401 refusal is not reported, and a fixed 1.0.1 build answers 401 to both. The legacy `/userdata/` route and other affected routes are recorded limitations. See [docs/cve-2026-163495.md](docs/cve-2026-163495.md).
 - **CVE-2026-163740 (Dolibarr ERP CRM LDAP empty-password authentication bypass):** sends `GET` requests only — at most fifteen under one 20-second deadline, nine unauthenticated and up to six carrying a Basic authorization header for the login `admin` (an empty password and a fixed synthetic wrong password) — with 64 KiB landing and 16 KiB WebDAV caps. For each candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root) it reads `GET <base>/` (then `/index.php` only when `/` is not a Dolibarr login page) and requires the Dolibarr login page: the `actionlogin` input with value `login`, a Dolibarr product marker (`dolibarr.org`, `dolibarr_logo` or `theme/dolibarr`), and either a `<title>` carrying `@ <release>` or the `Dolibarr.setContextVars` runtime block with a `DOL_VERSION` value. Under the attributed base it requests `GET <base>/dav/fileserver.php` without a credential and requires HTTP 401 with a `WWW-Authenticate` Basic realm naming `Dolibarr` and `WebDAV` plus a SabreDAV body; it then requests the same endpoint with Basic credentials for the default login `admin` and an empty password and requires HTTP 200 or 207 with a SabreDAV response (`X-Sabre-Version` header or SabreDAV body). Finally it requests the same endpoint with Basic credentials for `admin` and a fixed synthetic wrong password and requires HTTP 401 with the same Dolibarr challenge, so an endpoint that accepts any password is rejected. It reports only when the empty password is accepted while the wrong password is refused; a build containing the fix (`5d83bee`, PR #44939) returns 401 for the empty password, and when the DAV module is disabled the route renders the login page without the challenge. The landing release is recorded but is not a gate, so a fixed backport that keeps an old banner is a clean negative. It never establishes a browser session, reads no file content and reports no record, sends no cookie or request body, follows no redirect and changes no application state; it confirms the empty-password WebDAV authentication bypass, not the use of a resulting session or the SOAP, API-login or OpenID-enabled web-login paths. The wrong-password control sends one failed Basic authentication for the real `admin` login, so an LDAP/Active Directory directory counts it and repeated scans can lock that account; the probe follows no response, reads no document and keeps no session. See [docs/cve-2026-163740.md](docs/cve-2026-163740.md).
 - **CVE-2026-163630 (ImageMagick WebGUI authentication bypass via published default JWT secret):** sends anonymous or locally minted synthetic-token GETs only. For each candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root) it reads `GET <base>/health` (then `<base>/api/health`, 8 KiB) and requires HTTP 200 JSON with `status` `healthy` and `service` `imagemagick-webgui-api`; the Next.js frontend's `imagemagick-webgui-frontend` health document is not the backend. It requires anonymous `GET <base>/api/projects/` (8 KiB) to answer HTTP 401 JSON detail `Authentication required`, so an open-by-design instance is rejected, and requires a token for user id 1 signed with an unrelated secret to be refused the same way. It then mints short-lived HS256 tokens for user ids 1 through 3 from the 20 published default values recorded by the upstream fix (the compose and config defaults first, then the docs and legacy examples) and reports only when `GET <base>/api/projects/` answers HTTP 200 with a JSON content type and a body beginning `{"projects": [` for the token's user id. At most 192 GETs (64 per candidate base) under one 30-second deadline with 8 KiB caps; no redirect, retry, stored credential, cookie, request body or state change, and no project, user or account data is parsed or retained. It confirms the published-default-secret authentication bypass, not the terminal-mode file-write chain that follows sign-in. A fixed 1.1.10 build, or a fixed backport that still ships the published value in its config or docs but replaces the signing key with a random database value, is a clean negative; an open instance (`REQUIRE_LOGIN=false`) and a private `JWT_SECRET` are also clean negatives. Deployments whose only account has an id above 3, or scans that reach only the Next.js frontend port without a same-origin backend route, are recorded limitations. See [docs/cve-2026-163630.md](docs/cve-2026-163630.md).
@@ -993,15 +994,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 875 |
+| CVEs checked automatically during an `oxo` scan | 879 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **960** |
+| **Unique CVEs covered** | **964** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 1 January 2027._
 
-The yearly lists below contain 960 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 964 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -1012,7 +1013,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (875 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (879 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1175,7 +1176,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **960 unique CVEs**, including 875 with remote checks and 85
+The table lists **964 unique CVEs**, including 879 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1183,7 +1184,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 576 | 63 | 639 |
+| 2026 | 580 | 63 | 643 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1198,13 +1199,17 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **875** | **85** | **960** |
+| **Total** | **879** | **85** | **964** |
 
-<details><summary><b>2026 — 639 CVEs</b></summary>
+<details><summary><b>2026 — 643 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
 | [CVE-2026-163495](agent/exploits/cve_2026_163495.py) | [ComfyUI-Login static-file-suffix authentication bypass](docs/cve-2026-163495.md) | Remote |
+| [CVE-2026-163931](agent/exploits/cloudcmd_editors.py) | [Edward static path traversal in staticFn()](docs/cloudcmd-editor-traversal.md) | Remote |
+| [CVE-2026-163932](agent/exploits/cloudcmd_editors.py) | [Dword static path traversal in staticFn()](docs/cloudcmd-editor-traversal.md) | Remote |
+| [CVE-2026-163933](agent/exploits/cloudcmd_editors.py) | [Deepword static path traversal in staticFn()](docs/cloudcmd-editor-traversal.md) | Remote |
+| [CVE-2026-163934](agent/exploits/cloudcmd_editors.py) | [qword static path traversal in staticFn()](docs/cloudcmd-editor-traversal.md) | Remote |
 | [CVE-2026-163740](agent/exploits/cve_2026_163740.py) | [Dolibarr ERP CRM LDAP empty-password authentication bypass](docs/cve-2026-163740.md) | Remote |
 | [CVE-2026-163630](agent/exploits/cve_2026_163630.py) | [ImageMagick WebGUI authentication bypass via published default JWT secret](docs/cve-2026-163630.md) | Remote |
 | [CVE-2026-19490](agent/exploits/cve_2026_19490.py) | [Citrix NetScaler ADC/Gateway SAML nFactor authentication bypass](docs/cve-2026-19490.md) | Remote |
