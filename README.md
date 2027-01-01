@@ -2312,8 +2312,9 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
   confirm it is accepted using non-sensitive identity, RBAC or version-metadata
   endpoints, except for the explicit read-only exceptions enumerated under
   "Checks that need more than a metadata read" (CVE-2026-155113 and
-  CVE-2026-163630). These checks do not read user records, API tokens or
-  per-user data and do not change state. Except for the enumerated
+  CVE-2026-163630). Apart from the two enumerated read-only exceptions below,
+  these checks do not read user records, API tokens or per-user data and do not
+  change state. Except for the enumerated
   CVE-2026-155113 exception — the anonymous `/api/config` layout envelope and
   the three backup-scheduling keys (`lastBackupTime`, `nextBackupTime`,
   `backupExists`), checked for presence only — and the enumerated
