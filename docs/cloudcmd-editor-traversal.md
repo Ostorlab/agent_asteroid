@@ -170,9 +170,9 @@ in that package's devDependencies.
 **TP 5 / TN 13 / FP 0 / FN 0 / inconclusive 0 across 18 executed cases — 10
 runs of real npm releases (eight direct and two behind the `/app/` proxy) and
 eight synthetic lookalike services.** The
-focused suite `tests/exploits/cloudcmd_editors_test.py` has 30 passing tests;
+focused suite `tests/exploits/cloudcmd_editors_test.py` has 32 passing tests;
 focused + `tests/exploits_registry_test.py` + `tests/definitions_test.py` is
-46 passing; the `custom_cve_list` selection test loads the same detector for
+48 passing; the `custom_cve_list` selection test loads the same detector for
 each of the four CVEs. Real-internet deployment and independent held-out
 evaluation remain pending; curated fixtures are not a production
 false-positive rate.
@@ -233,6 +233,10 @@ and rejected title-only, script-only, unrelated and backend-only lookalikes.
 - [dword advisory CVE-2026-163932](https://www.vulncheck.com/advisories/CVE-2026-163932)
 - [deepword advisory CVE-2026-163933](https://www.vulncheck.com/advisories/CVE-2026-163933)
 - [qword advisory CVE-2026-163934](https://www.vulncheck.com/advisories/CVE-2026-163934)
+- [edward fix commit `4e08dd92`](https://github.com/cloudcmd/edward/commit/4e08dd9207bbd15f27b4445099acea7104cd85f3)
+- [dword fix commit `63efbc28`](https://github.com/cloudcmd/dword/commit/63efbc2856761c2cba99497d17cb4007368404c4)
+- [deepword fix commit `6bf6dacd`](https://github.com/cloudcmd/deepword/commit/6bf6dacdef1bb16b5e3b973773dd312187cb6aaf)
+- [qword fix commit `ee2ddfeb`](https://github.com/cloudcmd/qword/commit/ee2ddfeb639bddefa40bad3472e9fbcc64c18412)
 - [edward repository](https://github.com/cloudcmd/edward)
 - [dword repository](https://github.com/cloudcmd/dword)
 - [deepword repository](https://github.com/cloudcmd/deepword)
