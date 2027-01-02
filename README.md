@@ -44,6 +44,7 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-163906 (NocoBase plugin-static path traversal):** sends anonymous `GET` requests only — at most nine under one 20-second deadline, three per candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root) — with a 128 KiB landing cap and 8 KiB file/control caps. For each base it reads `GET <base>/` and requires HTTP 200 HTML carrying the NocoBase runtime configuration markers `window['__nocobase_public_path__']`, `window['__nocobase_api_base_url__']` and `window['__nocobase_api_client_storage_prefix__']`. Under that base it requests a random missing file through the raw plugin-static traversal shape (`GET <base>/static/plugins/../etc/ostorlab-<random>.missing`) and requires HTTP 404 or 410, keeping the control on the same `..` package segment so it exercises the traversal shape without reading an existing file and rejects a catch-all that serves a file for every traversal path; then it requests `GET <base>/static/plugins/../etc/hostname` with the literal `..` preserved on the wire and reports only when the response is HTTP 200 with a `Content-Disposition` header containing `filename="hostname"` and a body matching `\A[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?\r?\n?\Z`. NocoBase before 2.2.57 resolves the unvalidated `..` package segment to the filesystem root and serves files outside the plugin directory; 2.2.57 (commit `d58fb598`) rejects the raw path and confines the resolved path to the plugin's public directory, so the missing-file control and the hostname read both answer 404. A dot-segment-normalising reverse proxy never forwards the traversal, whatever the NocoBase build. It requests no AES key, JWT secret, database, configuration or other private file, sends no credential, cookie or request body, follows no redirect and changes no state, and discards the file body after the hostname-shape check. See [docs/cve-2026-163906.md](docs/cve-2026-163906.md).
 - **CVE-2026-163495 (ComfyUI-Login static-file-suffix authentication bypass):** sends anonymous `GET` requests only — at most nine under one 20-second deadline, three per candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root) — with a 16 KiB login-page cap and 2 KiB userdata caps. For each base it reads `GET <base>/login` and requires HTTP 200 HTML with a `ComfyUI Login` title (case-insensitive), the `comfy-modal` class, the `form_login` form and the `ComfyUI-Login` marker string, then requires an anonymous request for a random missing userdata name ending `.json` (`GET <base>/api/userdata/<random>.json`) to answer HTTP 401 JSON with the plugin's `Authentication required.` error, confirming the login gate is active. It reports only when the same random missing name ending `.js` (`GET <base>/api/userdata/<random>.js`) answers HTTP 404 instead of the 401 refusal (a proxy-level 404 is indistinguishable from the handler's missing-file response), matching the pre-1.0.1 static-suffix exemption fixed by commit `27a6d03` (1.0.1), which restricts the exemption to `aiohttp` static resources. The random name does not exist, so the check requests no existing user file and reads no workflow, setting or other user data; it sends no credential, cookie or request body, follows no redirect and changes no state, and it confirms the authentication exemption on the userdata route, not a specific file disclosure. A plugin-less ComfyUI instance answers `/login` 404 and fails attribution, an attributed login page whose `.json` control returns 404 instead of the plugin's 401 refusal is not reported, and a fixed 1.0.1 build answers 401 to both. The legacy `/userdata/` route and other affected routes are recorded limitations. See [docs/cve-2026-163495.md](docs/cve-2026-163495.md).
 - **CVE-2026-106610 (miniOrange OTP Verification WordPress plugin passwordless login OTP phone destination spoofing):** sends at most one anonymous `GET` and one anonymous `POST` per candidate base from the shared deployment-prefix walk (at most three bases, deepest first and always ending at the origin root), six requests total under one 20-second deadline, with a 256 KiB landing cap stopped early once the markers are read and an 8 KiB probe cap. It reads `GET <base>/` and requires HTTP 200 HTML carrying the `miniorange-otp-verification` plugin asset path, the plugin's page-localised `moEmailFallback` object with a valid nonce, and a `movarlogin` object whose `skipPwdCheck` is truthy (OTP-only login), recording the advertised plugin asset version but never gating on it. Under that base it sends one `POST <base>/` form request (`mo_external_popup_option=miniorange-ajax-otp-generate`, that nonce and the deliberately invalid `user_phone=1`) and reports only when the HTTP 200 JSON answer has `result: error` and the plugin's `WPOTPERR015` invalid-phone error code, showing the request-supplied value reached the phone verification logic without a bound user or ownership proof; a 5.5.8 build, or a fixed backport that keeps the 5.5.7 version string, answers the unbound request with its generic error before validating any phone, an unregistered plugin answers its miniOrange account error, and a 2FA site without OTP-only login is not reported. It never sends a valid phone number or an OTP, sends no cookie or credential, follows no redirect and establishes no authenticated session; the POST makes the plugin store its bounded `mo_otp_*` site transients (nine values plus their expiration rows, 12-hour expiry) and start an anonymous PHP session, both left for normal expiry or garbage collection. It confirms the request-supplied phone acceptance, not an OTP delivery or account takeover, and does not independently establish whether the configured WordPress login verification channel is phone or email; an OTP-only site configured for email still reaches the plugin's phone validation because the handler always creates a phone challenge. See [docs/cve-2026-106610.md](docs/cve-2026-106610.md).
 - **CVE-2026-163740 (Dolibarr ERP CRM LDAP empty-password authentication bypass):** sends `GET` requests only — at most fifteen under one 20-second deadline, nine unauthenticated and up to six carrying a Basic authorization header for the login `admin` (an empty password and a fixed synthetic wrong password) — with 64 KiB landing and 16 KiB WebDAV caps. For each candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root) it reads `GET <base>/` (then `/index.php` only when `/` is not a Dolibarr login page) and requires the Dolibarr login page: the `actionlogin` input with value `login`, a Dolibarr product marker (`dolibarr.org`, `dolibarr_logo` or `theme/dolibarr`), and either a `<title>` carrying `@ <release>` or the `Dolibarr.setContextVars` runtime block with a `DOL_VERSION` value. Under the attributed base it requests `GET <base>/dav/fileserver.php` without a credential and requires HTTP 401 with a `WWW-Authenticate` Basic realm naming `Dolibarr` and `WebDAV` plus a SabreDAV body; it then requests the same endpoint with Basic credentials for the default login `admin` and an empty password and requires HTTP 200 or 207 with a SabreDAV response (`X-Sabre-Version` header or SabreDAV body). Finally it requests the same endpoint with Basic credentials for `admin` and a fixed synthetic wrong password and requires HTTP 401 with the same Dolibarr challenge, so an endpoint that accepts any password is rejected. It reports only when the empty password is accepted while the wrong password is refused; a build containing the fix (`5d83bee`, PR #44939) returns 401 for the empty password, and when the DAV module is disabled the route renders the login page without the challenge. The landing release is recorded but is not a gate, so a fixed backport that keeps an old banner is a clean negative. It never establishes a browser session, reads no file content and reports no record, sends no cookie or request body, follows no redirect and changes no application state; it confirms the empty-password WebDAV authentication bypass, not the use of a resulting session or the SOAP, API-login or OpenID-enabled web-login paths. The wrong-password control sends one failed Basic authentication for the real `admin` login, so an LDAP/Active Directory directory counts it and repeated scans can lock that account; the probe follows no response, reads no document and keeps no session. See [docs/cve-2026-163740.md](docs/cve-2026-163740.md).
@@ -997,15 +998,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 877 |
+| CVEs checked automatically during an `oxo` scan | 878 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **962** |
+| **Unique CVEs covered** | **963** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 1 January 2027._
 
-The yearly lists below contain 962 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 963 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -1016,7 +1017,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (877 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (878 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1179,7 +1180,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **962 unique CVEs**, including 877 with remote checks and 85
+The table lists **963 unique CVEs**, including 878 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1187,7 +1188,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 578 | 63 | 641 |
+| 2026 | 579 | 63 | 642 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1202,12 +1203,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **877** | **85** | **962** |
+| **Total** | **878** | **85** | **963** |
 
-<details><summary><b>2026 — 641 CVEs</b></summary>
+<details><summary><b>2026 — 642 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-163906](agent/exploits/cve_2026_163906.py) | [NocoBase plugin-static path traversal](docs/cve-2026-163906.md) | Remote |
 | [CVE-2026-163495](agent/exploits/cve_2026_163495.py) | [ComfyUI-Login static-file-suffix authentication bypass](docs/cve-2026-163495.md) | Remote |
 | [CVE-2026-106610](agent/exploits/cve_2026_106610.py) | [miniOrange OTP Verification WordPress plugin passwordless login OTP phone destination spoofing](docs/cve-2026-106610.md) | Remote |
 | [CVE-2026-100743](agent/exploits/cve_2026_106610.py) | [miniOrange OTP Verification WordPress plugin passwordless login OTP phone destination spoofing](docs/cve-2026-106610.md) | Remote |
