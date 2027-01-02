@@ -1,15 +1,14 @@
 # CloudCmd web editor static path traversal (CVE-2026-163931, CVE-2026-163932, CVE-2026-163933, CVE-2026-163934)
 
-Four sibling web-editor packages maintained under the CloudCmd organisation
-share the same static-file handler: **edward** (CVE-2026-163931), **dword**
-(CVE-2026-163932), **deepword** (CVE-2026-163933) and **qword**
-(CVE-2026-163934). In affected releases each package mounts a router at a
-package-specific prefix (default `/edward`, `/dword`, `/deepword` or `/qword`)
-whose `staticFn()` resolves the caller-controlled path with
-`path.normalize(DIR_ROOT + req.url)` and passes the result to
-`res.sendFile()` without checking that it stays inside the package directory.
-A raw request carrying `..` segments under the editor prefix therefore reads
-any file the server process can read, without authentication.
+**edward** (CVE-2026-163931), **dword** (CVE-2026-163932), **deepword**
+(CVE-2026-163933) and **qword** (CVE-2026-163934) are four sibling
+browser-editor packages for the CloudCmd web file manager, and affected
+releases let an unauthenticated caller read any file the server process can
+read: each mounts a router at a package-specific prefix (default `/edward`,
+`/dword`, `/deepword` or `/qword`) whose `staticFn()` resolves the
+caller-controlled path with `path.normalize(DIR_ROOT + req.url)` and passes
+the result to `res.sendFile()` without checking that it stays inside the
+package directory.
 
 | Package | CVE | Affected | Fixed | Fix commit | Score |
 | --- | --- | --- | --- | --- | --- |
@@ -69,8 +68,8 @@ v16.0.6 lines 180–183, deepword v11.0.3 lines 187–190, qword v1.1.25 lines
    `<script src="/edward/edward.js"></script>`, `<title>Dword</title>` plus
    `<script src="/dword/dword.js"></script>`, `<title>Deepword</title>` plus
    `<script src="/deepword/deepword.js"></script>`, or `<title>Dword</title>`
-   plus `<script src="/qword/qword.js"></script>`). A landing matching zero or
-   more than one package is not attributed.
+   plus `<script src="/qword/qword.js"></script>`). A landing that matches no
+   package, or more than one package, is not attributed.
 3. Under the attributed base it requests a random missing file through the
    same raw traversal shape,
    `GET <base>/edward/<12×../>etc/ostorlab-<16 hex>.missing` (with `/edward`
@@ -88,17 +87,15 @@ The check sends anonymous `GET` requests only, at most nine under one
 20-second deadline, with 8 KiB file caps. It sends no credential, cookie or
 request body, follows no redirect and changes no state. It confirms the
 unauthenticated file read, not disclosure of any specific secret. The
-containment check is behavioural and never version-gated, so a fixed build or
-backport that keeps an old landing is a clean negative, while an old build
-with the containment guard applied is also a clean negative.
+containment check is behavioural and never version-gated.
 
 ## What does a positive finding claim?
 
 A positive finding confirms that the attributed CloudCmd editor package
 resolved a raw request carrying `..` segments outside its package directory
 and served a hostname-shaped body (at most 253 characters, optional trailing
-newline) from `/etc/hostname` without authentication — the traversal and
-response shape fixed by the containment guard in the releases above. It does not
+newline) from `/etc/hostname` without authentication — the traversal fixed in
+edward 16.0.7, dword 16.0.7, deepword 11.0.4 and qword 1.1.26. It does not
 claim that `/etc/passwd`, a credential or any other file was read, and it does
 not claim code execution.
 
@@ -137,6 +134,10 @@ the evidence contract emit no finding.
 
 ## How was the detector validated?
 
+**TP 5 / TN 13 / FP 0 / FN 0 / inconclusive 0 across 18 executed cases — 10
+runs of real npm releases (eight direct and two behind the `/app/` proxy) and
+eight synthetic lookalike services.**
+
 Eight real npm releases ran on loopback (Node.js 22.24.0, each package's
 bundled standalone `bin` server with a synthetic `doc.md`), with an
 independent raw-socket oracle and the registered
@@ -166,10 +167,6 @@ in that package's devDependencies.
 | Fixed-shape mock | benign | traversal and control 404 | **TN** |
 | Dot-segment-normalising mock | benign | traversal resolves to `/etc/hostname` and falls through 404 | **TN** |
 | Plain unrelated 404 service | benign | no landing | **TN** |
-
-**TP 5 / TN 13 / FP 0 / FN 0 / inconclusive 0 across 18 executed cases — 10
-runs of real npm releases (eight direct and two behind the `/app/` proxy) and
-eight synthetic lookalike services.**
 
 Real-internet deployment and independent held-out evaluation remain pending;
 curated fixtures are not a production false-positive rate.
@@ -207,10 +204,11 @@ detector sends.
 
 ## What is the companion fingerprint?
 
-The web product family is owned by `Ostorlab/agent_whatweb`. The companion
-fingerprint ships in [Ostorlab/agent_whatweb#367](https://github.com/Ostorlab/agent_whatweb/pull/367)
-(agent_whatweb 2.0.136), which adds `plugins/edward.rb`, `plugins/dword.rb`,
-`plugins/deepword.rb` and `plugins/qword.rb`. Each plugin matches the package's shipped standalone
+The companion fingerprint is agent_whatweb 2.0.136
+([Ostorlab/agent_whatweb#367](https://github.com/Ostorlab/agent_whatweb/pull/367)),
+which adds `plugins/edward.rb`, `plugins/dword.rb`, `plugins/deepword.rb` and
+`plugins/qword.rb`. The web product family is owned by
+`Ostorlab/agent_whatweb`. Each plugin matches the package's shipped standalone
 landing (`<title>` plus its editor script path) and reads no release; version
 extraction is a recorded gap because the landing carries no release. WhatWeb
 0.6.4 identified the real vulnerable and fixed landings of all four packages
