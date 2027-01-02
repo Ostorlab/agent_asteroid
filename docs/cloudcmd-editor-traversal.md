@@ -76,13 +76,16 @@ v16.0.6 lines 180–183, deepword v11.0.3 lines 187–190, qword v1.1.25 lines
    more than one package is not attributed.
 3. Under the attributed base it requests a random missing file through the
    same raw traversal shape,
-   `GET <base>/<prefix>/<12×../>etc/ostorlab-<16 hex>.missing`, keeping the
-   literal `..` segments on the wire; it requires HTTP 404 or 410 so a
-   catch-all that serves a file for every traversal path is rejected.
-4. It then requests `GET <base>/<prefix>/<12×../>etc/hostname` and reports only
-   for HTTP 200 with a hostname-shaped body — at most 253 characters,
-   alphanumeric at both ends, ASCII letters, digits, dots and hyphens only,
-   plus an optional trailing LF, CR or CRLF. The body is discarded.
+   `GET <base>/edward/<12×../>etc/ostorlab-<16 hex>.missing` (with `/edward`
+   swapped for the attributed package's route prefix), keeping the literal
+   `..` segments on the wire; it requires HTTP 404 or 410 so a catch-all that
+   serves a file for every traversal path is rejected.
+4. It then requests
+   `GET <base>/edward/<12×../>etc/hostname` (same prefix substitution) and
+   reports only for HTTP 200 with a hostname-shaped body — at most 253
+   characters, alphanumeric at both ends, ASCII letters, digits, dots and
+   hyphens only, plus an optional trailing LF, CR or CRLF. The body is
+   discarded.
 
 The check sends anonymous `GET` requests only, at most nine under one
 20-second deadline, with 8 KiB file caps. It sends no credential, cookie or
@@ -167,7 +170,9 @@ in that package's devDependencies.
 | Dot-segment-normalising mock | benign | traversal resolves to `/etc/hostname` and falls through 404 | **TN** |
 | Plain unrelated 404 service | benign | no landing | **TN** |
 
-**TP 5 / TN 13 / FP 0 / FN 0 / inconclusive 0 across 18 live cases.** The
+**TP 5 / TN 13 / FP 0 / FN 0 / inconclusive 0 across 18 executed cases — 10
+runs of real npm releases (eight direct and two behind the `/app/` proxy) and
+eight synthetic lookalike services.** The
 focused suite `tests/exploits/cloudcmd_editors_test.py` has 19 passing tests;
 focused + `tests/exploits_registry_test.py` + `tests/definitions_test.py` is
 35 passing; the `custom_cve_list` selection test loads the same detector for
