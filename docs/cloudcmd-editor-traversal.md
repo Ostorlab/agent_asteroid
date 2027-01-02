@@ -9,11 +9,7 @@ whose `staticFn()` resolves the caller-controlled path with
 `path.normalize(DIR_ROOT + req.url)` and passes the result to
 `res.sendFile()` without checking that it stays inside the package directory.
 A raw request carrying `..` segments under the editor prefix therefore reads
-any file the server process can read, without authentication. A request such as
-`GET /edward/../../../../etc/hostname` climbs past the install path, and
-`path.normalize()` collapses the result to `/etc/hostname` once the up-segments
-reach `/` — extra `..` segments are harmless there, which is why the detector
-sends twelve.
+any file the server process can read, without authentication.
 
 | Package | CVE | Affected | Fixed | Fix commit | Score |
 | --- | --- | --- | --- | --- | --- |
@@ -41,10 +37,11 @@ function staticFn(req, res) {
 ```
 
 `DIR_ROOT` is the package directory (`__dirname/..`). `path.normalize()`
-collapses the `..` segments but does not keep the result under `DIR_ROOT`, so
-a request such as `GET /edward/../../../../etc/hostname` turns into
-`/etc/hostname` and `res.sendFile()` serves it. No credential, cookie or
-request body is involved.
+collapses the `..` segments but does not keep the result under `DIR_ROOT`:
+`GET /edward/../../../../etc/hostname` climbs out of the install path, and once
+the up-segments reach `/` the result is `/etc/hostname` — extra `..` segments
+are harmless there, which is why the detector sends twelve. `res.sendFile()`
+serves it, with no credential, cookie or request body involved.
 
 The fixed releases normalize `DIR_ROOT` and refuse any resolved path that is
 not the root itself or a child of it:
@@ -173,9 +170,9 @@ in that package's devDependencies.
 **TP 5 / TN 13 / FP 0 / FN 0 / inconclusive 0 across 18 executed cases — 10
 runs of real npm releases (eight direct and two behind the `/app/` proxy) and
 eight synthetic lookalike services.** The
-focused suite `tests/exploits/cloudcmd_editors_test.py` has 19 passing tests;
+focused suite `tests/exploits/cloudcmd_editors_test.py` has 30 passing tests;
 focused + `tests/exploits_registry_test.py` + `tests/definitions_test.py` is
-35 passing; the `custom_cve_list` selection test loads the same detector for
+46 passing; the `custom_cve_list` selection test loads the same detector for
 each of the four CVEs. Real-internet deployment and independent held-out
 evaluation remain pending; curated fixtures are not a production
 false-positive rate.
