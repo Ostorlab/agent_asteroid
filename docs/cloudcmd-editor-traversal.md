@@ -169,13 +169,15 @@ in that package's devDependencies.
 
 **TP 5 / TN 13 / FP 0 / FN 0 / inconclusive 0 across 18 executed cases — 10
 runs of real npm releases (eight direct and two behind the `/app/` proxy) and
-eight synthetic lookalike services.** The
-focused suite `tests/exploits/cloudcmd_editors_test.py` has 32 passing tests;
-focused + `tests/exploits_registry_test.py` + `tests/definitions_test.py` is
-48 passing; the `custom_cve_list` selection test loads the same detector for
-each of the four CVEs. Real-internet deployment and independent held-out
-evaluation remain pending; curated fixtures are not a production
-false-positive rate.
+eight synthetic lookalike services.**
+
+Real-internet deployment and independent held-out evaluation remain pending;
+curated fixtures are not a production false-positive rate.
+
+The focused suite `tests/exploits/cloudcmd_editors_test.py` has 32 passing
+tests; focused + `tests/exploits_registry_test.py` + `tests/definitions_test.py`
+is 48 passing; the `custom_cve_list` selection test loads the same detector for
+each of the four CVEs.
 
 ## How do you scan for these CVEs?
 
