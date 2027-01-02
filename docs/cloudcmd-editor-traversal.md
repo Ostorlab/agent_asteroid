@@ -86,18 +86,19 @@ v16.0.6 lines 180–183, deepword v11.0.3 lines 187–190, qword v1.1.25 lines
 The check sends anonymous `GET` requests only, at most nine under one
 20-second deadline, with 8 KiB file caps. It sends no credential, cookie or
 request body, follows no redirect and changes no state. It confirms the
-unauthenticated file read, not disclosure of any specific secret. The
+unauthenticated traversal response, not disclosure of any specific secret. The
 containment check is behavioural and never version-gated.
 
 ## What does a positive finding claim?
 
 A positive finding confirms that the attributed CloudCmd editor package
 resolved a raw request carrying `..` segments outside its package directory
-and served a hostname-shaped body (at most 253 characters, optional trailing
-newline) from `/etc/hostname` without authentication — the traversal fixed in
-edward 16.0.7, dword 16.0.7, deepword 11.0.4 and qword 1.1.26. It does not
-claim that `/etc/passwd`, a credential or any other file was read, and it does
-not claim code execution.
+and answered the `/etc/hostname` traversal request with HTTP 200 and a
+hostname-shaped body (at most 253 characters, optional trailing newline)
+without authentication — confirming the path traversal fixed in edward 16.0.7,
+dword 16.0.7, deepword 11.0.4 and qword 1.1.26. It does not claim that
+`/etc/passwd`, a credential or any other file was read, and it does not claim
+code execution.
 
 ## What does the detector miss or misreport?
 
