@@ -33,7 +33,8 @@ leaving the anonymous PHP session that each Adminer login-page read allocates
 until PHP's session garbage collection expires it (GHSA-ppcf-545x-q33p);
 leaving the bounded `mo_otp_*` site transients (12-hour expiry) and an
 anonymous PHP session that each miniOrange login-OTP probe creates
-(CVE-2026-106610); or
+(CVE-2026-106610); leaving one throwaway wallet user row that a confirmed
+OpenLearnX wallet-login probe creates (CVE-2026-163975); or
 opening the short-lived relay client session that the `/api/version`
 response closes (CVE-2026-86036); or creating and then deleting one random `ostorlab-probe-<random>` MCP server entry on Data-Analysis-Agent through its MCP API, where a failed cleanup can leave that one entry (CVE-2026-163973). One check is crash-capable: the Hamlib
 control-daemon check (CVE-2026-157251/157252/157253) kills an affected daemon
@@ -44,6 +45,7 @@ Metasploit coverage.
 
 Checks that need more than a metadata read stay within these constraints:
 
+- **CVE-2026-163975 (OpenLearnX wallet-login signature verification bypass):** sends anonymous `GET` and JSON `POST` requests only — at most nine under one 20-second deadline, three per candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root): one landing `GET`, one missing-signature control `POST` and one wallet-login probe `POST` — with a 64 KiB landing cap and 16 KiB probe caps. For each base it reads `GET <base>/` and requires HTTP 200 JSON with `status` `OpenLearnX Professional Dashboard API` and the `comprehensive_stats`, `health` and `unique_certificates` endpoint paths, recording the root `version` string but never gating on it. It sends `POST <base>/api/auth/wallet-login` with a random wallet address and a fresh message but no signature and requires HTTP 400 with a JSON `error` string; then it sends one POST with the same address, an arbitrary 65-byte signature and the message and reports only when that answers HTTP 200 JSON `success: true` with a well-formed three-segment JWT whose header carries `alg` and whose `sub` equals the returned `user.user_id` and `user.wallet_address` equals the random address. The pre-3.0.1 `verify_wallet_signature()` stub always returns true, so any signature is accepted for the submitted wallet address; fixed 3.0.1 (commit `3361a43`) recovers the signer and answers HTTP 401 `Invalid signature`, and a fixed backport keeping the old root version is still rejected. On confirmation the wallet-login request creates or updates one wallet user row for the random address on a vulnerable instance (fixed 3.0.1+ rejects before the database write). It sends no credential or cookie, follows no redirect, does not use or retain the issued token and confirms arbitrary-signature acceptance at the endpoint only, not any later authenticated action or takeover of an existing account; deployments whose origin serves only the separate frontend are not attributed. Only a missing-signature control (HTTP 400), a bound JWT subject and the matching returned wallet address are accepted; a control that is answered 200, a non-JWT token, a wrong subject or a mismatched wallet address is not reported. See [docs/cve-2026-163975.md](docs/cve-2026-163975.md).
 - **CVE-2026-163955 (Sozoro Bridge unauthenticated gallery listing):** anonymously requests the attributed Bridge's `/health` and `/version` documents (API-key auth required, semver release below 1.162.2) and the gallery list filtered to a random `/ostorlab-<16 hex>` project, reporting only when that answers HTTP 200 JSON `{"images":[]}` while a random missing path answers HTTP 404. At most twelve anonymous GETs across three candidate bases under one 20-second deadline; it sends no credential, cookie or body, downloads no image, lists no stored entry, follows no redirect and changes no state, so it confirms the gallery list route rather than a symlink API-key disclosure or command execution. See [docs/cve-2026-163955.md](docs/cve-2026-163955.md).
 - **CVE-2026-163973 (Data-Analysis-Agent unauthenticated MCP server registration):** sends at most two anonymous GETs per candidate base and, on an attributed base, one anonymous POST, one anonymous GET and one anonymous DELETE (at most fifteen requests) from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root) under one 20-second discovery deadline with a 256 KiB landing/list cap and 8 KiB health/create/delete caps; once create answers 2xx, the cleanup DELETE is sent outside that deadline with its own 5-second timeout. It attributes the product from `GET <base>/` (HTTP 200 HTML with `Intelligent Analysis Agent` inside `sb-brand-tagline`, `data-i18n="app.title"`, `data-action="addMcpServer"` and `/static/js/theme_bootstrap.js`) and `GET <base>/api/health` (HTTP 200 JSON `ok: true`, `service: business-analytics-agent`, `status: healthy`). It then sends `POST <base>/api/mcp/servers` with a random `ostorlab-probe-<16 hex>` id and the harmless allow-listed `python3 --version` stdio command, requires HTTP 201 with `ok: true` and that server id, and requires `GET <base>/api/mcp/servers` to list the created stdio entry. On confirmation it requests `DELETE <base>/api/mcp/servers/<id>` and records the cleanup status; once the create POST is dispatched it attempts cleanup even if the response is lost or not 2xx or listing does not confirm the entry, and reports nothing unless both confirm. A fixed 1.7.2 build answers HTTP 403 `local_access_denied` to remote `/api/` requests and is not reported; the landing asset version is recorded but not gated, so a fixed backport retaining an old banner is a clean negative. The probe persists one bounded stdio MCP server entry, which the MCP manager starts through the harmless allow-listed `python3 --version` interpreter (which exits), never sends a credential, cookie or command-hijacking environment, follows no redirect and reads no other server entry; it confirms unauthenticated stdio MCP registration, not arbitrary command execution. See [docs/cve-2026-163973.md](docs/cve-2026-163973.md).
 - **CVE-2026-163974 (Data-Analysis-Agent unauthenticated proxy-image server-side request forgery):** sends anonymous `GET` requests only — at most twelve under one 20-second deadline, four per candidate base from the shared deployment-prefix walk (at most three, deepest first and always ending at the origin root): one landing GET, one direct health GET, one missing-path control GET and one loopback-health probe GET — with a 256 KiB landing cap, 8 KiB direct-health cap and 16 KiB proxy caps. For each base it reads `GET <base>/` and requires HTTP 200 HTML with the Data-Analysis-Agent landing markers (`Intelligent Analysis Agent` inside `sb-brand-tagline`, `data-i18n="app.title"`, `data-action="addMcpServer"` and `/static/js/theme_bootstrap.js`), then reads `GET <base>/api/health` and requires the product's healthy JSON document (`ok: true`, `service: business-analytics-agent`, `status: healthy`). Under that base it asks the proxy to fetch a random missing path on the target's own loopback API (`GET <base>/api/proxy-image?url=<scheme>://127.0.0.1:<port><base>/api/ostorlab-<16 hex>.missing`, using the scanned target's scheme) and requires the answer not to be the product health document, then asks the same proxy for the target's loopback health document (`GET <base>/api/proxy-image?url=<scheme>://127.0.0.1:<port><base>/api/health`) and reports only when that answers HTTP 200 whose bounded body parses as the product's health JSON document, even though the vulnerable proxy labels it `image/jpeg`. The landing `?v=v<release>` asset version is recorded but never a gate; a fixed 1.7.2 build answers HTTP 403 `local_access_denied` to a non-loopback `/api/` request, or HTTP 400 `URL not allowed: local/private network URLs are not allowed` when the request arrives over loopback (a local prefix-stripping proxy) and `validate_outbound_url()` refuses the loopback target, and a fixed backport retaining `v1.7.1` banners is a clean negative. It sends no credential, cookie or request body, follows no redirect, reads no cloud metadata or other internal service and changes no state; it confirms unauthenticated loopback fetch through `proxy_image()`, not access to any other internal service. Deployments whose backend listens on a different local port than the scanned one are not reported and are a recorded limitation. See [docs/cve-2026-163974.md](docs/cve-2026-163974.md).
@@ -1003,15 +1005,15 @@ Checks that need more than a metadata read stay within these constraints:
 
 | Coverage | Count |
 | --- | ---: |
-| CVEs checked automatically during an `oxo` scan | 885 |
+| CVEs checked automatically during an `oxo` scan | 886 |
 | Additional CVEs assessed from owner-supplied inventory | 85 |
-| **Unique CVEs covered** | **970** |
+| **Unique CVEs covered** | **971** |
 | Ruby GHSA assessments (CVE assignment pending) | 3 |
 | Non-CVE exposure checks | 7 |
 
 _Coverage snapshot: 2 January 2027._
 
-The yearly lists below contain 970 distinct CVE IDs. Of the 96 CVEs listed for
+The yearly lists below contain 971 distinct CVE IDs. Of the 96 CVEs listed for
 inventory assessment, 11 also have remote checks; the yearly table counts those
 11 in its Remote column, leaving 85 inventory-only CVEs. Separate CVE IDs for
 the same flaw are counted separately.
@@ -1022,7 +1024,7 @@ configuration and authenticated-only checks can require local verification.
 
 ## What it detects
 
-- **Remote checks (885 CVEs).** Version, banner, metadata and behaviour checks
+- **Remote checks (886 CVEs).** Version, banner, metadata and behaviour checks
   for exposed services: web applications, VPNs, firewalls, mail servers,
   databases, network appliances and developer tools.
 - **Offline inventory assessments (96 CVEs, 85 inventory-only and 11 also covered remotely).**
@@ -1185,7 +1187,7 @@ See [Ruby regexp coverage](docs/shell-ruby-coverage.md) for upstream sources and
 
 ### Detected CVEs
 
-The table lists **970 unique CVEs**, including 885 with remote checks and 85
+The table lists **971 unique CVEs**, including 886 with remote checks and 85
 with inventory assessments only. `Remote` runs during an `oxo` scan; `Offline inventory`
 runs through `python -m agent.utils.inventory`. `Remote + inventory` and
 `Remote SBOM / offline inventory` support both modes. Remote SBOM checks
@@ -1193,7 +1195,7 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 
 | Year | Remote | Inventory only | Total |
 | --- | ---: | ---: | ---: |
-| 2026 | 586 | 63 | 649 |
+| 2026 | 587 | 63 | 650 |
 | 2025 | 97 | 11 | 108 |
 | 2024 | 101 | 4 | 105 |
 | 2023 | 32 | 2 | 34 |
@@ -1208,12 +1210,13 @@ require the exposed Actuator `/actuator/sbom/application` endpoint.
 | 2014 | 5 | 0 | 5 |
 | 2012 | 1 | 0 | 1 |
 | 2010 | 2 | 0 | 2 |
-| **Total** | **885** | **85** | **970** |
+| **Total** | **886** | **85** | **971** |
 
-<details><summary><b>2026 — 649 CVEs</b></summary>
+<details><summary><b>2026 — 650 CVEs</b></summary>
 
 | CVE | What is detected | Detector |
 | --- | --- | --- |
+| [CVE-2026-163975](agent/exploits/cve_2026_163975.py) | [OpenLearnX wallet-login signature verification bypass](docs/cve-2026-163975.md) | Remote |
 | [CVE-2026-163974](agent/exploits/cve_2026_163974.py) | [Data-Analysis-Agent unauthenticated proxy-image server-side request forgery](docs/cve-2026-163974.md) | Remote |
 | [CVE-2026-163955](agent/exploits/cve_2026_163955.py) | [Sozoro Bridge unauthenticated gallery listing](docs/cve-2026-163955.md) | Remote |
 | [CVE-2026-156503](agent/exploits/cve_2026_156503.py) | [TranslatePress unauthenticated SQL comment injection in trp-ajax.php](docs/cve-2026-156503.md) | Remote |
