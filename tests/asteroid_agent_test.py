@@ -185,6 +185,7 @@ from agent.exploits import cve_2025_22457
         ("CVE-2026-163974", "CVE2026163974Exploit"),
         ("CVE-2026-163961", "CVE2026163961Exploit"),
         ("CVE-2026-163955", "CVE2026163955Exploit"),
+        ("CVE-2026-163975", "CVE2026163975Exploit"),
         ("CVE-2026-163931", "CloudCmdEditorStaticTraversalExploit"),
         ("CVE-2026-163932", "CloudCmdEditorStaticTraversalExploit"),
         ("CVE-2026-163933", "CloudCmdEditorStaticTraversalExploit"),
